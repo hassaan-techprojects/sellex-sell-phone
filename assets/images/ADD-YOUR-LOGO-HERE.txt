@@ -1,0 +1,1 @@
+Place your actual logo image in this folder and name it logo.png. The HTML already references assets/images/logo.png.
