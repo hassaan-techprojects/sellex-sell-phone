@@ -2669,3 +2669,189 @@ img, video, iframe, svg {
   .section-heading h2, .why-copy h2, .about-inner h2,
   .contact-inner h2 { overflow-wrap: anywhere; }
 }
+
+
+/* ============================================
+   SELLEX BRAND SHOWCASE + ALL BRANDS PAGE
+   Additive styles only; existing site styles are unchanged.
+============================================ */
+.sellex-brand-showcase {
+  max-width: 760px;
+  margin: 44px auto 0;
+  text-align: center;
+}
+.sellex-brand-showcase h2 {
+  margin: 0 0 24px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(23px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.8px;
+}
+.sellex-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.sellex-brand-card, .sellex-all-brand-card {
+  min-width: 0;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.sellex-brand-card img, .sellex-all-brand-card img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.sellex-all-brands-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin: 26px auto 0;
+  padding: 0 34px;
+  color: var(--white);
+  background: var(--wine);
+  border: 1px solid var(--wine);
+  border-radius: 7px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .25s ease, transform .25s ease;
+}
+.sellex-all-brands-button:hover {
+  background: var(--wine-dark);
+  transform: translateY(-2px);
+}
+.sellex-all-brands-page {
+  min-height: 60vh;
+  padding: 76px 0 90px;
+}
+.sellex-all-brands-heading {
+  margin: 0 0 34px;
+  text-align: center;
+}
+.sellex-all-brands-heading h1 {
+  margin: 10px 0 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+.sellex-all-brands-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 190px);
+  justify-content: center;
+  gap: 18px;
+  margin: 0 auto;
+}
+.sellex-all-brand-card { width: 190px; height: 120px; border-radius: 10px; }
+@media (max-width: 520px) {
+  .sellex-brand-showcase { margin-top: 32px; }
+  .sellex-brand-grid { gap: 12px; }
+  .sellex-brand-card { height: 108px; padding: 12px; }
+  .sellex-all-brands-page { padding: 52px 0 64px; }
+  .sellex-all-brands-grid { grid-template-columns: repeat(2, minmax(0, 190px)); gap: 12px; }
+  .sellex-all-brand-card { width: 100%; height: 120px; padding: 12px; }
+}
+
+
+/* Sellex brand directory: three-column layout and brand-only search */
+.sellex-all-brands-page { padding-top: 42px; }
+.sellex-breadcrumb { display:flex; align-items:center; gap:10px; margin:0 0 30px; color:var(--muted); font-size:13px; }
+.sellex-breadcrumb a { color:var(--ink); text-decoration:none; transition:color .2s ease; }
+.sellex-breadcrumb a:hover { color:var(--wine); }
+.sellex-breadcrumb [aria-current="page"] { color:var(--wine); font-weight:700; }
+.sellex-all-brands-heading { margin-bottom:22px; }
+.sellex-all-brands-heading h1 { margin-top:8px; }
+.sellex-brands-heading-icon { width:34px; height:34px; margin-top:15px; fill:none; stroke:var(--wine); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.sellex-brand-search { display:flex; align-items:center; gap:12px; width:min(100%,560px); height:54px; margin:0 auto 10px; padding:0 15px; border:1px solid var(--border); border-radius:7px; background:#fff; }
+.sellex-brand-search:focus-within { border-color:var(--wine); box-shadow:0 0 0 3px rgba(125,36,66,.08); }
+.sellex-brand-search > svg { flex:0 0 20px; width:20px; height:20px; fill:none; stroke:var(--ink); stroke-width:1.8; }
+.sellex-brand-search input { flex:1; min-width:0; height:100%; border:0; outline:0; background:transparent; color:var(--ink); font:inherit; font-size:14px; }
+.sellex-brand-search button { border:0; background:transparent; color:var(--muted); font-size:25px; cursor:pointer; line-height:1; }
+.sellex-brand-search-status { min-height:20px; margin:0 auto 24px; color:var(--muted); text-align:center; font-size:12px; }
+.sellex-all-brands-grid { grid-template-columns:repeat(3,190px); gap:18px; }
+.sellex-all-brand-card { text-decoration:none; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+.sellex-all-brand-card:hover { transform:translateY(-3px); border-color:var(--wine); box-shadow:0 8px 22px rgba(17,17,17,.07); }
+.sellex-brand-no-results { margin:34px 0; text-align:center; color:var(--muted); }
+@media (max-width:700px) { .sellex-all-brands-grid { grid-template-columns:repeat(2,minmax(0,190px)); } }
+@media (max-width:520px) { .sellex-all-brands-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .sellex-all-brand-card { width:100%; } .sellex-breadcrumb { margin-bottom:22px; } }
+
+.sellex-all-brand-card[hidden] { display: none !important; }
+
+
+/* SellEx Apple model, variant, price, location and first evaluation stage */
+.device-flow-page{padding:34px 0 76px;min-height:58vh;background:#faf9fa}.flow-page-title{font:700 clamp(23px,3vw,32px)/1.25 var(--display);color:var(--ink);margin:0 0 22px}.flow-page-icon{width:28px;height:28px;color:var(--wine);margin:-12px 0 18px}.flow-page-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7}.flow-search{height:54px;width:min(100%,620px);display:flex;align-items:center;gap:12px;padding:0 17px;background:#fff;border:1px solid var(--border);border-radius:9px;margin:0 0 26px}.flow-search:focus-within{border-color:var(--wine);box-shadow:0 0 0 3px rgba(125,36,66,.08)}.flow-search svg{width:20px;height:20px;fill:none;stroke:var(--wine);stroke-width:1.8}.flow-search input{height:100%;min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:14px}.flow-section-title{font:650 20px/1.3 var(--display);margin:20px 0 16px;color:var(--ink)}.apple-series-list{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}.apple-series-button{min-width:104px;min-height:44px;padding:8px 17px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink);font-weight:600}.apple-series-button:hover,.apple-series-button.active{border-color:var(--wine);color:var(--wine);background:var(--wine-soft)}.apple-model-heading{display:flex;justify-content:space-between;align-items:center}.apple-model-heading #model-count{font-size:13px;color:var(--muted)}.apple-model-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}.apple-model-card{min-width:0;min-height:210px;padding:16px 12px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--ink);transition:border-color .2s,transform .2s,box-shadow .2s}.apple-model-card:hover{border-color:var(--wine);transform:translateY(-3px);box-shadow:0 9px 22px rgba(17,17,17,.07)}.apple-model-card[hidden]{display:none}.apple-model-image{height:132px;width:100%;display:flex;align-items:center;justify-content:center}.apple-model-image img{width:100%;height:100%;object-fit:contain}.apple-model-name{font-weight:650;font-size:14px;text-align:center}.flow-empty{padding:30px;text-align:center;color:var(--muted)}
+.variant-select-panel{display:grid;grid-template-columns:minmax(220px,290px) 1fr;gap:34px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:30px;min-height:280px}.variant-phone-visual{height:250px;display:flex;align-items:center;justify-content:center}.variant-phone-visual img{width:100%;height:100%;object-fit:contain}.variant-select-content h2{font:650 20px/1.4 var(--display);margin-bottom:9px}.variant-hint{color:var(--muted);font-size:14px;margin-bottom:20px}.variant-storage-options{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px}.variant-storage-button{min-width:130px;min-height:58px;padding:12px 22px;background:#fff;border:1px solid #aaa;border-radius:9px;color:var(--ink);font-weight:600}.variant-storage-button:hover,.variant-storage-button.selected{border:1.5px solid var(--wine);color:var(--wine);background:var(--wine-soft)}.variant-storage-note{color:var(--wine);font-size:14px;margin:10px 0 16px}.sellex-primary-button{display:inline-flex;align-items:center;justify-content:center;min-width:170px;min-height:48px;padding:12px 24px;background:var(--wine);border:1px solid var(--wine);border-radius:8px;color:#fff;font-weight:650;transition:background .2s,transform .2s}.sellex-primary-button:hover:not(:disabled){background:var(--wine-dark);transform:translateY(-1px)}.sellex-primary-button:disabled{opacity:.48;cursor:not-allowed}
+.price-summary-card{display:grid;grid-template-columns:250px minmax(280px,1fr) minmax(260px,370px);align-items:center;gap:28px;padding:22px 26px;background:#fff;border:1px solid var(--border);border-radius:12px;min-height:260px}.price-phone-image{height:210px;display:flex;align-items:center;justify-content:center}.price-phone-image img{width:100%;height:100%;object-fit:contain}.price-main-copy h2{font:650 19px/1.4 var(--display);margin-bottom:12px}.price-main-copy>p{font-size:14px;margin-bottom:0}.price-placeholder{font:700 29px/1.35 var(--display);color:var(--ink);margin-bottom:14px;letter-spacing:.2px}.price-main-copy .sellex-primary-button{min-width:260px}.price-explainer{height:100%;border-left:1px solid var(--border);padding:20px 10px 20px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}.price-text-link{border:0;background:none;color:var(--wine);text-decoration:underline;margin-top:16px;font-weight:600}
+.sellex-modal-backdrop{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,12,14,.58)}.sellex-modal-backdrop.show{display:flex}.location-modal{position:relative;width:min(100%,760px);max-height:min(90vh,900px);overflow:auto;padding:34px;background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.2)}.location-close{position:absolute;right:20px;top:15px;width:42px;height:42px;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--ink);font-size:29px;line-height:1}.location-modal h2{font:800 clamp(26px,4vw,36px)/1.2 var(--display);margin:14px 50px 8px 0}.location-subtitle{font-size:16px;color:var(--muted);margin-bottom:22px}.location-detect{display:flex;align-items:center;gap:18px;width:100%;padding:16px 18px;border:1px solid var(--wine);border-radius:11px;background:#fff;text-align:left;color:var(--wine)}.detect-icon{font-size:28px}.location-detect strong,.location-detect small{display:block}.location-detect small{font-size:12px;color:var(--muted);margin-top:3px}.location-city-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;max-width:390px;min-height:145px;margin:18px 0;border:1px solid var(--border);border-radius:11px;cursor:pointer;color:var(--ink)}.location-city-card:hover{border-color:var(--wine);background:var(--wine-soft)}.city-illustration{font-size:48px;line-height:1;color:var(--wine)}.location-city-card strong{font-size:20px}.location-city-card small{color:var(--muted)}.location-search{width:100%;margin:14px 0 0}.location-results{max-height:190px;overflow:auto}.location-result{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--border);background:#fff;color:var(--ink);cursor:pointer}.location-result:hover{background:var(--wine-soft)}.location-result strong,.location-result small{display:block}.location-result small{font-size:12px;color:var(--muted)}.location-result b{color:var(--wine)}.location-no-result{padding:14px;color:var(--muted);font-size:13px}.selected-location{padding:12px 14px;margin-top:12px;background:var(--wine-soft);border:1px solid rgba(125,36,66,.2);border-radius:8px;color:var(--wine);font-weight:600}.location-continue{width:100%;margin-top:14px}.location-service-note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+.evaluation-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden}.evaluation-main{padding:24px}.evaluation-device{display:flex;align-items:center;gap:16px}.evaluation-device img{width:58px;height:58px;object-fit:contain}.evaluating-label{font-size:12px;color:var(--wine);font-weight:700}.evaluation-device h2{font:650 17px/1.4 var(--display)}.evaluation-device p{font-size:12px;color:var(--muted)}.evaluation-progress{height:4px;background:#f0e9ec;margin:18px 0 22px;border-radius:9px;overflow:hidden}.evaluation-progress span{display:block;height:100%;width:0;background:var(--wine);transition:width .25s}.evaluation-stage-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#9a9297;margin-bottom:28px}.evaluation-stage-line strong{color:var(--ink)}.evaluation-question-wrap{min-height:235px}.question-count{font-size:12px;color:var(--muted)}.evaluation-question-wrap h2{font:700 18px/1.4 var(--display);margin:8px 0 5px}.evaluation-question-wrap>p{font-size:13px;color:var(--muted);margin-bottom:18px}.evaluation-answer-buttons{display:flex;gap:12px;margin:16px 0 22px}.evaluation-answer{min-width:100px;min-height:42px;padding:8px 15px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink)}.evaluation-answer.selected{border-color:var(--wine);background:var(--wine-soft);color:var(--wine)}.evaluation-next{min-width:180px}.evaluation-sidebar{padding:24px;border-left:1px solid var(--border)}.evaluation-sidebar-title{font-size:13px;color:var(--wine);font-weight:700}.evaluation-sidebar h2{font:650 17px var(--display);margin:4px 0 22px}.evaluation-sidebar h3{font-size:13px;margin-bottom:12px}.evaluation-sidebar ul{list-style:disc;padding-left:18px}.evaluation-sidebar li{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 12px}.evaluation-complete h2{font:700 20px var(--display);margin:10px 0}.evaluation-complete p{color:var(--muted);margin-bottom:20px}
+@media(max-width:950px){.apple-model-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.price-summary-card{grid-template-columns:180px 1fr}.price-explainer{grid-column:1/-1;border-left:0;border-top:1px solid var(--border);padding:18px}.evaluation-layout{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:650px){.device-flow-page{padding:25px 0 54px}.apple-model-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.apple-model-card{min-height:180px;padding:12px 8px}.apple-model-image{height:112px}.apple-series-list{gap:8px}.apple-series-button{min-width:0;padding:8px 12px;font-size:12px}.variant-select-panel{grid-template-columns:1fr;padding:18px;gap:12px}.variant-phone-visual{height:210px}.variant-storage-button{min-width:calc(50% - 8px);flex:1}.price-summary-card{grid-template-columns:1fr;gap:12px;padding:18px}.price-phone-image{height:190px}.price-main-copy .sellex-primary-button{width:100%;min-width:0}.price-explainer{grid-column:auto}.location-modal{padding:24px 18px;max-height:94vh}.location-modal h2{font-size:27px}.evaluation-layout{grid-template-columns:1fr}.evaluation-sidebar{border-left:0;border-top:1px solid var(--border)}.evaluation-main,.evaluation-sidebar{padding:18px}.evaluation-stage-line{font-size:11px}}
+
+/* Bengaluru location card image */
+.location-city-card {
+  overflow: hidden;
+  padding: 14px;
+  text-align: center;
+}
+.bengaluru-city-image {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  height: 86px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+}
+.location-city-card:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+
+
+/* Location card: larger Bengaluru image with city and state beside it */
+.location-city-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 22px;
+  width: 100%;
+  max-width: 520px;
+  min-height: 170px;
+  padding: 14px 20px;
+  text-align: left;
+}
+.location-city-card .bengaluru-city-image {
+  flex: 0 0 58%;
+  width: 58%;
+  max-width: 270px;
+  height: 140px;
+  margin: 0;
+  object-fit: contain;
+}
+.location-city-card strong,
+.location-city-card small {
+  display: block;
+  text-align: left;
+}
+.location-city-card strong { font-size: 21px; }
+.location-city-card small { font-size: 14px; margin-top: 4px; }
+@media (max-width: 520px) {
+  .location-city-card { gap: 12px; min-height: 130px; padding: 10px 12px; }
+  .location-city-card .bengaluru-city-image { flex-basis: 55%; width: 55%; height: 108px; }
+  .location-city-card strong { font-size: 18px; }
+}

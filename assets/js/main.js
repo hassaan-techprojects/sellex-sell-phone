@@ -53,25 +53,51 @@
     }, 5000);
   }
 
-  // Header search scrolls to the matching quick link.
+  // Brand search: homepage submits to the directory; directory filters its brand cards.
   const searchForm = document.getElementById('header-search-form');
   const searchInput = document.getElementById('site-search');
+  const brandSearchForm = document.getElementById('brand-search-form');
+  const brandSearchInput = document.getElementById('brand-search-input');
+  const brandSearchClear = document.getElementById('brand-search-clear');
+  const brandCards = [...document.querySelectorAll('.sellex-all-brand-card')];
+  const brandStatus = document.getElementById('brand-search-status');
+  const noBrandResults = document.getElementById('brand-no-results');
+
+  function filterBrands(rawTerm) {
+    const term = (rawTerm || '').trim().toLowerCase();
+    let shown = 0;
+    brandCards.forEach(card => {
+      const haystack = `${card.dataset.brand || ''} ${card.dataset.search || ''} ${card.querySelector('img')?.alt || ''}`.toLowerCase();
+      const matches = !term || haystack.includes(term);
+      card.hidden = !matches;
+      if (matches) shown++;
+    });
+    if (brandStatus) brandStatus.textContent = term ? `Showing ${shown} matching ${shown === 1 ? 'brand' : 'brands'}` : `Showing all ${brandCards.length} brands`;
+    if (noBrandResults) noBrandResults.hidden = shown !== 0;
+  }
+
   searchForm?.addEventListener('submit', event => {
     event.preventDefault();
-    const term = (searchInput?.value || '').trim().toLowerCase();
-    if (!term) { document.getElementById('quick-links')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    const links = [...document.querySelectorAll('#quick-links a')];
-    const match = links.find(link => link.dataset.brand.toLowerCase().includes(term) || link.textContent.toLowerCase().includes(term));
-    if (match) {
-      document.querySelectorAll('#quick-links a').forEach(link => link.classList.remove('search-match'));
-      match.classList.add('search-match');
-      match.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      searchInput?.setCustomValidity('No matching phone brand found.');
-      searchInput?.reportValidity();
-      searchInput?.setCustomValidity('');
-    }
+    const term = (searchInput?.value || '').trim();
+    window.location.href = `brands.html${term ? `?q=${encodeURIComponent(term)}` : ''}`;
   });
+
+  brandSearchForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    filterBrands(brandSearchInput?.value || '');
+  });
+  brandSearchInput?.addEventListener('input', () => filterBrands(brandSearchInput.value));
+  brandSearchClear?.addEventListener('click', () => {
+    if (!brandSearchInput) return;
+    brandSearchInput.value = '';
+    filterBrands('');
+    brandSearchInput.focus();
+  });
+  if (brandCards.length) {
+    const initialTerm = new URLSearchParams(window.location.search).get('q') || '';
+    if (brandSearchInput) brandSearchInput.value = initialTerm;
+    filterBrands(initialTerm);
+  }
 
   document.querySelectorAll('.faq-question').forEach(question => {
     question.addEventListener('click', () => {
