@@ -2855,3 +2855,37 @@ img, video, iframe, svg {
   .location-city-card .bengaluru-city-image { flex-basis: 55%; width: 55%; height: 108px; }
   .location-city-card strong { font-size: 18px; }
 }
+
+
+/* SellEx multi-stage evaluation cards */
+.evaluation-stage-line [data-stage]{transition:color .2s ease}
+.evaluation-stage-line [data-stage].stage-active{color:var(--wine);font-weight:700}
+.evaluation-stage-line [data-stage].stage-done{color:#287a4d}
+.evaluation-options-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.evaluation-option-card{display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px 9px;border:1px solid #e7e4e5;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease;box-shadow:0 1px 3px rgba(0,0,0,.025)}
+.evaluation-option-card:hover{border-color:var(--wine);transform:translateY(-2px)}
+.evaluation-option-card.selected{border:1.5px solid var(--wine);background:#fff8fa;color:var(--wine)}
+.evaluation-option-visual{display:grid;place-items:center;width:100%;height:82px;background:#fafafa;border-radius:5px}
+.condition-illustration{display:block;width:54px;height:72px}
+.functional-illustration{display:block;width:64px;height:64px;max-width:100%}
+.evaluation-option-label{display:block;width:100%;font-size:11px;line-height:1.35;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.evaluation-functional-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.evaluation-functional-grid .evaluation-option-card{min-height:130px}
+.evaluation-custom-age{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.evaluation-custom-age label{font-size:13px;font-weight:700}
+.evaluation-custom-age input{width:min(100%,260px);min-height:42px;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:inherit}
+.evaluation-custom-age span{font-size:11px;color:var(--muted)}
+.evaluation-warranty-skip{grid-column:1/-1;margin:0;padding:18px;border:1px solid #ead8dd;border-radius:8px;background:#fff8fa;color:var(--ink);font-size:13px;line-height:1.6}
+.evaluation-summary-group{margin:0 0 16px!important;list-style:none!important}
+.evaluation-summary-group>strong{display:block;margin-bottom:6px;color:var(--ink);font-size:12px}
+.evaluation-summary-group ul{padding-left:15px;margin:0;list-style:disc}
+.evaluation-summary-group li{font-size:11px;line-height:1.5;margin:0 0 5px;color:var(--muted)}
+@media(max-width:900px){.evaluation-options-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.evaluation-options-grid,.evaluation-functional-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.evaluation-option-card{min-height:122px;padding:8px 6px}.evaluation-option-visual{height:74px}.evaluation-option-label{font-size:10px}.evaluation-custom-age{grid-column:1/-1}.evaluation-main{min-width:0}}
+
+.evaluation-physical-groups{display:flex;flex-direction:column;gap:18px}
+.evaluation-physical-group{min-width:0}
+.evaluation-physical-group h3{font:700 14px/1.35 var(--display);margin:0 0 8px;color:var(--ink)}
+.evaluation-physical-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.evaluation-physical-options .evaluation-option-card{min-height:125px}
+@media(max-width:650px){.evaluation-physical-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.evaluation-physical-options .evaluation-option-card{min-height:112px}}
