@@ -1,4 +1,3 @@
-
 const express = require("express");
 const session = require("express-session");
 const pgSession = require("connect-pg-simple")(session);
@@ -13,6 +12,9 @@ const pool = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Trust the reverse proxy used by serverless hosting.
+app.set("trust proxy", 1);
 
 // Security and request middleware
 app.use(helmet());
@@ -71,7 +73,12 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// Start backend
-app.listen(PORT, () => {
-  console.log(`SellEx backend running at http://localhost:${PORT}`);
-});
+// Start a local server only when this file is run directly.
+// Vercel imports the exported Express app instead.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`SellEx backend running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
