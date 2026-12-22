@@ -1,0 +1,377 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+
+  <title>Device Evaluation | Sellex</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <header class="site-header">
+
+    <a aria-label="Sellex home" class="logo" href="index.html#home">
+      <img alt="Sellex" src="assets/images/logo.png">
+    </a>
+
+    <nav aria-label="Main navigation" class="desktop-nav">
+      <a href="index.html#home">Home</a>
+      <a href="brands.html">Sell Phone</a>
+      <a href="brands.html">Brands</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+
+      <form class="header-search" id="header-search-form" role="search">
+        <input aria-label="Search phone brands" id="site-search" placeholder="Search brands" type="search">
+        <button aria-label="Search" type="submit">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.5"></circle>
+            <path d="m16 16 4.2 4.2"></path>
+          </svg>
+        </button>
+      </form>
+
+      <a aria-label="Login or sign up" class="account-button" href="profile.html">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="3.5"></circle>
+          <path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"></path>
+        </svg>
+        <span>Login / Sign up</span>
+      </a>
+
+      <a class="header-sell-button" href="brands.html">
+        Sell Phone <span>↗</span>
+      </a>
+
+      <button aria-controls="site-menu" aria-expanded="false" aria-label="Open menu" class="menu-toggle" type="button">
+        <span></span>
+        <span></span>
+      </button>
+
+    </div>
+
+    <div aria-hidden="true" class="menu-panel" id="site-menu">
+
+      <div class="menu-top">
+        <span>EXPLORE SELLEX</span>
+        <button aria-label="Close menu" class="menu-close" type="button">×</button>
+      </div>
+
+      <a class="menu-link" href="index.html#home">Home</a>
+
+      <div class="menu-group">
+        <div class="menu-parent-row">
+          <a class="menu-link" href="brands.html">Sell Phone</a>
+          <button aria-expanded="false" aria-label="Show Sell Phone submenu" class="submenu-toggle" type="button">
+            <span></span>
+          </button>
+        </div>
+
+        <div class="menu-submenu">
+          <a class="sub-link" href="index.html#how-it-works">How it works</a>
+          <a class="sub-link" href="index.html#why-sellex">Why Sellex</a>
+        </div>
+      </div>
+
+      <a class="menu-link" href="brands.html">Brands</a>
+      <a class="menu-link" href="index.html#about">About Us</a>
+      <a class="menu-link" href="index.html#faq">FAQ</a>
+      <a class="menu-link" href="index.html#contact">Contact</a>
+
+    </div>
+
+    <div class="menu-backdrop"></div>
+
+  </header>
+
+
+  <main class="device-flow-page evaluation-page">
+
+    <div class="section-wrap">
+
+      <nav class="sellex-breadcrumb">
+        <a href="brands.html">Device</a>
+        <span>›</span>
+        <a href="brands.html">Brand</a>
+        <span>›</span>
+        <a href="model.html">Model</a>
+        <span>›</span>
+        <a href="variant.html">Variant</a>
+        <span>›</span>
+        <a href="price.html">Price</a>
+        <span>›</span>
+        <span aria-current="page">Evaluation</span>
+      </nav>
+
+      <h1 class="flow-page-title">Let's Evaluate your device</h1>
+
+
+      <section class="evaluation-layout">
+
+        <div class="evaluation-main">
+
+          <!-- Selected device details -->
+
+          <div class="evaluation-device">
+
+            <img
+              id="evaluation-image"
+              src=""
+              alt="Selected phone"
+            >
+
+            <div class="evaluation-device-information">
+
+              <span class="evaluating-label">Evaluating</span>
+
+              <h2 id="evaluation-device-title">
+                Selected Phone
+              </h2>
+
+              <p id="evaluation-location-label">
+                Address: Loading...
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <!-- Evaluation progress -->
+
+          <div class="evaluation-progress">
+            <span id="evaluation-progress-fill"></span>
+          </div>
+
+
+          <div class="evaluation-stage-line" id="evaluation-stage-line">
+            <strong data-stage="overall">Overall Condition</strong>
+            <span>›</span><span data-stage="physical">Physical Condition</span>
+            <span>›</span><span data-stage="functional">Functional &amp; Accessories</span>
+            <span>›</span><span data-stage="warranty">Warranty Condition</span>
+          </div>
+
+
+          <!-- Questions -->
+
+          <div class="evaluation-question-wrap">
+
+            <span class="question-count" id="question-count">
+              Question 1 of 4
+            </span>
+
+            <h2 id="evaluation-question-title"></h2>
+
+            <p id="evaluation-question-help"></p>
+
+
+            <div class="evaluation-answer-buttons">
+
+              <button
+                type="button"
+                class="evaluation-answer"
+                data-answer="Yes"
+                aria-pressed="false"
+              >
+                ✓ <span>Yes</span>
+              </button>
+
+              <button
+                type="button"
+                class="evaluation-answer"
+                data-answer="No"
+                aria-pressed="false"
+              >
+                × <span>No</span>
+              </button>
+
+            </div>
+
+
+            <button
+              class="sellex-primary-button evaluation-next"
+              id="evaluation-next"
+              type="button"
+              disabled
+            >
+              Next
+            </button>
+
+          </div>
+
+
+          <!-- Completion -->
+
+          <div class="evaluation-complete" id="evaluation-complete" hidden>
+
+            <h2>Overall Condition completed</h2>
+
+            <p>
+              Your answers have been added to the evaluation summary.
+            </p>
+
+            <button
+              class="sellex-primary-button"
+              type="button"
+              disabled
+            >
+              Next stage coming later
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- Evaluation summary -->
+
+        <aside class="evaluation-sidebar">
+
+          <p class="evaluation-sidebar-title">
+            Device Evaluation
+          </p>
+
+          <h2>Summary</h2>
+
+          <h3>Evaluation Stages:</h3>
+
+          <ul id="evaluation-summary-list">
+            <li>Your answers will appear here.</li>
+          </ul>
+
+        </aside>
+
+      </section>
+
+    </div>
+
+  </main>
+
+
+  <!-- Footer -->
+
+  <footer class="site-footer">
+
+    <div class="section-wrap footer-main">
+
+      <div class="footer-brand">
+
+        <a aria-label="Sellex home" class="logo footer-logo" href="index.html#home">
+          <img alt="Sellex" src="assets/images/logo.png">
+        </a>
+
+        <p>
+          We promise our users the best price for their electronic devices,
+          with transparent and secure transactions at their doorstep.
+        </p>
+
+        <div aria-label="Social media" class="social-links">
+
+          <a aria-label="Facebook" href="https://www.facebook.com/" rel="noopener noreferrer" target="_blank">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.7.3-1 1-1Z"></path>
+            </svg>
+          </a>
+
+          <a aria-label="Instagram" href="https://www.instagram.com/" rel="noopener noreferrer" target="_blank">
+            <svg viewBox="0 0 24 24">
+              <rect height="18" rx="5" width="18" x="3" y="3"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle class="social-fill" cx="17.5" cy="6.8" r=".8"></circle>
+            </svg>
+          </a>
+
+          <a aria-label="X" href="https://x.com/" rel="noopener noreferrer" target="_blank">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 3h4.8l11.2 18h-4.8L4 3Zm0 18L10 13m4-2 6-8"></path>
+            </svg>
+          </a>
+
+          <a aria-label="YouTube" href="https://www.youtube.com/" rel="noopener noreferrer" target="_blank">
+            <svg viewBox="0 0 24 24">
+              <rect height="14" rx="4" width="19" x="2.5" y="5"></rect>
+              <path d="m10 9 5 3-5 3Z"></path>
+            </svg>
+          </a>
+
+          <a aria-label="LinkedIn" href="https://www.linkedin.com/" rel="noopener noreferrer" target="_blank">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 9v10M5 5v.1M10 19v-6a4 4 0 0 1 8 0v6M10 9v10"></path>
+            </svg>
+          </a>
+
+        </div>
+
+      </div>
+
+
+      <div class="footer-column quick-links-column">
+
+        <h3>Quick Links</h3>
+
+        <div class="quick-links-grid" id="quick-links">
+          <a data-brand="Apple" href="brands.html?q=Apple">Sell Old Apple Phone</a>
+          <a data-brand="Samsung" href="brands.html?q=Samsung">Sell Old Samsung Phone</a>
+          <a data-brand="Realme" href="brands.html?q=Realme">Sell Old Realme Phone</a>
+          <a data-brand="Xiaomi" href="brands.html?q=Xiaomi">Sell Old Xiaomi Phone</a>
+          <a data-brand="OnePlus" href="brands.html?q=OnePlus">Sell Old OnePlus Phone</a>
+          <a data-brand="Motorola" href="brands.html?q=Motorola">Sell Old Motorola Phone</a>
+          <a data-brand="POCO" href="brands.html?q=POCO">Sell Old POCO Phone</a>
+          <a data-brand="Oppo" href="brands.html?q=Oppo">Sell Old Oppo Phone</a>
+          <a data-brand="Vivo" href="brands.html?q=Vivo">Sell Old Vivo Phone</a>
+          <a data-brand="iQOO" href="brands.html?q=iQOO">Sell Old iQOO Phone</a>
+          <a data-brand="Nothing" href="brands.html?q=Nothing">Sell Old Nothing Phone</a>
+          <a data-brand="CMF" href="brands.html?q=CMF">Sell Old CMF Phone</a>
+          <a data-brand="Asus" href="brands.html?q=Asus">Sell Old Asus Phone</a>
+          <a data-brand="Google" href="brands.html?q=Google">Sell Old Google Phone</a>
+        </div>
+
+      </div>
+
+
+      <div class="footer-column">
+
+        <h3>Explore</h3>
+
+        <a href="index.html#home">Home</a>
+        <a href="brands.html">Sell Phone</a>
+        <a href="brands.html">Brands</a>
+        <a href="index.html#about">About Us</a>
+        <a href="index.html#faq">FAQs</a>
+        <a href="index.html#contact">Contact</a>
+
+      </div>
+
+    </div>
+
+
+    <div class="section-wrap footer-bottom">
+      <span>
+        © <span id="year"></span> Sellex. All rights reserved.
+      </span>
+    </div>
+
+  </footer>
+
+
+  <!-- JavaScript files -->
+
+  <script src="assets/js/iphone-models.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/apple-flow.js"></script>
+
+</body>
+</html>

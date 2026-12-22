@@ -1,0 +1,563 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Sell your used smartphone with Sellex. Share your phone details, understand its condition and review the next steps clearly.">
+  <title>Sellex | A Better Way to Sell Your Phone</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="site-header">
+
+  <a class="logo" href="#home" aria-label="Sellex home">
+    <img src="assets/images/logo.png" alt="Sellex">
+  </a>
+
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a class="active" href="#home">Home</a>
+    <a href="brands.html">Sell Phone</a>
+    <a href="#brands">Brands</a>
+    <a href="#about">About Us</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="header-actions">
+
+    <form class="header-search" role="search" id="header-search-form">
+      <input id="site-search" type="search" placeholder="Search brands" aria-label="Search phone brands">
+      <button type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
+      </button>
+    </form>
+
+    <a class="account-button" href="account.html" aria-label="Login or sign up">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.5"></circle>
+        <path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2"></path>
+      </svg>
+      <span>Login / Sign up</span>
+    </a>
+
+    <a class="header-sell-button" href="brands.html">Sell Phone <span>↗</span></a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="site-menu"
+    >
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+
+  <!-- Slide-out menu -->
+  <div class="menu-panel" id="site-menu" aria-hidden="true">
+
+    <div class="menu-top">
+      <span>EXPLORE SELLEX</span>
+      <button class="menu-close" type="button" aria-label="Close menu">×</button>
+    </div>
+
+    <a class="menu-link" href="#home">Home</a>
+
+    <div class="menu-group">
+
+      <div class="menu-parent-row">
+        <a class="menu-link" href="brands.html">Sell Phone</a>
+
+        <button
+          class="submenu-toggle"
+          type="button"
+          aria-label="Show Sell Phone submenu"
+          aria-expanded="false"
+        >
+          <span></span>
+        </button>
+      </div>
+
+      <div class="menu-submenu">
+        <a class="sub-link" href="brands.html">How it works</a>
+        <a class="sub-link" href="brands.html">Why Sellex</a>
+      </div>
+
+    </div>
+
+    <a class="menu-link" href="brands.html">Brands</a>
+    <a class="menu-link" href="#about">About Us</a>
+    <a class="menu-link" href="#faq">FAQ</a>
+    <a class="menu-link" href="#contact">Contact</a>
+
+  </div>
+
+  <div class="menu-backdrop"></div>
+
+</header>
+
+
+<main>
+
+  <!-- HERO SECTION -->
+  <section class="hero section-wrap" id="home">
+
+    <div class="hero-copy">
+
+      <p class="eyebrow">A SMARTER WAY TO MOVE ON</p>
+
+      <h1>A BETTER WAY<br>TO SELL YOUR PHONE</h1>
+
+      <p class="hero-highlight" aria-live="polite">
+        <span class="rotating-phrase">
+          Turn your unused phone into value.
+        </span>
+      </p>
+
+      <p class="hero-description">
+        Turn the smartphone you no longer use into money in your pocket.
+        Get a clear estimate and enjoy a selling experience that feels
+        simple from start to finish.
+      </p>
+
+      <a class="primary-button" href="brands.html">
+        Sell your phone <span>↗</span>
+      </a>
+
+    </div>
+
+    <div class="hero-visual" aria-label="Three smartphones shown from the back, front and side">
+      <img
+        class="hero-phone-composition"
+        src="assets/images/sellex-three-phones.png"
+        alt="Three modern smartphones displayed from the back, front and side"
+        fetchpriority="high"
+      >
+    </div>
+
+  </section>
+
+  <!-- EXCLUSIVE SELL DEVICE STRIP -->
+  <section class="exclusive-section section-wrap" aria-labelledby="exclusive-title">
+    <div class="exclusive-copy">
+      <p class="eyebrow">EXCLUSIVELY</p>
+      <h2 id="exclusive-title">From Phones to Consoles,<br><span>Sell It All on SELLEX!</span></h2>
+    </div>
+    <a class="device-strip" id="sell-device" href="brands.html">
+      <span class="device-icon" aria-hidden="true"><svg viewBox="0 0 48 64"><rect x="8" y="2" width="32" height="60" rx="5"></rect><path d="M19 7h10M20 56h8"></path></svg></span>
+      <span class="device-label">Phone</span>
+      <span class="device-cta">Sell Device <span>↗</span></span>
+    </a>
+  </section>
+
+
+  <!-- BRANDS -->
+  <section class="brands-section section-wrap" id="brands">
+
+    <div class="section-heading centered">
+
+      <p class="eyebrow">POPULAR SMARTPHONE BRANDS</p>
+
+      <h2>Good phones deserve a good next step.</h2>
+
+      <p>
+        We’re building a simple way to sell smartphones from the brands you know.
+      </p>
+
+    </div>
+
+    <div class="brand-marquee">
+
+      <div class="brand-track" aria-label="Supported phone brands">
+        <span>APPLE</span>
+        <span>SAMSUNG</span>
+        <span>REALME</span>
+        <span>XIAOMI</span>
+        <span>ONEPLUS</span>
+        <span>MOTOROLA</span>
+        <span>POCO</span>
+        <span>OPPO</span>
+        <span>VIVO</span>
+        <span>iQOO</span>
+        <span>NOTHING</span>
+        <span>CMF</span>
+        <span>ASUS</span>
+        <span>GOOGLE</span>
+        <span>APPLE</span>
+        <span>SAMSUNG</span>
+        <span>REALME</span>
+        <span>XIAOMI</span>
+        <span>ONEPLUS</span>
+        <span>MOTOROLA</span>
+        <span>POCO</span>
+        <span>OPPO</span>
+        <span>VIVO</span>
+        <span>iQOO</span>
+        <span>NOTHING</span>
+        <span>CMF</span>
+        <span>ASUS</span>
+        <span>GOOGLE</span>
+      </div>
+
+    </div>
+
+    <div class="sellex-brand-showcase">
+      <h2>Sell Maximum Brand Of Mobile On Sellex</h2>
+      <div class="sellex-brand-grid" aria-label="Featured smartphone brands">
+        <div class="sellex-brand-card"><img src="assets/Brands/apple.png" alt="Apple"></div>
+        <div class="sellex-brand-card"><img src="assets/Brands/samsung.png" alt="Samsung"></div>
+        <div class="sellex-brand-card"><img src="assets/Brands/oneplus.png" alt="OnePlus"></div>
+        <div class="sellex-brand-card"><img src="assets/Brands/google.png" alt="Google"></div>
+        <div class="sellex-brand-card"><img src="assets/Brands/oppo.png" alt="OPPO"></div>
+        <div class="sellex-brand-card"><img src="assets/Brands/vivo.png" alt="Vivo"></div>
+      </div>
+      <a class="sellex-all-brands-button" href="brands.html">See all brands</a>
+    </div>
+
+  </section>
+
+
+  <!-- HOW IT WORKS -->
+  <section class="process-section" id="how-it-works">
+
+    <div class="section-wrap">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">A SIMPLE PROCESS</p>
+
+        <h2>
+          Three clear steps.<br>
+          <span>One smarter way to sell.</span>
+        </h2>
+
+        <p>
+          Take it one step at a time. You stay informed before deciding
+          what to do next.
+        </p>
+
+      </div>
+
+      <div class="process-grid">
+
+        <article class="process-card">
+
+          <div class="card-top">
+            <span class="step-number">01</span>
+            <span class="step-symbol">⌕</span>
+          </div>
+
+          <h3>Choose your phone</h3>
+
+          <p>
+            Select your smartphone brand and model to begin.
+            We’ll guide you through the details needed to identify your device.
+          </p>
+
+        </article>
+
+
+        <article class="process-card">
+
+          <div class="card-top">
+            <span class="step-number">02</span>
+            <span class="step-symbol">◉</span>
+          </div>
+
+          <h3>Share its condition</h3>
+
+          <p>
+            Answer a few simple questions about the display, body,
+            battery and working condition.
+          </p>
+
+        </article>
+
+
+        <article class="process-card">
+
+          <div class="card-top">
+            <span class="step-number">03</span>
+            <span class="step-symbol">₹</span>
+          </div>
+
+          <h3>Review your next step</h3>
+
+          <p>
+            See the available evaluation and collection details
+            before you decide to proceed.
+          </p>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- WHY SELLEX -->
+  <section class="why-market-section section-wrap" id="why-sellex">
+    <div class="why-market-heading">
+      <p class="eyebrow">THE SELLEX DIFFERENCE</p>
+      <h2>Why are we the Best in Market?</h2>
+    </div>
+    <div class="why-market-grid">
+      <article class="why-market-card">
+        <div class="why-card-copy"><h3>Easy Doorstep Pickup</h3><p>Enjoy the convenience of a hassle-free doorstep pickup service. We come to you, saving you time and effort.</p></div>
+        <div class="why-human-image human-pickup" role="img" aria-label="Friendly Sellex pickup representative holding a parcel"></div>
+      </article>
+      <article class="why-market-card">
+        <div class="why-card-copy"><h3>Assured Best Price</h3><p>Get a clear evaluation based on your phone model and its condition, so you can understand the value before proceeding.</p></div>
+        <div class="why-human-image human-price" role="img" aria-label="Happy customer showing a smartphone"></div>
+      </article>
+      <article class="why-market-card">
+        <div class="why-card-copy"><h3>People-First Support</h3><p>Real help when you need it. Our team is here to guide you through the selling process and keep every step clear.</p></div>
+        <div class="why-human-image human-support" role="img" aria-label="Smiling customer holding a smartphone"></div>
+      </article>
+    </div>
+  </section>
+
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+
+    <div class="section-wrap about-inner">
+
+      <p class="eyebrow">A BETTER SECOND CHAPTER</p>
+
+      <h2>
+        Make your old phone<br>
+        worth something again.
+      </h2>
+
+      <p>
+        We believe selling a pre-owned smartphone should feel clear
+        and considered. Sellex brings the steps together so you can
+        understand the process and make your decision with confidence.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <!-- FAQ -->
+  <section class="faq-section section-wrap" id="faq">
+
+    <div class="faq-intro">
+
+      <p class="eyebrow">GOT QUESTIONS?</p>
+
+      <h2>
+        Frequently asked<br>
+        <span>questions.</span>
+      </h2>
+
+      <p>
+        Here are a few things you may want to know before getting started.
+      </p>
+
+    </div>
+
+
+    <div class="faq-list">
+
+      <article class="faq-item">
+
+        <button class="faq-question" aria-expanded="false">
+          <span>How do I sell my phone with Sellex?</span>
+          <i>+</i>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Start by choosing your phone brand and model. Then share
+            the requested details about its condition and review
+            the available next steps.
+          </p>
+        </div>
+
+      </article>
+
+
+      <article class="faq-item">
+
+        <button class="faq-question" aria-expanded="false">
+          <span>Which phone brands can I sell?</span>
+          <i>+</i>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Sellex is being designed for popular smartphone brands.
+            The models available to select will be shown in the
+            phone catalogue as it is finalised.
+          </p>
+        </div>
+
+      </article>
+
+
+      <article class="faq-item">
+
+        <button class="faq-question" aria-expanded="false">
+          <span>How is my phone’s value evaluated?</span>
+          <i>+</i>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            The evaluation considers the phone model and the condition
+            details you share, including its display, body, battery
+            and working functions.
+          </p>
+        </div>
+
+      </article>
+
+
+      <article class="faq-item">
+
+        <button class="faq-question" aria-expanded="false">
+          <span>Do I have to proceed after seeing the evaluation?</span>
+          <i>+</i>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            No. Review the available evaluation and collection details
+            first. You can decide whether you want to proceed.
+          </p>
+        </div>
+
+      </article>
+
+
+      <article class="faq-item">
+
+        <button class="faq-question" aria-expanded="false">
+          <span>Can I sell a phone with damage or faults?</span>
+          <i>+</i>
+        </button>
+
+        <div class="faq-answer">
+          <p>
+            Share the phone’s condition honestly during the guided
+            questions. The evaluation will take the details you
+            provide into account.
+          </p>
+        </div>
+
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+
+    <div class="section-wrap contact-inner">
+
+      <div>
+
+        <p class="eyebrow">NEED A HAND?</p>
+
+        <h2>
+          We’re here to help<br>
+          you move forward.
+        </h2>
+
+        <p>
+          Have a question about the process?
+          Get in touch with the Sellex team.
+        </p>
+
+      </div>
+
+      <a class="light-button" href="mailto:hello@sellex.in">
+        Contact Sellex <span>↗</span>
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer class="site-footer">
+
+  <div class="section-wrap footer-main">
+
+    <div class="footer-brand">
+      <a class="logo footer-logo" href="#home" aria-label="Sellex home"><img src="assets/images/logo.png" alt="Sellex"></a>
+      <p>We promise our users the best price for their electronic devices, with transparent and secure transactions at their doorstep.</p>
+      <div class="social-links" aria-label="Social media">
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.7.3-1 1-1Z"></path></svg></a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.8" r=".8" class="social-fill"></circle></svg></a>
+        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24"><path d="M4 3h4.8l11.2 18h-4.8L4 3Zm0 18L10 13m4-2 6-8"></path></svg></a>
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"></rect><path d="m10 9 5 3-5 3Z"></path></svg></a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M5 9v10M5 5v.1M10 19v-6a4 4 0 0 1 8 0v6M10 9v10"></path></svg></a>
+      </div>
+    </div>
+
+    <div class="footer-column quick-links-column">
+      <h3>Quick Links</h3>
+      <div class="quick-links-grid" id="quick-links">
+        <a href="brands.html?q=Apple" data-brand="Apple">Sell Old Apple Phone</a>
+        <a href="brands.html?q=Samsung" data-brand="Samsung">Sell Old Samsung Phone</a>
+        <a href="brands.html?q=Realme" data-brand="Realme">Sell Old Realme Phone</a>
+        <a href="brands.html?q=Xiaomi" data-brand="Xiaomi">Sell Old Xiaomi Phone</a>
+        <a href="brands.html?q=OnePlus" data-brand="OnePlus">Sell Old OnePlus Phone</a>
+        <a href="brands.html?q=Motorola" data-brand="Motorola">Sell Old Motorola Phone</a>
+        <a href="brands.html?q=POCO" data-brand="POCO">Sell Old POCO Phone</a>
+        <a href="brands.html?q=Oppo" data-brand="Oppo">Sell Old Oppo Phone</a>
+        <a href="brands.html?q=Vivo" data-brand="Vivo">Sell Old Vivo Phone</a>
+        <a href="brands.html?q=iQOO" data-brand="iQOO">Sell Old iQOO Phone</a>
+        <a href="brands.html?q=Nothing" data-brand="Nothing">Sell Old Nothing Phone</a>
+        <a href="brands.html?q=CMF" data-brand="CMF">Sell Old CMF Phone</a>
+        <a href="brands.html?q=Asus" data-brand="Asus">Sell Old Asus Phone</a>
+        <a href="brands.html?q=Google" data-brand="Google">Sell Old Google Phone</a>
+      </div>
+    </div>
+
+    <div class="footer-column">
+      <h3>Explore</h3>
+      <a href="#home">Home</a>
+      <a href="brands.html">Sell Phone</a>
+      <a href="#brands">Brands</a>
+      <a href="#about">About Us</a>
+      <a href="#faq">FAQs</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+  </div>
+
+  <div class="section-wrap footer-bottom">
+
+    <span>© <span id="year"></span> Sellex. All rights reserved.</span>
+
+  </div>
+
+</footer>
+
+
+<script src="assets/js/main.js"></script>
+
+</body>
+</html>

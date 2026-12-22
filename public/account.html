@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>My Account | SellEx</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    .account-page {
+      min-height: 100vh;
+      background: #f8f6f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 45px 20px;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    .account-container {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      padding: 42px;
+      border-radius: 12px;
+      box-shadow: 0 12px 45px rgba(0,0,0,.07);
+    }
+
+    .account-back {
+      display: inline-block;
+      color: #7d2442;
+      text-decoration: none;
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+
+    .account-container h1 {
+      color: #111;
+      font-size: 30px;
+      margin: 0 0 28px;
+    }
+
+    .account-tabs {
+      display: flex;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 25px;
+    }
+
+    .account-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 13px;
+      cursor: pointer;
+      color: #777;
+      font-size: 15px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .account-tab.active {
+      color: #7d2442;
+      border-bottom-color: #7d2442;
+      font-weight: 700;
+    }
+
+    .account-form[hidden] {
+      display: none;
+    }
+
+    .account-field {
+      margin-bottom: 18px;
+    }
+
+    .account-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 8px;
+    }
+
+    .account-field input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid #dedede;
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+      color: #111;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .account-field input:focus {
+      border-color: #7d2442;
+      box-shadow: 0 0 0 3px rgba(125,36,66,.08);
+    }
+
+    .mobile-input-wrapper {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 48px;
+      border: 1px solid #dedede;
+      border-radius: 6px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .mobile-input-wrapper:focus-within {
+      border-color: #7d2442;
+      box-shadow: 0 0 0 3px rgba(125,36,66,.08);
+    }
+
+    .country-code {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 13px;
+      background: #f8f6f5;
+      color: #111;
+      font-size: 14px;
+      font-weight: 600;
+      border-right: 1px solid #dedede;
+      white-space: nowrap;
+    }
+
+    .mobile-input-wrapper input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0 12px;
+    }
+
+    .mobile-input-wrapper input:focus {
+      border: none;
+      box-shadow: none;
+      outline: none;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 48px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: #777;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .password-toggle:hover {
+      color: #7d2442;
+    }
+
+    .password-toggle svg {
+      width: 21px;
+      height: 21px;
+      pointer-events: none;
+    }
+
+    .account-submit {
+      width: 100%;
+      height: 50px;
+      margin-top: 8px;
+      background: #7d2442;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: background .2s ease;
+    }
+
+    .account-submit:hover {
+      background: #59172e;
+    }
+
+    .account-submit:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .account-message {
+      display: none;
+      margin: 0 0 18px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .account-message.show {
+      display: block;
+    }
+
+    .account-message.error {
+      color: #9d2036;
+      background: #fff0f1;
+    }
+
+    .account-message.success {
+      color: #176b40;
+      background: #eaf8ef;
+    }
+
+    @media(max-width: 480px) {
+      .account-container {
+        padding: 28px 21px;
+      }
+
+      .account-container h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+
+  <script src="assets/js/account.js" defer></script>
+</head>
+
+<body>
+<main class="account-page">
+  <section class="account-container">
+
+    <a href="index.html" class="account-back">← Back to SellEx</a>
+
+    <h1 id="account-heading">Create your account</h1>
+
+    <div class="account-tabs">
+      <button class="account-tab active" type="button" data-tab="register">
+        Sign Up
+      </button>
+      <button class="account-tab" type="button" data-tab="login">
+        Sign In
+      </button>
+    </div>
+
+    <div id="account-message" class="account-message" role="alert"></div>
+
+    <form id="register-form" class="account-form">
+
+      <div class="account-field">
+        <label for="full-name">Full Name</label>
+        <input id="full-name" type="text" maxlength="150"
+          placeholder="Enter your full name" autocomplete="name" required>
+      </div>
+
+      <div class="account-field">
+        <label for="mobile-number">Mobile Number</label>
+        <div class="mobile-input-wrapper">
+          <span class="country-code">+91</span>
+          <input id="mobile-number" type="tel"
+            inputmode="numeric"
+            placeholder="Enter 10-digit number"
+            autocomplete="tel-national"
+            maxlength="10"
+            pattern="[6-9][0-9]{9}"
+            required>
+        </div>
+      </div>
+
+      <div class="account-field">
+        <label for="register-email">Gmail Address</label>
+        <input id="register-email" type="email"
+          placeholder="example@gmail.com" autocomplete="email" required>
+      </div>
+
+      <div class="account-field">
+        <label for="register-password">Password</label>
+        <div class="password-wrapper">
+          <input id="register-password" type="password"
+            placeholder="Create a password" minlength="8"
+            maxlength="72" autocomplete="new-password" required>
+
+          <button class="password-toggle" type="button"
+            data-target="register-password" aria-label="Show password"
+            aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="account-field">
+        <label for="confirm-password">Confirm Password</label>
+        <div class="password-wrapper">
+          <input id="confirm-password" type="password"
+            placeholder="Enter your password again"
+            minlength="8" maxlength="72"
+            autocomplete="new-password" required>
+
+          <button class="password-toggle" type="button"
+            data-target="confirm-password" aria-label="Show password"
+            aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="account-submit" type="submit">Create Account</button>
+    </form>
+
+    <form id="login-form" class="account-form" hidden>
+
+      <div class="account-field">
+        <label for="login-email">Gmail Address</label>
+        <input id="login-email" type="email"
+          placeholder="example@gmail.com" autocomplete="email" required>
+      </div>
+
+      <div class="account-field">
+        <label for="login-password">Password</label>
+        <div class="password-wrapper">
+          <input id="login-password" type="password"
+            placeholder="Enter your password"
+            autocomplete="current-password" required>
+
+          <button class="password-toggle" type="button"
+            data-target="login-password" aria-label="Show password"
+            aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="account-submit" type="submit">Sign In</button>
+    </form>
+
+  </section>
+</main>
+</body>
+</html>
