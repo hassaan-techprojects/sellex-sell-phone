@@ -3173,3 +3173,24 @@ html, body { max-width:100%; overflow-x:hidden; }
  .hero-phone-composition{display:block;width:100%;max-width:100%;height:auto;margin:0 auto;}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
+
+/* Consistent scroll reveal on desktop and mobile: gentle entrance, never viewport-gated. */
+.reveal {
+  opacity: 0 !important;
+  transform: translate3d(-58px, 0, 0) !important;
+  transition: opacity .78s cubic-bezier(.2,.7,.2,1), transform .78s cubic-bezier(.2,.7,.2,1) !important;
+  transition-delay: var(--reveal-delay, 0ms) !important;
+  will-change: opacity, transform;
+}
+.reveal[data-reveal="right"] { transform: translate3d(58px, 0, 0) !important; }
+.reveal.is-visible { opacity: 1 !important; transform: translate3d(0, 0, 0) !important; }
+@media (max-width: 768px) {
+  .reveal { transform: translate3d(-34px, 0, 0) !important; }
+  .reveal[data-reveal="right"] { transform: translate3d(34px, 0, 0) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal[data-reveal="right"], .reveal.is-visible {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+}
