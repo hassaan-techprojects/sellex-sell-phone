@@ -80,6 +80,9 @@ async function audit(client, actor, action, type, id, details = {}) {
 
 // Submit the existing evaluation answers with the two required device photos.
 router.post("/requests", requireCustomer, (req, res, next) => {
+  if (process.env.SELLEX_FAULT_RULES_TESTED !== "true") {
+    return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx valuation fault deductions are verified. Please try again later." });
+  }
   upload.fields([{ name: "frontPhoto", maxCount: 1 }, { name: "backPhoto", maxCount: 1 }])(req, res, err => {
     if (err) return res.status(400).json({ success: false, message: err.message || "Upload failed." });
     next();
@@ -398,7 +401,7 @@ router.get("/public-price", async (req,res) => {
     JOIN device_catalog_brands b ON b.name=p.brand AND b.is_active=true
     JOIN device_catalog_models m ON m.brand_id=b.id AND m.name=p.model AND m.is_active=true AND m.is_published=true
     JOIN device_catalog_storages s ON s.model_id=m.id AND s.storage_label=p.storage AND s.is_active=true
-    WHERE p.brand=$1 AND p.model=$2 AND p.storage=$3 AND p.is_active=true`,[brand,model,storage]);
+    WHERE p.brand=$1 AND p.model=$2 AND p.storage=$3 AND p.is_active=true AND p.get_upto>0`,[brand,model,storage]);
   if(!r.rows[0])return res.json({success:true,price:null,available:false});
   res.json({success:true,price:r.rows[0].get_upto,updatedAt:r.rows[0].updated_at,available:true});
 });
