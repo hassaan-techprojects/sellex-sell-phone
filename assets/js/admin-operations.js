@@ -95,7 +95,7 @@ document.addEventListener("change",e=>{if(["visitor-status-filter","visitor-cate
 document.addEventListener("click",async e=>{
  const kpi=e.target.closest("[data-visitor-kpi]");if(kpi){$("#visitor-status-filter").value=kpi.dataset.visitorKpi;filterVisitorRows();return;}
  if(e.target.closest("[data-visitor-tab=orders]")){$("[data-visitor-tab]").forEach(b=>b.classList.toggle("active",b.dataset.visitorTab==="orders"));$(".admin-nav [data-view=applications]")?.click();return;}
- if(e.target.closest("[data-visitor-tab=visitors]")){$("[data-visitor-tab]").forEach(b=>b.classList.toggle("active",b.dataset.visitorTab==="visitors"));switchView("visitors","Sell Visitors");return;}
+ if(e.target.closest("[data-visitor-tab=visitors]")){$("[data-visitor-tab]").forEach(b=>b.classList.toggle("active",b.dataset.visitorTab==="visitors"));switchView("visitors","Sell Visitors");loadVisitors();return;}
  if(e.target.id==="visitor-export"){exportVisitorCsv();return;}
  if(e.target.id==="visitor-prev"){visitorPage=Math.max(1,visitorPage-1);renderVisitorTable();return;}
  if(e.target.id==="visitor-next"){visitorPage++;renderVisitorTable();return;}
