@@ -51,6 +51,11 @@ app.use(
 // Serve SellEx frontend files
 app.use(express.static(path.join(__dirname, "..")));
 
+// Serve the homepage explicitly for the production root URL.
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "index.html"));
+});
+
 // Authentication routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/admin", require("./routes/admin").router);
