@@ -381,7 +381,7 @@ function requireFeaturePermission(permissionKey) {
 router.get("/public-catalogue", async (req,res) => {
   const brand=String(req.query.brand||"").trim().slice(0,100);
   if(!brand)return res.status(400).json({success:false,message:"Choose a phone brand."});
-  const result=await pool.query(`SELECT m.id,m.name,m.image_url,m.series,
+  const result=await pool.query(`SELECT m.id,m.name,m.image_url,m.series,b.image_url AS brand_image,
       COALESCE(
         json_agg(s.storage_label ORDER BY CASE
           WHEN RIGHT(s.storage_label,2)='TB'
@@ -394,7 +394,7 @@ router.get("/public-catalogue", async (req,res) => {
     JOIN device_catalog_models m ON m.brand_id=b.id AND m.is_active=true AND m.is_published=true
     LEFT JOIN device_catalog_storages s ON s.model_id=m.id AND s.is_active=true
     WHERE b.name=$1 AND b.is_active=true
-    GROUP BY m.id,m.name,m.image_url,m.series
+    GROUP BY m.id,m.name,m.image_url,m.series,b.image_url
     ORDER BY m.name`,[brand]);
   res.json({success:true,brand,models:result.rows});
 });
