@@ -34,9 +34,10 @@ $(".admin-nav [data-view]").forEach(b=>b.addEventListener("click",()=>{if(b.data
 $("#orders-toggle").addEventListener("click",()=>{const m=$("#orders-submenu"),open=m.classList.contains("is-collapsed");m.classList.toggle("is-collapsed",!open);$("#orders-toggle").setAttribute("aria-expanded",String(open));});
 $("#refresh-dashboard").addEventListener("click",refreshCurrent);
 const menuButton=$("#admin-menu-toggle"),sidebar=$("#admin-sidebar"),shell=$(".admin-shell"),backdrop=$("#admin-sidebar-backdrop");
-function syncMenuAria(){const mobile=window.matchMedia("(max-width: 720px)").matches;const expanded=mobile?sidebar.classList.contains("open"):!shell.classList.contains("sidebar-collapsed");menuButton.setAttribute("aria-expanded",String(expanded));menuButton.setAttribute("aria-label",mobile?(expanded?"Close navigation":"Open navigation"):(expanded?"Collapse navigation":"Expand navigation"));}
+function syncMenuAria(){const mobile=window.matchMedia("(max-width: 720px)").matches;const expanded=mobile?sidebar.classList.contains("open"):!shell.classList.contains("sidebar-collapsed");menuButton.setAttribute("aria-expanded",String(expanded));menuButton.setAttribute("aria-label",mobile?(expanded?"Close navigation":"Open navigation"):(expanded?"Collapse navigation":"Expand navigation"));menuButton.innerHTML='<i data-lucide="'+(mobile?(expanded?"x":"menu"):(expanded?"panel-left-close":"panel-left-open"))+'"></i>';if(window.lucide)window.lucide.createIcons({attrs:{\"stroke-width\":1.8}});}
 function closeAdminMenu(){if(window.matchMedia("(max-width: 720px)").matches)sidebar.classList.remove("open");syncMenuAria();}
 syncMenuAria();
+if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
 menuButton.addEventListener("click",()=>{if(window.matchMedia("(max-width: 720px)").matches)sidebar.classList.toggle("open");else shell.classList.toggle("sidebar-collapsed");syncMenuAria();});
 backdrop.addEventListener("click",closeAdminMenu);
 $(".admin-nav").addEventListener("click",e=>{if(e.target.closest("[data-view],[data-op-view]")&&window.matchMedia("(max-width: 720px)").matches)closeAdminMenu();});
