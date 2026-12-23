@@ -17,9 +17,13 @@ CREATE TABLE IF NOT EXISTS public.admin_users (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-ALTER TABLE public.sell_requests
-  ADD CONSTRAINT sell_requests_assigned_to_fkey
-  FOREIGN KEY (assigned_to) REFERENCES public.admin_users(id) ON DELETE SET NULL;
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'sell_requests_assigned_to_fkey') THEN
+    ALTER TABLE public.sell_requests
+      ADD CONSTRAINT sell_requests_assigned_to_fkey
+      FOREIGN KEY (assigned_to) REFERENCES public.admin_users(id) ON DELETE SET NULL;
+  END IF;
+END $;
 
 CREATE TABLE IF NOT EXISTS public.sell_request_statuses (
   id bigserial PRIMARY KEY,
