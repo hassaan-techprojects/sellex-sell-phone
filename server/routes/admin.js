@@ -156,7 +156,7 @@ router.get("/applications", requireStaff, async (req, res) => {
   const orderBy = sortOptions[String(req.query.sort||"created_desc")] || sortOptions.created_desc;
   const values = [];
   let where = archived ? "r.archived_at IS NOT NULL" : "r.archived_at IS NULL";
-  if (q) { values.push("%"+q+"%"); where += ` AND (r.request_id ILIKE $1 OR c.full_name ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1 OR r.device_details::text ILIKE $1)`; }
+  if (q) { values.push("%"+q+"%"); where += ` AND (r.request_id ILIKE $1 OR c.customer_id ILIKE $1 OR c.full_name ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1 OR r.device_details::text ILIKE $1)`; }
   if (status) { values.push(status); where += ` AND r.request_status=$${values.length}`; }
   const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY ${orderBy} LIMIT 300`, values);
   res.json({ success: true, applications: r.rows });
@@ -169,7 +169,7 @@ router.get("/customers", requireStaff, async (req, res) => {
   const orderBy = sortOptions[String(req.query.sort||"created_desc")] || sortOptions.created_desc;
   let where = "";
   if (q) { values.push("%"+q+"%"); where = "WHERE c.full_name ILIKE $1 OR c.customer_id ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1"; }
-  const r = await pool.query(`SELECT c.id,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,c.phone_verified,c.created_at,COUNT(s.id)::int application_count FROM customers c LEFT JOIN sell_requests s ON s.customer_id=c.id ${where} GROUP BY c.id ORDER BY ${orderBy} LIMIT 500`, values);
+  const r = await pool.query(`SELECT c.id,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,c.phone_verified,c.created_at,(SELECT sr.device_details FROM sell_requests sr WHERE sr.customer_id=c.id ORDER BY sr.created_at DESC LIMIT 1) latest_device_details,COUNT(s.id)::int application_count FROM customers c LEFT JOIN sell_requests s ON s.customer_id=c.id ${where} GROUP BY c.id ORDER BY ${orderBy} LIMIT 1000`, values);
   res.json({ success: true, customers: r.rows });
 });
 
@@ -307,7 +307,7 @@ router.get("/export", requireStaff, async (req,res) => {
  if(req.query.from && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from))){values.push(req.query.from);where+=` AND r.created_at >= $${values.length}::date`;}
  if(req.query.to && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to))){values.push(req.query.to);where+=` AND r.created_at < ($${values.length}::date + interval '1 day')`;}
  const result=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,r.device_details,r.evaluation_summary FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 10000`,values);
- const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city,brand:d.brand,model:d.model,storage:d.storage,area:d.area,pincode:d.pincode,overall_answers:e.overallQuestions||[],physical_answers:e.physicalGroups||[],functional_issues:e.functionalIssues||[],warranty:e.warranty||{},has_fault:Boolean(e.hasFault)};});
+ const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city,brand:d.brand,model:d.model,storage:d.storage,area:d.area,pincode:d.pincode,overall_answers:e.overallAnswers??e.overallQuestions??null,physical_answers:e.physicalAnswers??e.physicalGroups??null,functional_issues:e.functionalIssues??null,warranty:e.warranty??null,has_fault:e.hasFault===undefined?null:Boolean(e.hasFault)};});
  if(format==="json") return res.json({success:true,columns,rows:rows.map(row=>Object.fromEntries(columns.map(k=>[k,row[k]])))});
  if(format==="csv"){
   const cell=v=>'"'+String(typeof v==="object"&&v!==null?JSON.stringify(v):v??"").replace(/"/g,'""')+'"';
