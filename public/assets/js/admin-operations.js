@@ -27,9 +27,10 @@ function install(){
  navEl.replaceChildren();
  const section=(label,nodes)=>{const wrap=document.createElement("section");wrap.className="admin-nav-section";const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-nav-section-toggle";toggle.innerHTML='<span>'+label+'</span><i data-lucide="chevron-down"></i>';const items=document.createElement("div");items.className="admin-nav-section-items";nodes.filter(Boolean).forEach(n=>items.appendChild(n));toggle.addEventListener("click",()=>{const collapsed=items.classList.toggle("is-collapsed");toggle.setAttribute("aria-expanded",String(!collapsed));});wrap.append(toggle,items);navEl.appendChild(wrap);};
  navEl.appendChild(existing.dashboard);
- section("SALES & CRM",[existing.orders,existing.sellflow,opButtons.crm]);
+ section("SALES",[existing.orders,existing.sellflow]);
+ section("COMMUNICATION MANAGEMENT",[opButtons.crm,opButtons.followups]);
  section("CUSTOMERS",[existing.customers,existing.cities]);
- section("CATALOGUE & FOLLOW-UP",[opButtons.catalogue,opButtons.followups]);
+ section("CATALOGUE",[opButtons.catalogue]);
  section("OPERATIONS",[opButtons.purchases,opButtons.inventory,opButtons.finance,opButtons.partners]);
  section("INSIGHTS",[existing.reports,opButtons.audit]);
  section("ADMINISTRATION",[existing.disabled,existing.settings,opButtons.permissions]);
