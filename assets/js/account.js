@@ -135,8 +135,12 @@
       if (endpoint === "register") {
         window.location.assign("account.html?mode=login");
       } else {
-        if (result.role === "ADMIN" || result.role === "ANALYST") {
-          window.location.assign("/admin/");
+        const signedInRole = String(
+          result.role || result.staff?.role || result.user?.role || ""
+        ).toUpperCase();
+
+        if (signedInRole === "ADMIN" || signedInRole === "ANALYST") {
+          window.location.replace("/admin/index.html");
           return;
         }
         const savedEvaluationUrl = sessionStorage.getItem("sellex-evaluation-return-url");
