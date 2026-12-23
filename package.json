@@ -27,6 +27,9 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0",
+    "multer": "^2.0.2"
   }
 }
