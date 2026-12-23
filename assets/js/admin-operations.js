@@ -29,6 +29,9 @@ function install(){
  navEl.addEventListener("click",e=>{const b=e.target.closest("[data-op-view]");if(!b)return;const ids={catalogue:"Phone Brands",followups:"Follow-ups",purchases:"Purchases",inventory:"Inventory",finance:"Finance & Profit",partners:"Partners",visitors:"Sell Visitors",permissions:"Permissions",audit:"Activity Logs"};switchView(b.dataset.opView,ids[b.dataset.opView]);load(b.dataset.opView);});
  $("#refresh-dashboard").addEventListener("click",()=>{const id=$(".admin-view.active")?.id.replace("view-","");if(nav.some(x=>x[2]===id))load(id);});
  $("#catalogue-sync").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Syncing catalogue…";try{const d=await api("/catalogue/sync",{method:"POST",body:"{}"});const x=d.summary;say("Catalogue sync finished: "+x.models+" models and "+x.storages+" storage variants processed. "+x.emptyBrands.length+" brands returned no models.");await loadCatalogue();await loadSyncStatus();}catch(x){say(x.message,true);}finally{b.disabled=false;b.textContent="Sync phone catalogue";}});
+ $("#operations-report-run").addEventListener("click",loadOperationsReport);
+ $("#operations-report-xlsx").addEventListener("click",()=>downloadOperationsReport("xlsx"));
+ $("#operations-report-pdf").addEventListener("click",()=>downloadOperationsReport("pdf"));
  $("#catalogue-add-model").addEventListener("submit",async e=>{e.preventDefault();try{await api("/catalogue/models",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});e.currentTarget.reset();say("Model saved.");await loadCatalogue();}catch(x){say(x.message,true);}});
  $("#catalogue-bulk-save").addEventListener("click",saveBulkPrices);
  $("#followup-form").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));f.dueAt=new Date(f.dueAt).toISOString();f.sellRequestId=$("#followup-request").value;try{await api("/followups",{method:"POST",body:JSON.stringify(f)});e.currentTarget.reset();say("Follow-up scheduled.");await loadFollowups();}catch(x){say(x.message,true);}});
@@ -72,6 +75,27 @@ async function loadVisitors(){const d=await api("/visitors"),x=d.summary;$("#vis
 const permKeys=[["catalogue_view","View phone catalogue"],["catalogue_manage","Add/edit models and storage"],["catalogue_pricing","Change Get Upto prices"],["followups_view","View follow-ups"],["followups_manage","Schedule/complete follow-ups"],["purchases_view","View purchases"],["purchases_manage","Record purchases"],["inventory_view","View inventory"],["inventory_manage","Edit inventory"],["finance_view","View finance"],["finance_manage","Record expenses"],["partners_view","View partners"],["partners_manage","Manage partners"],["visitors_view","View visitors"],["reports_view","View reports"],["audit_view","View activity logs"]];
 async function loadPermissions(){const d=await api("/permissions");$("#permissions-ui").innerHTML=d.users.map(u=>'<article class="permission-card"><h3>'+esc(u.full_name)+' · '+esc(u.role)+'</h3><p>'+esc(u.email)+' · '+(u.is_active?"Active":"Disabled")+'</p>'+(u.role==="ADMIN"?'<p>Administrators have full access.</p>':'<div class="permission-grid">'+permKeys.map(([key,label])=>{const p=d.permissions.find(x=>String(x.admin_user_id)===String(u.id)&&x.permission_key===key);return '<label><input type="checkbox" data-user="'+u.id+'" data-permission="'+key+'" '+(p?.is_allowed?"checked":"")+'> '+label+'</label>';}).join("")+'</div><button data-save-permissions="'+u.id+'">Save permissions</button>')+'</article>').join("");}
 async function loadAudit(){const d=await api("/audit-log");$("#audit-table").innerHTML=table(["When","Staff","Action","Record type","Record ID","Details"],(d.logs||[]).map(l=>'<tr><td>'+new Date(l.created_at).toLocaleString("en-IN")+'</td><td>'+esc(l.actor_name||"System")+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.entity_type)+'</td><td>'+esc(l.entity_id)+'</td><td><code>'+esc(JSON.stringify(l.details||{}))+'</code></td></tr>'));}
+let lastOperationsReportType="";
+function operationsReportQuery(){
+ const params=new URLSearchParams();
+ if($("#operations-report-from").value)params.set("from",$("#operations-report-from").value);
+ if($("#operations-report-to").value)params.set("to",$("#operations-report-to").value);
+ return params.toString();
+}
+async function loadOperationsReport(){
+ const type=$("#operations-report-type").value,query=operationsReportQuery(),url="/reports/operations/"+encodeURIComponent(type)+(query?"?"+query:"");
+ try{
+  const d=await api(url);lastOperationsReportType=type;
+  const columns=d.columns||[],rows=d.rows||[];
+  $("#operations-report-table").innerHTML=rows.length?table(columns.map(x=>x.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase())),rows.map(row=>"<tr>"+columns.map(k=>"<td>"+esc(typeof row[k]==="object"&&row[k]!==null?JSON.stringify(row[k]):row[k])+"</td>").join("")+"</tr>")):'<div class="empty-state">No records found for this report and date range.</div>';
+  $("#operations-report-xlsx").disabled=false;$("#operations-report-pdf").disabled=false;
+ }catch(e){say(e.message,true);$("#operations-report-xlsx").disabled=true;$("#operations-report-pdf").disabled=true;}
+}
+function downloadOperationsReport(format){
+ if(!lastOperationsReportType)return say("Generate the report preview first.",true);
+ const query=operationsReportQuery(),url=API+"/reports/operations/"+encodeURIComponent(lastOperationsReportType)+"/export/"+format+(query?"?"+query:"");
+ window.location.assign(url);
+}
 async function load(id){try{if(id==="catalogue")return await loadCatalogue();if(id==="followups"){await loadApplicationsForSelects();return await loadFollowups();}if(id==="purchases"){await loadApplicationsForSelects();return await loadPurchases();}if(id==="inventory")return await loadInventory();if(id==="finance")return await loadFinance();if(id==="partners")return await loadPartners();if(id==="visitors")return await loadVisitors();if(id==="permissions")return await loadPermissions();if(id==="audit")return await loadAudit();}catch(e){say(e.message,true);}}
 async function init(){try{const d=await api("/me");staff=d.staff;install();if(staff.role!=="ADMIN"){nav.filter(x=>["permissions","audit"].includes(x[2])).forEach(x=>{const b=$('[data-op-view="'+x[2]+'"]');if(b)b.hidden=true;});$("#catalogue-sync").hidden=true;}}catch(e){/* existing admin.js owns sign-in redirect */}}
 init();
