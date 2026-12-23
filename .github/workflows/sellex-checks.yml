@@ -1,7 +1,7 @@
 name: SellEx checks
 on:
   push:
-    branches: [main]
+    branches: [main, feat/sellex-a-to-z-audit-fixes]
   pull_request:
     branches: [main]
   workflow_dispatch:
