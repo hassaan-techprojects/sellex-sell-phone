@@ -563,7 +563,7 @@ router.post("/purchases", requireFeaturePermission("purchases_manage"), async (r
       [sellRequestId,reqRow.rows[0].customer_id,reqRow.rows[0].request_id,String(d.brand||"Unknown"),String(d.model||"Unknown"),String(d.storage||""),purchasePrice,paymentStatus,String(req.body.paymentMethod||"").slice(0,40)||null,String(req.body.notes||"").slice(0,3000)||null,req.session.adminUserId,String(req.body.accessoriesReceived||"").slice(0,1000)||null,identifierLast4||null]);
     await client.query("INSERT INTO sell_inventory(purchase_id,updated_by) VALUES($1,$2)",[p.rows[0].id,req.session.adminUserId]);
     await client.query("UPDATE sell_requests SET request_status='Purchased',updated_at=now() WHERE id=$1",[sellRequestId]);
-    await client.query("INSERT INTO sell_request_status_history(sell_request_id,old_status,new_status,changed_by,reason) VALUES($1,$2,'Purchased',$3,'Purchase recorded in admin dashboard')",[sellRequestId,reqRow.rows[0].request_status,req.session.adminUserId]);
+    await client.query("INSERT INTO sell_request_status_history(sell_request_id,old_status,new_status,reason) VALUES($1,$2,'Purchased','Purchase recorded in admin dashboard')",[sellRequestId,reqRow.rows[0].request_status]);
     await audit(client,req.session.adminUserId,"PURCHASE_RECORDED","sell_purchase",p.rows[0].id,{sellRequestId,purchasePrice});
     await client.query("COMMIT");res.status(201).json({success:true,purchase:p.rows[0]});
   }catch(e){await client.query("ROLLBACK");if(e.code==="23505")return res.status(409).json({success:false,message:"A purchase record already exists for this application."});throw e;}finally{client.release();}
