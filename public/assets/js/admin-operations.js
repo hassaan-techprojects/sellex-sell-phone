@@ -11,6 +11,7 @@ function table(headers,rows){if(!rows.length)return '<div class="empty-state">No
 function switchView(id,title){$$(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));$(".admin-nav button").forEach(b=>b.classList.toggle("active",b.dataset.opView===id||b.dataset.view===id));$("#view-title").textContent=title; if(innerWidth<=720)$("#admin-sidebar").classList.remove("open");}
 const nav=[["smartphone","Phone Brands","catalogue"],["calendar-clock","Follow-ups","followups"],["shopping-bag","Purchases","purchases"],["package","Inventory","inventory"],["wallet","Finance & Profit","finance"],["handshake","Partners","partners"],["chart-no-axes-combined","Sell Visitors","visitors"],["shield-check","Permissions","permissions"],["history","Activity Logs","audit"]];
 function install(){
+ $("#view-partners")?.remove();$("#view-visitors")?.remove();$('.admin-nav [data-view="partners"]')?.remove();$('.admin-nav [data-view="visitors"]')?.remove();
  const navEl=$(".admin-nav");nav.forEach(([ic,label,id])=>{const b=document.createElement("button");b.dataset.opView=id;b.innerHTML='<span class="nav-icon">'+({smartphone:"▣","calendar-clock":"◷","shopping-bag":"▤",package:"▦",wallet:"₹",handshake:"♧","chart-no-axes-combined":"◉","shield-check":"◇",history:"↺"}[ic])+'</span>'+label;navEl.appendChild(b);});
  const main=$(".admin-main");
  const sections=[
