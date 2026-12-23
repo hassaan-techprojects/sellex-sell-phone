@@ -716,11 +716,10 @@
         <p id="evaluation-submit-error" role="alert" hidden></p>
         <button class="sellex-primary-button" id="submit-sell-request" type="button">Submit Sell Request</button>
       </div>`;
-      const files={front:null,back:null};
       const bind=(side,id)=>document.getElementById(id).addEventListener("change",event=>{
         const file=event.target.files&&event.target.files[0];if(!file)return;
         if(file.size>1024*1024){event.target.value="";selectedPhotos[side]=null;document.getElementById(side+"-photo-name").textContent="Choose a smaller file.";return;}
-        if(!(file.type==="application/pdf"||file.type.startsWith("image/"))){event.target.value="";files[side]=null;document.getElementById(side+"-photo-name").textContent="Choose an image or PDF file.";return;}
+        if(!(file.type==="application/pdf"||file.type.startsWith("image/"))){event.target.value="";selectedPhotos[side]=null;document.getElementById(side+"-photo-name").textContent="Choose an image or PDF file.";return;}
         selectedPhotos[side]=file;document.getElementById(side+"-photo-name").textContent=file.name+" ("+(file.size/1024).toFixed(0)+" KB)";
         const other=side==="front"?"front-file-photo":"back-file-photo";
         const camera=side+"-camera-photo";
