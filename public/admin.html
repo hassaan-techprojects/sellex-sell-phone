@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
+<title>SellEx Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+<aside class="admin-sidebar" id="admin-sidebar">
+<a class="admin-brand" href="/index.html">SellEx <span>CRM</span></a>
+<div class="admin-profile"><div class="admin-avatar">S</div><div><strong id="staff-name">Staff</strong><small id="staff-role">Loading role…</small></div></div>
+<nav class="admin-nav" aria-label="Dashboard">
+<button class="active" data-view="overview">Overview</button>
+<button data-view="applications">Sell Applications</button>
+<button data-view="customers">Customers</button>
+<button data-view="reports">Reports</button>
+<button data-view="settings" data-admin-only>Admin Settings</button>
+</nav>
+<div class="admin-sidebar-bottom"><a href="/index.html">View website ↗</a><button id="admin-logout">Sign out</button></div>
+</aside>
+<main class="admin-main">
+<header class="admin-topbar"><button id="admin-menu-toggle" aria-label="Open navigation">☰</button><div><span>SELLEx MANAGEMENT</span><h1 id="view-title">Overview</h1></div><div class="admin-top-actions"><span id="today-label"></span><button id="refresh-dashboard">Refresh</button></div></header>
+<div id="admin-message" class="admin-message" role="status" hidden></div>
+<section class="admin-view active" id="view-overview"><div class="admin-stats" id="overview-stats"></div><div class="admin-panel"><div class="panel-heading"><div><span>APPLICATION PIPELINE</span><h2>Requests by status</h2></div><button data-goto="applications">View all</button></div><div id="status-chart" class="status-chart"></div></div><div class="admin-panel"><div class="panel-heading"><div><span>RECENT ACTIVITY</span><h2>Latest sell applications</h2></div></div><div id="recent-applications" class="table-wrap"></div></div></section>
+<section class="admin-view" id="view-applications"><div class="admin-panel"><div class="panel-heading"><div><span>CRM</span><h2>Sell applications</h2></div><button id="export-applications">Export CSV</button></div><div class="filter-row"><input id="application-search" placeholder="Search request, customer, phone, email or model"><select id="application-status"><option value="">All statuses</option></select><select id="application-sort"><option value="created_desc">Newest first</option><option value="created_asc">Oldest first</option><option value="customer_asc">Customer name</option><option value="status_asc">Status</option><option value="price_desc">Highest quoted price</option></select></div><div id="applications-table" class="table-wrap"></div></div><div class="admin-panel" id="application-detail" hidden></div></section>
+<section class="admin-view" id="view-customers"><div class="admin-panel"><div class="panel-heading"><div><span>CUSTOMER DIRECTORY</span><h2>Customers</h2></div></div><div class="filter-row"><input id="customer-search" placeholder="Search name, customer ID, phone or email"><select id="customer-sort"><option value="created_desc">Newest first</option><option value="created_asc">Oldest first</option><option value="name_asc">Name</option><option value="applications_desc">Most applications</option></select></div><div id="customers-table" class="table-wrap"></div></div><div class="admin-panel" id="customer-detail" hidden></div></section>
+<section class="admin-view" id="view-reports"><div class="admin-panel"><div class="panel-heading"><div><span>REPORT CENTRE</span><h2>Export sell request data</h2></div></div><p class="panel-description">Download current application records for reporting and analysis.</p><div class="report-filters"><label>Status<select id="report-status"><option value="">All statuses</option></select></label><label>From<input id="report-from" type="date"></label><label>To<input id="report-to" type="date"></label><label>Customer ID<input id="report-customer" placeholder="Optional customer ID"></label><label>Request ID<input id="report-request" placeholder="Optional request ID"></label></div><h3>Choose report columns</h3><div id="report-columns" class="report-columns"></div><div class="report-actions"><button id="download-csv">Download CSV</button><button id="download-xlsx">Download Excel</button><button id="download-pdf">Download PDF</button><button id="download-json">Download JSON</button></div><p class="report-note">Exports contain customer details, device information, evaluation answers, status and available price fields. Photos remain in private storage and are accessed from the application record.</p></div></section>
+<section class="admin-view" id="view-settings"><div class="admin-panel"><div class="panel-heading"><div><span>ACCESS CONTROL</span><h2>Add an Analyst</h2></div></div><form id="analyst-form" class="admin-form-grid"><label>Full name<input name="fullName" required maxlength="150"></label><label>Email<input name="email" type="email" required></label><label>Temporary password<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><button type="submit">Create Analyst</button></form><div id="analysts-list"></div></div><div class="admin-panel"><div class="panel-heading"><div><span>WORKFLOW</span><h2>Application statuses</h2></div></div><form id="status-form" class="inline-form"><input name="name" placeholder="New status name" maxlength="60" required><button type="submit">Add status</button></form><div id="statuses-list"></div></div><div class="admin-panel"><div class="panel-heading"><div><span>VALUATION SETUP</span><h2>Model Get Upto prices</h2></div></div><p class="panel-description">Set the base price only. Existing condition deductions remain unchanged; this screen does not calculate or alter deduction rules.</p><form id="price-form" class="admin-form-grid"><label>Brand<input name="brand" required></label><label>Model<input name="model" required></label><label>Storage variant<input name="storage" placeholder="e.g. 128GB"></label><label>Get Upto (₹)<input name="getUpto" type="number" min="0" step="0.01" required></label><button type="submit">Save base price</button></form><div id="prices-list" class="table-wrap"></div></div><div class="admin-panel"><div class="panel-heading"><div><span>SECURITY</span><h2>Audit log</h2></div></div><div id="audit-list" class="table-wrap"></div></div></section>
+</main></div>
+<script src="/assets/js/admin.js" defer></script>
+</body></html>
