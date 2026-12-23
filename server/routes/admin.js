@@ -641,6 +641,73 @@ router.get("/audit-log", requireFeaturePermission("audit_view"), async (req,res)
   res.json({success:true,logs:r.rows});
 });
 
+
+const operationsReportQueries = {
+  purchases: `SELECT p.request_id_snapshot AS request_id,c.customer_id,c.full_name AS customer,p.brand,p.model,p.storage,p.purchase_price,p.payment_status,p.payment_method,p.purchased_at,p.notes
+    FROM sell_purchases p LEFT JOIN customers c ON c.id=p.customer_id
+    WHERE ($1::date IS NULL OR p.purchased_at::date >= $1) AND ($2::date IS NULL OR p.purchased_at::date <= $2)
+    ORDER BY p.purchased_at DESC LIMIT 10000`,
+  inventory: `SELECT p.request_id_snapshot AS request_id,p.brand,p.model,p.storage,p.purchase_price,i.inventory_status,i.repair_cost,i.other_cost,i.resale_price,
+    CASE WHEN i.resale_price IS NULL THEN NULL ELSE i.resale_price-p.purchase_price-i.repair_cost-i.other_cost END AS device_margin,i.sold_at
+    FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id
+    WHERE ($1::date IS NULL OR p.purchased_at::date >= $1) AND ($2::date IS NULL OR p.purchased_at::date <= $2)
+    ORDER BY p.purchased_at DESC LIMIT 10000`,
+  expenses: `SELECT e.expense_date,e.category,e.amount,p.request_id_snapshot AS request_id,p.brand,p.model,e.description
+    FROM sell_expenses e LEFT JOIN sell_purchases p ON p.id=e.purchase_id
+    WHERE ($1::date IS NULL OR e.expense_date >= $1) AND ($2::date IS NULL OR e.expense_date <= $2)
+    ORDER BY e.expense_date DESC LIMIT 10000`,
+  followups: `SELECT f.due_at,f.priority,f.status,r.request_id,c.customer_id,c.full_name,c.mobile_number,f.note,f.completed_at
+    FROM admin_followups f JOIN sell_requests r ON r.id=f.sell_request_id JOIN customers c ON c.id=f.customer_id
+    WHERE ($1::date IS NULL OR f.due_at::date >= $1) AND ($2::date IS NULL OR f.due_at::date <= $2)
+    ORDER BY f.due_at DESC LIMIT 10000`,
+  partners: `SELECT partner_name,phone,email,city,partner_type,commission_type,commission_value,is_active,created_at
+    FROM sell_partners ORDER BY created_at DESC LIMIT 10000`,
+  profit: `SELECT
+    COALESCE(SUM(i.resale_price) FILTER (WHERE i.inventory_status='SOLD'),0) AS resale_revenue,
+    COALESCE(SUM(p.purchase_price) FILTER (WHERE i.inventory_status='SOLD'),0) AS purchase_cost_of_sold,
+    COALESCE(SUM(i.repair_cost+i.other_cost) FILTER (WHERE i.inventory_status='SOLD'),0) AS repair_cost_of_sold,
+    COALESCE((SELECT SUM(e.amount) FROM sell_expenses e WHERE e.purchase_id IS NULL OR e.purchase_id IN (SELECT purchase_id FROM sell_inventory WHERE inventory_status='SOLD')),0) AS realized_expenses,
+    COALESCE(SUM(p.purchase_price),0) AS total_purchase_spend,
+    COUNT(*) FILTER (WHERE i.inventory_status<>'SOLD' AND i.inventory_status<>'WRITTEN_OFF')::int AS unsold_units,
+    COUNT(*) FILTER (WHERE i.inventory_status='SOLD')::int AS sold_units
+    FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id`
+};
+async function getOperationsReport(type,from,to){
+  const sql=operationsReportQueries[type];
+  if(!sql)return null;
+  const params=type==="partners"||type==="profit"?[]:[from,to];
+  const result=await pool.query(sql,params);
+  const rows=result.rows.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v===null||v===undefined?"NULL":v])));
+  if(type==="profit"&&rows[0])rows[0].realized_net_profit=Number(rows[0].resale_revenue)-Number(rows[0].purchase_cost_of_sold)-Number(rows[0].repair_cost_of_sold)-Number(rows[0].realized_expenses);
+  return rows;
+}
+router.get("/reports/operations/:type", requireFeaturePermission("reports_view"), async (req,res) => {
+  const type=String(req.params.type||"").toLowerCase(),from=String(req.query.from||"").trim()||null,to=String(req.query.to||"").trim()||null;
+  if(!operationsReportQueries[type])return res.status(404).json({success:false,message:"Unknown business report type."});
+  if((from&&!/^\d{4}-\d{2}-\d{2}$/.test(from))||(to&&!/^\d{4}-\d{2}-\d{2}$/.test(to))||(from&&to&&from>to))return res.status(400).json({success:false,message:"Enter a valid report date range."});
+  const rows=await getOperationsReport(type,from,to);
+  res.json({success:true,type,rows,columns:rows.length?Object.keys(rows[0]):[]});
+});
+router.get("/reports/operations/:type/export/:format", requireFeaturePermission("reports_view"), async (req,res) => {
+  const type=String(req.params.type||"").toLowerCase(),format=String(req.params.format||"").toLowerCase(),from=String(req.query.from||"").trim()||null,to=String(req.query.to||"").trim()||null;
+  if(!operationsReportQueries[type])return res.status(404).json({success:false,message:"Unknown business report type."});
+  if(!["xlsx","pdf"].includes(format))return res.status(400).json({success:false,message:"Only Excel and PDF exports are supported."});
+  if((from&&!/^\d{4}-\d{2}-\d{2}$/.test(from))||(to&&!/^\d{4}-\d{2}-\d{2}$/.test(to))||(from&&to&&from>to))return res.status(400).json({success:false,message:"Enter a valid report date range."});
+  const rows=await getOperationsReport(type,from,to),columns=rows.length?Object.keys(rows[0]):Object.keys(operationsReportQueries).includes(type)?["No records"]:[],filename="sellex-"+type+"-report";
+  if(format==="xlsx"){
+    const ExcelJS=require("exceljs"),book=new ExcelJS.Workbook(),sheet=book.addWorksheet("SellEx "+type);
+    sheet.columns=columns.map(k=>({header:k.replace(/_/g," ").toUpperCase(),key:k,width:Math.min(38,Math.max(14,k.length+5))}));
+    if(rows.length)rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(k=>[k,row[k]===null||row[k]===undefined?"NULL":typeof row[k]==="object"?JSON.stringify(row[k]):row[k]])));
+    else sheet.addRow({"No records":"NULL"});
+    sheet.getRow(1).font={bold:true};sheet.views=[{state:"frozen",ySplit:1}];
+    const buffer=await book.xlsx.writeBuffer();res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition",`attachment; filename="${filename}.xlsx"`);return res.send(Buffer.from(buffer));
+  }
+  const PDFDocument=require("pdfkit"),doc=new PDFDocument({margin:42,size:"A4"});res.setHeader("Content-Type","application/pdf");res.setHeader("Content-Disposition",`attachment; filename="${filename}.pdf"`);doc.pipe(res);
+  doc.fontSize(17).text("SellEx — "+type.replace(/_/g," ").toUpperCase()+" REPORT");doc.moveDown(.3).fontSize(8).fillColor("#666").text("Generated "+new Date().toLocaleString("en-IN")+" · "+rows.length+" records");doc.moveDown().fillColor("#171717");
+  for(const row of rows){doc.fontSize(8).text(columns.map(k=>k.replace(/_/g," ")+": "+String(row[k]===null||row[k]===undefined?"NULL":typeof row[k]==="object"?JSON.stringify(row[k]):row[k])).join("  |  "),{width:510});doc.moveDown(.4);if(doc.y>745)doc.addPage();}
+  doc.end();
+});
+
 router.use((err,req,res,next) => {
  console.error("Admin CRM error:",err.message);
  if(res.headersSent) return next(err);
