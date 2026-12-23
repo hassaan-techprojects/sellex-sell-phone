@@ -309,3 +309,110 @@ body.admin-body { background:#f6f3f4; color:var(--ink); }
 .catalogue-image-editor a{font-size:11px;color:var(--wine,#70283d);text-decoration:underline;white-space:nowrap}
 .catalogue-image-editor button{padding:7px 10px;font-size:11px}
 .catalogue-model-head>img{object-fit:contain;background:#fff}
+
+
+/* SellEx premium management theme — monochrome foundation with wine accents */
+:root{
+ --admin-black:#101012;--admin-black-2:#19171a;--admin-wine:#76243d;--admin-wine-2:#8c3550;
+ --admin-wine-soft:#f7edf1;--admin-ink:#171417;--admin-muted:#777078;
+ --admin-line:#e9e4e7;--admin-paper:#ffffff;--admin-surface:#ffffff;
+ --wine:#76243d;--wine2:#8c3550;--ink:#171417;--muted:#777078;--line:#e9e4e7;--paper:#fff;
+}
+html{scroll-behavior:smooth}
+body.admin-body{background:#fff!important;color:#171417!important;font-family:"Inter",sans-serif!important;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+.admin-body *{font-family:inherit}
+.admin-shell{grid-template-columns:272px minmax(0,1fr)!important;background:#fff}
+.admin-sidebar{background:#101012!important;color:#f8f6f7!important;border-right:1px solid #292529!important;padding:22px 14px!important;box-shadow:8px 0 30px #100d1008}
+.admin-brand{height:58px!important;margin:0 0 16px!important;padding:0 9px!important}
+.admin-brand img{max-width:162px!important;max-height:48px!important;object-fit:contain}
+.admin-profile{padding:16px 10px 20px!important;border-bottom:1px solid #302b2f!important;margin-bottom:16px!important}
+.admin-avatar{width:42px!important;height:42px!important;border-radius:13px!important;background:linear-gradient(145deg,#8a304c,#5a1c31)!important;color:#fff!important;font-family:"Plus Jakarta Sans",sans-serif!important;font-weight:800!important}
+.admin-profile strong{font:700 13px "Plus Jakarta Sans",sans-serif!important;color:#fff}
+.admin-profile small{font:500 11px "Inter",sans-serif!important;color:#a9a2a7!important}
+.admin-nav{gap:5px!important}
+.admin-nav button,.admin-sidebar-bottom button,.admin-sidebar-bottom a{font:500 13px "Inter",sans-serif!important;letter-spacing:-.01em;color:#c8c2c6!important;border-radius:9px!important;padding:12px 12px!important;min-height:43px;gap:12px!important;transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease!important}
+.admin-nav button:hover,.admin-sidebar-bottom button:hover,.admin-sidebar-bottom a:hover{background:#252125!important;color:#fff!important;transform:translateX(2px)}
+.admin-nav button.active,.admin-nav button.active:hover{background:#3a202b!important;color:#fff!important;box-shadow:inset 3px 0 #b95a78!important}
+.nav-icon{width:20px!important;min-width:20px;display:inline-flex!important;align-items:center;justify-content:center;color:#d28da2!important}
+.nav-icon svg{width:17px;height:17px;stroke-width:1.8}
+.nav-chevron{font-size:12px!important;color:#aaa2a7}
+.nav-submenu{padding:4px 0 8px 34px!important;gap:3px!important}
+.nav-submenu button{min-height:36px!important;font-size:12px!important;color:#aaa2a7!important}
+.nav-submenu button.active{background:#2a2025!important;color:#fff!important}
+.admin-sidebar-bottom{border-top:1px solid #302b2f!important;padding-top:12px!important}
+.admin-main{background:#fff!important;min-width:0;padding:0 clamp(20px,3vw,48px) 56px!important;max-width:none!important}
+.admin-topbar{position:sticky;top:0;z-index:20;background:#fff!important;min-height:94px!important;margin:0 0 28px!important;border-bottom:1px solid #eee9ec!important;gap:18px!important}
+.admin-topbar>button#admin-menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;border:1px solid #e8e1e5!important;border-radius:12px!important;background:#fff!important;color:#76243d!important;box-shadow:0 3px 12px #20101808!important;cursor:pointer;transition:all .2s ease}
+.admin-topbar>button#admin-menu-toggle:hover{background:#f8eff2!important;border-color:#cdaebb!important;transform:translateY(-1px)}
+.admin-topbar>button#admin-menu-toggle svg{width:19px;height:19px}
+.top-title>span,.panel-heading>div>span,.eyebrow{font:700 10px "Inter",sans-serif!important;letter-spacing:.16em!important;color:#76243d!important}
+.admin-topbar h1{font:700 clamp(24px,2vw,30px) "Plus Jakarta Sans",sans-serif!important;letter-spacing:-.045em!important;color:#171417!important;margin:4px 0!important}
+.admin-topbar p{font:500 11px "Inter",sans-serif!important;color:#817980!important}
+.admin-top-actions{gap:12px!important}
+.admin-top-actions button,.admin-form-grid button,.detail-actions button,.report-actions button{background:#76243d!important;color:#fff!important;border:1px solid #76243d!important;border-radius:10px!important;font:600 12px "Inter",sans-serif!important;padding:11px 16px!important;box-shadow:0 5px 14px #76243d1c!important;transition:all .2s ease!important}
+.admin-top-actions button:hover,.admin-form-grid button:hover,.detail-actions button:hover,.report-actions button:hover{background:#5e1b30!important;border-color:#5e1b30!important;transform:translateY(-1px)!important;box-shadow:0 8px 18px #76243d24!important}
+.admin-panel,.stat-card,.visitor-table-panel,.catalogue-model-card{background:#fff!important;border:1px solid #e9e4e7!important;border-radius:16px!important;box-shadow:0 6px 22px #17101508!important}
+.admin-panel{padding:clamp(18px,2vw,28px)!important}
+.panel-heading{margin-bottom:20px!important;align-items:center!important}
+.panel-heading h2,.welcome-row h2,.admin-view h2,.admin-view h3{font-family:"Plus Jakarta Sans",sans-serif!important;letter-spacing:-.035em!important;color:#1a1719!important}
+.panel-heading h2{font-size:19px!important;font-weight:700!important}
+.welcome-row{padding:26px 28px!important;background:linear-gradient(115deg,#fff 0%,#fff 72%,#fbf6f8 100%)!important;border:1px solid #eee7eb!important;border-radius:17px!important;box-shadow:0 7px 22px #17101506!important}
+.welcome-row h2{font-size:26px!important;font-weight:700!important}
+.welcome-row p,.panel-description{font:400 13px/1.65 "Inter",sans-serif!important;color:#777078!important}
+.live-indicator{font:600 11px "Inter",sans-serif!important;color:#176b4b!important;background:#eaf6ef!important;border:1px solid #d8eee1!important}
+.stat-card{padding:20px!important;border-top:2px solid #76243d!important;text-align:left!important}
+.stat-card span{font:500 12px "Inter",sans-serif!important;color:#777078!important}
+.stat-card strong{font:700 29px "Plus Jakarta Sans",sans-serif!important;letter-spacing:-.04em!important;color:#171417!important}
+.stat-card small{font:400 11px "Inter",sans-serif!important;color:#8b8389!important}
+.status-tile{border:1px solid #ece6e9!important;border-left:3px solid var(--status-color,#76243d)!important;border-radius:12px!important;background:#fff!important}
+.status-tile span{font:500 11px "Inter",sans-serif!important}
+.status-tile strong{font:700 23px "Plus Jakarta Sans",sans-serif!important}
+.admin-view input:not([type=checkbox]):not([type=radio]),.admin-view select,.admin-view textarea{font:400 13px "Inter",sans-serif!important;color:#211b1f!important;background:#fff!important;border:1px solid #e2dbe0!important;border-radius:10px!important;min-height:43px!important;box-shadow:0 1px 2px #1b111405!important}
+.admin-view input:focus,.admin-view select:focus,.admin-view textarea:focus{outline:0!important;border-color:#9c6378!important;box-shadow:0 0 0 3px #76243d16!important}
+.admin-view select{cursor:pointer!important}
+.admin-view select option{background:#fff!important;color:#171417!important}
+.admin-view label{font:500 11px "Inter",sans-serif!important;color:#61575e!important}
+.admin-view button{font-family:"Inter",sans-serif!important}
+.admin-view table{font:400 12px "Inter",sans-serif!important;border-collapse:separate;border-spacing:0}
+.admin-view th{background:#f8f5f6!important;color:#65565e!important;font:700 10px "Inter",sans-serif!important;letter-spacing:.08em!important}
+.admin-view td{color:#312a2e!important}
+.admin-view td,.admin-view th{border-bottom:1px solid #eee9ec!important;padding:13px 12px!important}
+.admin-view .empty-state{border:1px dashed #e3d9de!important;border-radius:12px!important;background:#fcfafb!important;color:#766d73!important;padding:26px!important}
+.admin-message{font:500 12px "Inter",sans-serif!important;border-radius:11px!important}
+.catalogue-sync-bar{background:#fcf8fa!important;border-color:#eadde3!important;border-radius:12px!important}
+.admin-view .filter-row{gap:10px!important}
+.admin-view .filter-row>*{border-radius:10px!important}
+.admin-view .admin-form-grid{gap:14px 16px!important}
+.admin-view .admin-form-grid label{gap:7px!important}
+.admin-view .admin-form-grid button{min-height:44px}
+.admin-view .visitor-tab,.admin-view [data-visitor-tab]{border-radius:9px!important}
+.admin-view .visitor-tab.active{background:#76243d!important;border-color:#76243d!important}
+.admin-view .visitor-kpi{border-radius:12px!important}
+.admin-view .visitor-table-heading h2{font:700 21px "Plus Jakarta Sans",sans-serif!important}
+.admin-view .visitor-toolbar select,.admin-view .visitor-toolbar input{min-height:40px!important}
+.admin-view .visitor-data-table thead th{background:#171417!important;color:#fff!important}
+.admin-view .visitor-data-table td{font-size:12px!important}
+.admin-view .permission-card{border:1px solid #ebe5e8!important;border-radius:13px!important;padding:18px!important;background:#fff!important}
+.admin-view .permission-card h3{font:700 15px "Plus Jakarta Sans",sans-serif!important}
+.admin-view .catalogue-brand{border:1px solid #ebe5e8!important;border-radius:11px!important;background:#fff!important;color:#2b2428!important}
+.admin-view .catalogue-brand.active{border-color:#76243d!important;background:#f8eff2!important;color:#76243d!important}
+.admin-view .catalogue-model-card{padding:15px!important}
+.admin-view .catalogue-model-head h3{font:700 15px "Plus Jakarta Sans",sans-serif!important}
+.admin-view button:disabled{opacity:.48!important;cursor:not-allowed!important;transform:none!important}
+.admin-shell.sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)!important}
+.admin-shell.sidebar-collapsed .admin-sidebar{width:0!important;min-width:0!important;padding-left:0!important;padding-right:0!important;border:0!important;overflow:hidden!important}
+.admin-sidebar{transition:width .28s ease,padding .28s ease!important}
+.admin-view.active{animation:sellexPanelEnter .32s cubic-bezier(.2,.72,.25,1) 55ms both!important}
+@keyframes sellexPanelEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.admin-main{padding-inline:22px!important}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:720px){
+ .admin-shell{display:block!important}.admin-sidebar{position:fixed!important;left:-292px!important;top:0!important;width:272px!important;height:100dvh!important;min-height:100dvh!important;z-index:40!important;transition:left .28s ease!important}
+ .admin-sidebar.open{left:0!important}.admin-topbar{min-height:78px!important;margin-bottom:18px!important;gap:10px!important}
+ .admin-topbar>button#admin-menu-toggle{display:inline-flex!important;z-index:42!important}
+ .admin-main{padding:0 13px 28px!important}.admin-panel{padding:16px!important}
+ .welcome-row{padding:19px!important;align-items:flex-start!important;flex-direction:column!important}.welcome-row h2{font-size:21px!important}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.status-chart{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-sidebar-backdrop{display:none;position:fixed;inset:0;z-index:39;background:#100d10a6;backdrop-filter:blur(3px)}
+ body:has(.admin-sidebar.open) #admin-sidebar-backdrop{display:block!important}
+}
+@media(prefers-reduced-motion:reduce){.admin-view.active{animation:none!important}.admin-sidebar,.admin-nav button,.admin-topbar>button#admin-menu-toggle{transition:none!important}}
