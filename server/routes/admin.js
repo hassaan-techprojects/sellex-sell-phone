@@ -79,10 +79,10 @@ async function audit(client, actor, action, type, id, details = {}) {
 }
 
 // Submit the existing evaluation answers with the two required device photos.
-router.post("/requests", requireCustomer, (req, res, next) => {
-  if (process.env.SELLEX_FAULT_RULES_TESTED !== "true") {
-    return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx valuation fault deductions are verified. Please try again later." });
-  }
+router.post("/requests", requireCustomer, (req, res) => {
+  // Keep submissions disabled until approved valuation rules, server-side
+  // calculation, immutable quote snapshots and automated tests are complete.
+  return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx completes and verifies its phone valuation rules. Your evaluation has not been submitted." });
   upload.fields([{ name: "frontPhoto", maxCount: 1 }, { name: "backPhoto", maxCount: 1 }])(req, res, err => {
     if (err) return res.status(400).json({ success: false, message: err.message || "Upload failed." });
     next();
@@ -414,7 +414,7 @@ router.get("/catalogue/sync-status", requireAdmin, async (req,res) => {
 });
 router.post("/catalogue/sync", requireAdmin, async (req,res) => {
   const apiKey=process.env.DEVICE_CATALOG_API_KEY;
-  if(!apiKey)return res.status(503).json({success:false,message:"Phone catalogue API is not connected. Add DEVICE_CATALOG_API_KEY in the existing Vercel project's Production and Preview environment variables."});
+  if(!apiKey)return res.status(503).json({success:false,message:"Phone catalogue API is not connected. Configure DEVICE_CATALOG_API_KEY in your local server environment."});
   const brands=await pool.query("SELECT name FROM device_catalog_brands WHERE is_active=true ORDER BY name");
   const summary={syncedBrands:0,models:0,storages:0,emptyBrands:[],errors:[],requestsUsed:0,monthlyLimit:14};
   for(const brandRow of brands.rows){
