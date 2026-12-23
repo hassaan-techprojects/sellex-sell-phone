@@ -302,7 +302,8 @@ router.get("/export", requireStaff, async (req,res) => {
  const columns=requested.length?requested:Object.keys(allowed);
  const values=[];let where="r.archived_at IS NULL";
  if(req.query.status){values.push(String(req.query.status).slice(0,60));where+=` AND r.request_status=$${values.length}`;}
- if(req.query.customer_id){values.push(String(req.query.customer_id).slice(0,30));where+=` AND c.customer_id=$${values.length}`;}
+ if(req.query.customer_id){values.push(String(req.query.customer_id).slice(0,30));where+=` AND c.customer_id=${values.length}`;}
+ if(req.query.request_id){values.push(String(req.query.request_id).slice(0,80));where+=` AND r.request_id=${values.length}`;}
  if(req.query.from && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from))){values.push(req.query.from);where+=` AND r.created_at >= $${values.length}::date`;}
  if(req.query.to && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to))){values.push(req.query.to);where+=` AND r.created_at < ($${values.length}::date + interval '1 day')`;}
  const result=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,r.device_details,r.evaluation_summary FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 10000`,values);
