@@ -56,16 +56,21 @@ async function requireAdmin(req, res, next) {
   next();
 }
 function validFile(file) {
-  if (!file || file.size > MAX_FILE) return false;
+  if (!file || file.size > MAX_FILE || !Buffer.isBuffer(file.buffer)) return false;
+  const type = String(file.mimetype || "").toLowerCase();
   const b = file.buffer;
-  if (file.mimetype === "application/pdf") return b.subarray(0, 5).toString() === "%PDF-";
-  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return true;
-  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return true;
-  if (b.length >= 12 && b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP") return true;
-  if (b.length >= 12 && b.subarray(4, 8).toString() === "ftyp") return true;
-  if (b.length >= 2 && b.subarray(0, 2).toString() === "BM") return true;
-  if (b.length >= 4 && (b.subarray(0, 4).equals(Buffer.from([0x49,0x49,0x2a,0x00])) || b.subarray(0, 4).equals(Buffer.from([0x4d,0x4d,0x00,0x2a])))) return true;
-  if (b.length >= 6 && ["GIF87a","GIF89a"].includes(b.subarray(0,6).toString())) return true;
+  if (type === "application/pdf") return b.subarray(0, 5).toString() === "%PDF-";
+  if (type === "image/jpeg") return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (type === "image/png") return b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  if (type === "image/webp") return b.length >= 12 && b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP";
+  if (type === "image/gif") return b.length >= 6 && ["GIF87a","GIF89a"].includes(b.subarray(0, 6).toString());
+  if (type === "image/bmp") return b.length >= 2 && b.subarray(0, 2).toString() === "BM";
+  if (type === "image/tiff") return b.length >= 4 && (b.subarray(0, 4).equals(Buffer.from([0x49,0x49,0x2a,0x00])) || b.subarray(0, 4).equals(Buffer.from([0x4d,0x4d,0x00,0x2a])));
+  if (["image/avif","image/heic","image/heif"].includes(type)) {
+    if (b.length < 12 || b.subarray(4, 8).toString() !== "ftyp") return false;
+    const brand = b.subarray(8, 12).toString();
+    return type === "image/avif" ? ["avif","avis","mif1","msf1"].includes(brand) : ["heic","heix","hevc","hevx","mif1","msf1"].includes(brand);
+  }
   return false;
 }
 function slug(value) {
