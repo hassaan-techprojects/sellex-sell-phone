@@ -225,6 +225,36 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    // Staff accounts are checked before customer accounts. Role is read only from the database.
+    if (identifier.includes("@")) {
+      const staffResult = await pool.query(
+        "SELECT id, full_name, email, password_hash, role FROM admin_users WHERE LOWER(email)=$1 AND is_active=true LIMIT 1",
+        [identifier.toLowerCase()]
+      );
+      if (staffResult.rows[0]) {
+        const staff = staffResult.rows[0];
+        const matches = await bcrypt.compare(password, staff.password_hash);
+        if (!matches) {
+          return res.status(401).json({ success: false, message: "Invalid Gmail or password." });
+        }
+        return req.session.regenerate((error) => {
+          if (error) return res.status(500).json({ success: false, message: "Could not start your session." });
+          req.session.adminUserId = staff.id;
+          req.session.staffRole = staff.role;
+          req.session.customerId = null;
+          req.session.save((saveError) => {
+            if (saveError) return res.status(500).json({ success: false, message: "Could not save your login session." });
+            return res.json({
+              success: true,
+              role: staff.role,
+              message: "Signed in successfully.",
+              staff: { id: staff.id, full_name: staff.full_name, email: staff.email, role: staff.role }
+            });
+          });
+        });
+      }
+    }
+
     let result;
 
     if (identifier.includes("@")) {
@@ -297,6 +327,8 @@ router.post("/login", async (req, res) => {
       }
 
       req.session.customerId = customer.id;
+      req.session.adminUserId = null;
+      req.session.staffRole = null;
 
       req.session.save((saveError) => {
         if (saveError) {
@@ -310,6 +342,7 @@ router.post("/login", async (req, res) => {
 
         res.json({
           success: true,
+          role: "CUSTOMER",
           message: "Signed in successfully.",
           customer,
         });
