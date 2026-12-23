@@ -82,3 +82,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:1250px){.visitor-kpi-primary{grid-template-columns:repeat(4,minmax(0,1fr))}.visitor-kpi-secondary{grid-template-columns:repeat(5,minmax(0,1fr))}.visitor-toolbar{flex-wrap:wrap}.visitor-search{flex-basis:100%}}
 @media(max-width:900px){.admin-main{padding-inline:20px!important}.visitor-kpi-primary{grid-template-columns:repeat(4,minmax(0,1fr))}.visitor-kpi-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.admin-shell{display:block!important}.admin-main{padding:0 13px 28px!important}.admin-topbar{min-height:84px!important;gap:10px}.admin-topbar h1{font-size:22px!important}.admin-topbar>button{border-radius:9px!important}.admin-panel{padding:15px!important}.visitor-top-controls{align-items:flex-start;flex-direction:column}.visitor-date-filter{width:100%;justify-content:space-between}.visitor-date-filter select{flex:1}.visitor-kpi-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.visitor-kpi-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}.visitor-kpi{padding:11px}.visitor-kpi.active{padding:10px}.visitor-kpi strong{font-size:21px}.visitor-table-panel{padding:14px}.visitor-table-heading{align-items:flex-start}.visitor-table-heading h2{font-size:20px}.visitor-toolbar{display:grid;grid-template-columns:1fr 1fr}.visitor-search{grid-column:1/-1;min-width:0}.visitor-toolbar>select{width:100%;min-width:0}.visitor-page-size{grid-column:1/-1;justify-content:flex-end}.visitor-custom-range{justify-content:stretch}.visitor-custom-range label{flex:1;display:grid}.visitor-custom-range input{width:100%;min-width:0}.visitor-pagination{align-items:flex-start;flex-direction:column}.visitor-pagination>div{width:100%;justify-content:space-between}}
+
+#admin-sidebar-backdrop{display:none}
+@media(max-width:720px){
+ #admin-sidebar-backdrop{position:fixed;inset:0;z-index:29;border:0;background:#11182788;backdrop-filter:blur(2px)}
+ body:has(.admin-sidebar.open) #admin-sidebar-backdrop{display:block}
+ .admin-sidebar{z-index:30!important}
+ .admin-topbar>button{position:relative;z-index:31}
+}
