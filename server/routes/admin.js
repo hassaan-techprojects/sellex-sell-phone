@@ -334,6 +334,219 @@ router.get("/customers/:id", requireStaff, async (req,res) => {
  res.json({success:true,customer:c.rows[0],applications:r.rows});
 });
 
+
+function requireFeaturePermission(permissionKey) {
+  return async (req,res,next) => {
+    try {
+      if (!req.session.adminUserId) return res.status(401).json({success:false,message:"Staff sign-in required."});
+      const staff=await pool.query("SELECT role,is_active FROM admin_users WHERE id=$1",[req.session.adminUserId]);
+      if(!staff.rows[0] || !staff.rows[0].is_active) return res.status(401).json({success:false,message:"Staff account inactive."});
+      if(staff.rows[0].role==="ADMIN") return next();
+      const permission=await pool.query("SELECT is_allowed FROM admin_user_permissions WHERE admin_user_id=$1 AND permission_key=$2",[req.session.adminUserId,permissionKey]);
+      if(!permission.rows[0]?.is_allowed) return res.status(403).json({success:false,message:"You do not have permission for this section."});
+      next();
+    } catch(e) { next(e); }
+  };
+}
+
+// Phone catalogue is the single source for admin pricing and the customer valuation flow.
+router.get("/catalogue", requireStaff, async (req,res) => {
+  const r=await pool.query(`
+    SELECT b.id brand_id,b.name brand,b.image_url brand_image,b.is_active brand_active,b.source_name brand_source,
+      m.id model_id,m.name model,m.image_url model_image,m.series,m.is_active model_active,m.source_name model_source,
+      s.id storage_id,s.storage_label storage,s.is_active storage_active,s.source_name storage_source,
+      p.id price_id,p.get_upto,p.is_active price_active,p.updated_at price_updated_at,p.change_note
+    FROM device_catalog_brands b
+    LEFT JOIN device_catalog_models m ON m.brand_id=b.id
+    LEFT JOIN device_catalog_storages s ON s.model_id=m.id
+    LEFT JOIN device_model_prices p ON p.brand= b.name AND p.model=m.name AND p.storage=COALESCE(s.storage_label,'')
+    ORDER BY b.name,m.name,s.storage_label
+  `);
+  res.json({success:true,items:r.rows});
+});
+router.post("/catalogue/models", requireFeaturePermission("catalogue_manage"), async (req,res) => {
+  const brand=String(req.body.brand||"").trim(),name=String(req.body.name||"").trim(),image=String(req.body.imageUrl||"").trim(),series=String(req.body.series||"").trim();
+  if(!brand||!name) return res.status(400).json({success:false,message:"Choose a brand and enter a model name."});
+  const b=await pool.query("SELECT id FROM device_catalog_brands WHERE name=$1",[brand]);
+  if(!b.rows[0]) return res.status(404).json({success:false,message:"Brand not found in the catalogue."});
+  try {
+    const r=await pool.query("INSERT INTO device_catalog_models(brand_id,name,image_url,series,source_name) VALUES($1,$2,$3,$4,'Admin added') ON CONFLICT(brand_id,name) DO UPDATE SET image_url=EXCLUDED.image_url,series=EXCLUDED.series,is_active=true,updated_at=now() RETURNING *",[b.rows[0].id,name,image||null,series||null]);
+    await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'CATALOGUE_MODEL_SAVED','device_model',$2,$3)",[req.session.adminUserId,String(r.rows[0].id),JSON.stringify({brand,name})]);
+    res.status(201).json({success:true,model:r.rows[0]});
+  } catch(e){if(e.code==="23505")return res.status(409).json({success:false,message:"This model already exists."});throw e;}
+});
+router.post("/catalogue/storages", requireFeaturePermission("catalogue_manage"), async (req,res) => {
+  const modelId=Number(req.body.modelId),storage=String(req.body.storage||"").trim();
+  if(!Number.isInteger(modelId)||modelId<1||!storage)return res.status(400).json({success:false,message:"Choose a model and enter a storage variant."});
+  const r=await pool.query("INSERT INTO device_catalog_storages(model_id,storage_label,source_name) VALUES($1,$2,'Admin added') ON CONFLICT(model_id,storage_label) DO UPDATE SET is_active=true RETURNING *",[modelId,storage]);
+  res.status(201).json({success:true,storage:r.rows[0]});
+});
+router.patch("/catalogue/visibility", requireFeaturePermission("catalogue_manage"), async (req,res) => {
+  const type=String(req.body.type||""),id=Number(req.body.id),active=Boolean(req.body.isActive);
+  const tables={brand:"device_catalog_brands",model:"device_catalog_models",storage:"device_catalog_storages"};
+  if(!tables[type]||!Number.isInteger(id)||id<1)return res.status(400).json({success:false,message:"Invalid catalogue item."});
+  const r=await pool.query("UPDATE "+tables[type]+" SET is_active=$1"+(type==="brand"||type==="model"?" ,updated_at=now()":"")+" WHERE id=$2 RETURNING id,is_active",[active,id]);
+  if(!r.rows[0])return res.status(404).json({success:false,message:"Catalogue item not found."});
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'CATALOGUE_VISIBILITY_CHANGED',$2,$3,$4)",[req.session.adminUserId,type,String(id),JSON.stringify({is_active:active})]);
+  res.json({success:true,item:r.rows[0]});
+});
+router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricing"), async (req,res) => {
+  const items=Array.isArray(req.body.items)?req.body.items:[];
+  const note=String(req.body.note||"").trim().slice(0,500);
+  if(!items.length||items.length>1000)return res.status(400).json({success:false,message:"Select between 1 and 1000 model/storage variants."});
+  const client=await pool.connect();let saved=0;
+  try{
+    await client.query("BEGIN");
+    for(const item of items){
+      const brand=String(item.brand||"").trim(),model=String(item.model||"").trim(),storage=String(item.storage||"").trim(),price=Number(item.getUpto);
+      if(!brand||!model||!Number.isFinite(price)||price<0)throw new Error("Every selected variant needs a valid non-negative price.");
+      const result=await client.query(`INSERT INTO device_model_prices(brand,model,storage,get_upto,created_by,updated_by,change_note)
+        VALUES($1,$2,$3,$4,$5,$5,$6)
+        ON CONFLICT(brand,model,storage) DO UPDATE SET get_upto=EXCLUDED.get_upto,is_active=true,updated_by=EXCLUDED.updated_by,updated_at=now(),change_note=EXCLUDED.change_note
+        RETURNING id`,[brand,model,storage,price,req.session.adminUserId,note||null]);
+      await audit(client,req.session.adminUserId,"BASE_PRICE_UPDATED","device_model_price",result.rows[0].id,{brand,model,storage,getUpto:price,note});
+      saved++;
+    }
+    await client.query("COMMIT");res.json({success:true,saved});
+  }catch(e){await client.query("ROLLBACK");res.status(400).json({success:false,message:e.message||"Could not save prices."});}finally{client.release();}
+});
+
+router.get("/followups", requireFeaturePermission("followups_view"), async (req,res) => {
+  const status=String(req.query.status||"").toUpperCase();
+  const values=[];let where="1=1";
+  if(["PENDING","COMPLETED","CANCELLED"].includes(status)){values.push(status);where+=" AND f.status=$1";}
+  const r=await pool.query(`SELECT f.*,r.request_id,r.request_status,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,
+    r.device_details FROM admin_followups f JOIN sell_requests r ON r.id=f.sell_request_id
+    JOIN customers c ON c.id=f.customer_id WHERE ${where} ORDER BY f.due_at ASC LIMIT 2000`,values);
+  res.json({success:true,followups:r.rows});
+});
+router.post("/followups", requireFeaturePermission("followups_manage"), async (req,res) => {
+  const requestId=Number(req.body.sellRequestId),dueAt=new Date(req.body.dueAt),priority=String(req.body.priority||"MEDIUM").toUpperCase(),note=String(req.body.note||"").trim().slice(0,3000);
+  if(!Number.isInteger(requestId)||!Number.isFinite(dueAt.getTime())||!["LOW","MEDIUM","HIGH"].includes(priority))return res.status(400).json({success:false,message:"Choose an application and a valid follow-up date/time."});
+  const request=await pool.query("SELECT id,customer_id FROM sell_requests WHERE id=$1",[requestId]);
+  if(!request.rows[0])return res.status(404).json({success:false,message:"Application not found."});
+  const r=await pool.query("INSERT INTO admin_followups(sell_request_id,customer_id,due_at,priority,note,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",[requestId,request.rows[0].customer_id,dueAt,priority,note||null,req.session.adminUserId]);
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'FOLLOWUP_CREATED','followup',$2,$3)",[req.session.adminUserId,String(r.rows[0].id),JSON.stringify({sellRequestId:requestId,dueAt,priority})]);
+  res.status(201).json({success:true,followup:r.rows[0]});
+});
+router.patch("/followups/:id", requireFeaturePermission("followups_manage"), async (req,res) => {
+  const status=String(req.body.status||"").toUpperCase();
+  if(!["PENDING","COMPLETED","CANCELLED"].includes(status))return res.status(400).json({success:false,message:"Invalid follow-up status."});
+  const r=await pool.query("UPDATE admin_followups SET status=$1,completed_by=CASE WHEN $1='COMPLETED' THEN $2 ELSE completed_by END,completed_at=CASE WHEN $1='COMPLETED' THEN now() ELSE NULL END,updated_at=now() WHERE id=$3 RETURNING *",[status,req.session.adminUserId,req.params.id]);
+  if(!r.rows[0])return res.status(404).json({success:false,message:"Follow-up not found."});
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'FOLLOWUP_UPDATED','followup',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({status})]);
+  res.json({success:true,followup:r.rows[0]});
+});
+
+router.get("/purchases", requireFeaturePermission("purchases_view"), async (req,res) => {
+  const r=await pool.query(`SELECT p.*,c.customer_id,c.full_name,c.mobile_number,i.inventory_status,i.repair_cost,i.other_cost,i.resale_price,i.sold_at
+    FROM sell_purchases p LEFT JOIN customers c ON c.id=p.customer_id LEFT JOIN sell_inventory i ON i.purchase_id=p.id
+    ORDER BY p.purchased_at DESC LIMIT 2000`);
+  res.json({success:true,purchases:r.rows});
+});
+router.post("/purchases", requireFeaturePermission("purchases_manage"), async (req,res) => {
+  const sellRequestId=Number(req.body.sellRequestId),purchasePrice=Number(req.body.purchasePrice),paymentStatus=String(req.body.paymentStatus||"PENDING").toUpperCase();
+  if(!Number.isInteger(sellRequestId)||!Number.isFinite(purchasePrice)||purchasePrice<0||!["PENDING","PAID","PARTIAL","REFUNDED"].includes(paymentStatus))return res.status(400).json({success:false,message:"Choose an application and enter a valid purchase price."});
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    const reqRow=await client.query("SELECT r.id,r.request_id,r.customer_id,r.device_details,r.request_status FROM sell_requests r WHERE r.id=$1 FOR UPDATE",[sellRequestId]);
+    if(!reqRow.rows[0]){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Sell application not found."});}
+    const d=reqRow.rows[0].device_details||{};
+    const p=await client.query(`INSERT INTO sell_purchases(sell_request_id,customer_id,request_id_snapshot,brand,model,storage,purchase_price,payment_status,payment_method,notes,created_by)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      [sellRequestId,reqRow.rows[0].customer_id,reqRow.rows[0].request_id,String(d.brand||"Unknown"),String(d.model||"Unknown"),String(d.storage||""),purchasePrice,paymentStatus,String(req.body.paymentMethod||"").slice(0,40)||null,String(req.body.notes||"").slice(0,3000)||null,req.session.adminUserId]);
+    await client.query("INSERT INTO sell_inventory(purchase_id,updated_by) VALUES($1,$2)",[p.rows[0].id,req.session.adminUserId]);
+    await client.query("UPDATE sell_requests SET request_status='Purchased',updated_at=now() WHERE id=$1",[sellRequestId]);
+    await client.query("INSERT INTO sell_request_status_history(sell_request_id,old_status,new_status,changed_by,reason) VALUES($1,$2,'Purchased',$3,'Purchase recorded in admin dashboard')",[sellRequestId,reqRow.rows[0].request_status,req.session.adminUserId]);
+    await audit(client,req.session.adminUserId,"PURCHASE_RECORDED","sell_purchase",p.rows[0].id,{sellRequestId,purchasePrice});
+    await client.query("COMMIT");res.status(201).json({success:true,purchase:p.rows[0]});
+  }catch(e){await client.query("ROLLBACK");if(e.code==="23505")return res.status(409).json({success:false,message:"A purchase record already exists for this application."});throw e;}finally{client.release();}
+});
+router.get("/inventory", requireFeaturePermission("inventory_view"), async (req,res) => {
+  const r=await pool.query(`SELECT i.*,p.brand,p.model,p.storage,p.purchase_price,p.purchased_at,p.payment_status,p.request_id_snapshot,c.full_name,c.mobile_number
+    FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id LEFT JOIN customers c ON c.id=p.customer_id
+    ORDER BY i.updated_at DESC LIMIT 2000`);
+  res.json({success:true,inventory:r.rows});
+});
+router.patch("/inventory/:id", requireFeaturePermission("inventory_manage"), async (req,res) => {
+  const status=String(req.body.status||"").toUpperCase(),repair=Number(req.body.repairCost??0),other=Number(req.body.otherCost??0),resale=req.body.resalePrice===""||req.body.resalePrice==null?null:Number(req.body.resalePrice),notes=String(req.body.notes||"").slice(0,3000);
+  if(!["INSPECTION","REPAIR","READY","SOLD","WRITTEN_OFF"].includes(status)||!Number.isFinite(repair)||repair<0||!Number.isFinite(other)||other<0||(resale!==null&&(!Number.isFinite(resale)||resale<0)))return res.status(400).json({success:false,message:"Check inventory status and cost amounts."});
+  const r=await pool.query("UPDATE sell_inventory SET inventory_status=$1,repair_cost=$2,other_cost=$3,resale_price=$4,sold_at=CASE WHEN $1='SOLD' THEN COALESCE(sold_at,now()) ELSE sold_at END,condition_notes=$5,updated_by=$6,updated_at=now() WHERE id=$7 RETURNING *",[status,repair,other,resale,notes||null,req.session.adminUserId,req.params.id]);
+  if(!r.rows[0])return res.status(404).json({success:false,message:"Inventory item not found."});
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'INVENTORY_UPDATED','sell_inventory',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({status,repair,other,resale})]);
+  res.json({success:true,item:r.rows[0]});
+});
+router.get("/expenses", requireFeaturePermission("finance_view"), async (req,res) => {
+  const r=await pool.query("SELECT e.*,p.request_id_snapshot,p.brand,p.model FROM sell_expenses e LEFT JOIN sell_purchases p ON p.id=e.purchase_id ORDER BY e.expense_date DESC,e.id DESC LIMIT 2000");
+  res.json({success:true,expenses:r.rows});
+});
+router.post("/expenses", requireFeaturePermission("finance_manage"), async (req,res) => {
+  const category=String(req.body.category||"").trim().slice(0,80),amount=Number(req.body.amount),purchaseId=req.body.purchaseId?Number(req.body.purchaseId):null,date=String(req.body.date||"").trim(),description=String(req.body.description||"").slice(0,2000);
+  if(!category||!Number.isFinite(amount)||amount<0|| (purchaseId!==null&&!Number.isInteger(purchaseId)))return res.status(400).json({success:false,message:"Enter a category and valid expense amount."});
+  const r=await pool.query("INSERT INTO sell_expenses(category,amount,purchase_id,expense_date,description,created_by) VALUES($1,$2,$3,COALESCE(NULLIF($4,'')::date,CURRENT_DATE),$5,$6) RETURNING *",[category,amount,purchaseId,date,description||null,req.session.adminUserId]);
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'EXPENSE_RECORDED','sell_expense',$2,$3)",[req.session.adminUserId,String(r.rows[0].id),JSON.stringify({category,amount,purchaseId})]);
+  res.status(201).json({success:true,expense:r.rows[0]});
+});
+router.get("/finance", requireFeaturePermission("finance_view"), async (req,res) => {
+  const r=await pool.query(`SELECT
+    COALESCE((SELECT SUM(purchase_price) FROM sell_purchases),0) purchase_spend,
+    COALESCE((SELECT SUM(repair_cost+other_cost) FROM sell_inventory),0) repair_and_other_cost,
+    COALESCE((SELECT SUM(amount) FROM sell_expenses),0) recorded_expenses,
+    COALESCE((SELECT SUM(resale_price) FROM sell_inventory WHERE inventory_status='SOLD'),0) resale_revenue,
+    (SELECT COUNT(*)::int FROM sell_inventory WHERE inventory_status<>'SOLD' AND inventory_status<>'WRITTEN_OFF') unsold_units,
+    (SELECT COUNT(*)::int FROM sell_inventory WHERE inventory_status='SOLD') sold_units`);
+  const x=r.rows[0],cost=Number(x.purchase_spend)+Number(x.repair_and_other_cost)+Number(x.recorded_expenses),profit=Number(x.resale_revenue)-cost;
+  res.json({success:true,finance:{...x,total_cost:cost,net_profit:profit}});
+});
+router.get("/partners", requireFeaturePermission("partners_view"), async (req,res) => {
+  const r=await pool.query("SELECT * FROM sell_partners ORDER BY created_at DESC");
+  res.json({success:true,partners:r.rows});
+});
+router.post("/partners", requireFeaturePermission("partners_manage"), async (req,res) => {
+  const name=String(req.body.name||"").trim().slice(0,160),type=String(req.body.commissionType||"FIXED").toUpperCase(),value=Number(req.body.commissionValue||0);
+  if(!name||!["FIXED","PERCENT"].includes(type)||!Number.isFinite(value)||value<0)return res.status(400).json({success:false,message:"Enter a partner name and valid commission."});
+  const r=await pool.query("INSERT INTO sell_partners(partner_name,phone,email,city,partner_type,commission_type,commission_value,notes,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",[name,String(req.body.phone||"").slice(0,40)||null,String(req.body.email||"").slice(0,180)||null,String(req.body.city||"").slice(0,120)||null,String(req.body.partnerType||"REFERRAL").slice(0,60),type,value,String(req.body.notes||"").slice(0,2000)||null,req.session.adminUserId]);
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'PARTNER_CREATED','sell_partner',$2,'{}')",[req.session.adminUserId,String(r.rows[0].id)]);
+  res.status(201).json({success:true,partner:r.rows[0]});
+});
+router.patch("/partners/:id", requireFeaturePermission("partners_manage"), async (req,res) => {
+  const active=Boolean(req.body.isActive);
+  const r=await pool.query("UPDATE sell_partners SET is_active=$1,updated_at=now() WHERE id=$2 RETURNING *",[active,req.params.id]);
+  if(!r.rows[0])return res.status(404).json({success:false,message:"Partner not found."});
+  res.json({success:true,partner:r.rows[0]});
+});
+router.get("/visitors", requireFeaturePermission("visitors_view"), async (req,res) => {
+  const r=await pool.query(`SELECT COUNT(*)::int events,COUNT(DISTINCT session_key)::int sessions,
+    COUNT(*) FILTER(WHERE created_at>=now()-interval '24 hours')::int today_events,
+    COUNT(DISTINCT session_key) FILTER(WHERE created_at>=now()-interval '24 hours')::int today_sessions
+    FROM sell_visitor_events`);
+  const pages=await pool.query("SELECT page_path,COUNT(*)::int views FROM sell_visitor_events GROUP BY page_path ORDER BY views DESC LIMIT 20");
+  res.json({success:true,summary:r.rows[0],pages:pages.rows});
+});
+router.post("/visitor-event", async (req,res) => {
+  const event=String(req.body.event||"").trim().slice(0,80),page=String(req.body.page||"").slice(0,300),brand=String(req.body.brand||"").slice(0,100),device=String(req.body.device||"").slice(0,30),session=String(req.body.session||"").slice(0,100);
+  if(!["page_view","brand_view","model_view","valuation_start"].includes(event))return res.status(400).json({success:false,message:"Unsupported visitor event."});
+  await pool.query("INSERT INTO sell_visitor_events(event_name,page_path,brand,device_type,session_key) VALUES($1,$2,$3,$4,$5)",[event,page||null,brand||null,device||null,session||null]);
+  res.status(202).json({success:true});
+});
+router.get("/permissions", requireAdmin, async (req,res) => {
+  const users=await pool.query("SELECT id,full_name,email,role,is_active FROM admin_users ORDER BY full_name");
+  const permissions=await pool.query("SELECT * FROM admin_user_permissions ORDER BY admin_user_id,permission_key");
+  res.json({success:true,users:users.rows,permissions:permissions.rows});
+});
+router.put("/permissions/:userId", requireAdmin, async (req,res) => {
+  const userId=Number(req.params.userId),permissions=Array.isArray(req.body.permissions)?req.body.permissions:[];
+  if(!Number.isInteger(userId)||!permissions.length||permissions.length>40)return res.status(400).json({success:false,message:"Select permission settings."});
+  const allowedKeys=new Set(["catalogue_view","catalogue_manage","catalogue_pricing","followups_view","followups_manage","purchases_view","purchases_manage","inventory_view","inventory_manage","finance_view","finance_manage","partners_view","partners_manage","visitors_view","reports_view","audit_view"]);
+  const client=await pool.connect();
+  try{await client.query("BEGIN");for(const p of permissions){const key=String(p.key||""),allowed=Boolean(p.allowed);if(!allowedKeys.has(key))throw new Error("Unknown permission key.");await client.query("INSERT INTO admin_user_permissions(admin_user_id,permission_key,is_allowed,updated_by) VALUES($1,$2,$3,$4) ON CONFLICT(admin_user_id,permission_key) DO UPDATE SET is_allowed=EXCLUDED.is_allowed,updated_by=EXCLUDED.updated_by,updated_at=now()",[userId,key,allowed,req.session.adminUserId]);}await audit(client,req.session.adminUserId,"PERMISSIONS_UPDATED","admin_user",userId,{permissions});await client.query("COMMIT");res.json({success:true});}catch(e){await client.query("ROLLBACK");res.status(400).json({success:false,message:e.message});}finally{client.release();}
+});
+router.get("/audit-log", requireFeaturePermission("audit_view"), async (req,res) => {
+  const r=await pool.query("SELECT l.*,a.full_name actor_name FROM admin_audit_logs l LEFT JOIN admin_users a ON a.id=l.actor_id ORDER BY l.created_at DESC LIMIT 1000");
+  res.json({success:true,logs:r.rows});
+});
+
 router.use((err,req,res,next) => {
  console.error("Admin CRM error:",err.message);
  if(res.headersSent) return next(err);
