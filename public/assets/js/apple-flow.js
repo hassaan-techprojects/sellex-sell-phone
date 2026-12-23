@@ -16,6 +16,7 @@
         name: item.name,
         series: item.series || "",
         image: item.image_url || "",
+        brandImage: item.brand_image || "",
         storage: Array.isArray(item.storages) ? item.storages : []
       }));
     } else if (selectedBrand !== "Apple") {
@@ -90,7 +91,7 @@
       const imageWrap = document.createElement("span");
       imageWrap.className = "apple-model-image";
       const image = document.createElement("img");
-      image.src = model.image || "";
+      image.src = model.image || model.brandImage || "";
       image.alt = model.name || "Phone model";
       image.loading = "lazy";
       image.onerror = () => { image.style.visibility = "hidden"; };
@@ -235,7 +236,7 @@
       }
 
       if (image) {
-        image.src = model.image || "";
+        image.src = model.image || model.brandImage || "";
         image.alt = model.name;
       }
 
@@ -729,7 +730,7 @@
     const area = params.get("area") || "";
     const pin = params.get("pincode") || "";
     const image = document.getElementById("evaluation-image");
-    if (image) { image.src = model.image || ""; image.alt = model.name; }
+    if (image) { image.src = model.image || model.brandImage || ""; image.alt = model.name; }
     const deviceTitle = document.getElementById("evaluation-device-title");
     if (deviceTitle) deviceTitle.textContent = `${selectedBrand} ${model.name} (${storage})`;
     const locationLabel = document.getElementById("evaluation-location-label");
