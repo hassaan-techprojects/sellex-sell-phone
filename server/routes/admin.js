@@ -154,6 +154,8 @@ router.get("/me", requireStaff, async (req, res) => {
 });
 
 router.get("/overview", requireStaff, async (req, res) => {
+  const period=String(req.query.period||"30d");
+  const periodSql=period==="today"?"AND r.created_at::date=CURRENT_DATE":period==="7d"?"AND r.created_at>=now()-interval '7 days'":period==="all"?"":"AND r.created_at>=now()-interval '30 days'";
   const [totals, statuses, recent, customers] = await Promise.all([
     pool.query(`SELECT
       (SELECT COUNT(*) FROM customers) customers,
@@ -167,8 +169,8 @@ router.get("/overview", requireStaff, async (req, res) => {
       (SELECT COALESCE(SUM(purchase_price),0) FROM sell_purchases) purchase_spend,
       (SELECT COALESCE(AVG(purchase_price),0) FROM sell_purchases) average_purchase_price,
       (SELECT CASE WHEN COUNT(*)=0 THEN 0 ELSE ROUND(100.0*COUNT(*) FILTER (WHERE request_status='Purchased')/COUNT(*),1) END FROM sell_requests WHERE archived_at IS NULL) conversion_rate`),
-    pool.query("SELECT s.name,COUNT(r.id)::int count FROM sell_request_statuses s LEFT JOIN sell_requests r ON r.request_status=s.name AND r.archived_at IS NULL GROUP BY s.id ORDER BY s.sort_order,s.name"),
-    pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.quoted_price,r.device_details,c.full_name,c.mobile_number,c.email FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ORDER BY r.created_at DESC LIMIT 8`),
+    pool.query("SELECT s.name,COUNT(r.id)::int count FROM sell_request_statuses s LEFT JOIN sell_requests r ON r.request_status=s.name AND r.archived_at IS NULL "+periodSql+" GROUP BY s.id ORDER BY s.sort_order,s.name"),
+    pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.quoted_price,r.device_details,c.full_name,c.mobile_number,c.email FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ${periodSql} ORDER BY r.created_at DESC LIMIT 8`),
     pool.query("SELECT COUNT(*)::int total,COUNT(*) FILTER (WHERE created_at >= now()-interval '30 days')::int recent FROM customers")
   ]);
   res.json({ success: true, totals: totals.rows[0], statuses: statuses.rows, recent: recent.rows, customerStats: customers.rows[0] });
