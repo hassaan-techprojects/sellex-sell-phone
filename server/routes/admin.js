@@ -549,7 +549,12 @@ router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricin
     await client.query("BEGIN");
     for(const item of items){
       const brand=String(item.brand||"").trim(),model=String(item.model||"").trim(),storage=String(item.storage||"").trim(),price=Number(item.getUpto);
-      if(!brand||!model||!Number.isFinite(price)||price<=0)throw new Error("Every selected variant needs a price greater than ₹0.");
+      if(!brand||!model||!storage||!Number.isFinite(price)||price<=0)throw new Error("Choose a real storage variant and enter a price greater than ₹0.");
+      const variant=await client.query(`SELECT s.id FROM device_catalog_brands b
+        JOIN device_catalog_models m ON m.brand_id=b.id
+        JOIN device_catalog_storages s ON s.model_id=m.id
+        WHERE b.name=$1 AND m.name=$2 AND s.storage_label=$3`,[brand,model,storage]);
+      if(!variant.rows[0])throw new Error("This brand, model and storage combination is not in the catalogue.");
       const result=await client.query(`INSERT INTO device_model_prices(brand,model,storage,get_upto,created_by,updated_by,change_note)
         VALUES($1,$2,$3,$4,$5,$5,$6)
         ON CONFLICT(brand,model,storage) DO UPDATE SET get_upto=EXCLUDED.get_upto,is_active=true,updated_by=EXCLUDED.updated_by,updated_at=now(),change_note=EXCLUDED.change_note
