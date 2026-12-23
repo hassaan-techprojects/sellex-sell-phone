@@ -28,9 +28,9 @@ Updated: 2026-12-24
 6. Review PR #4 and PR #5, then apply migration 007 to production only after explicit release approval.
 
 ## Deployment and production status
-- PR #4 remains a draft and is not merged.
-- PR #5 is a draft stacked on PR #4.
+- PR #4 was merged into `main` on 2026-12-24.
+- PR #5 is being retargeted/reviewed against `main`; it is not yet merged.
 - No production database migration was applied by this work.
 - No successful deployment was performed.
-- Vercel reported its free-tier daily deployment limit; GitHub status checks therefore show deployment failures unrelated to the source-code test suite.
+- No Vercel development, testing or deployment is part of the requested local workflow.
 - SMS OTP remains intentionally deferred.
