@@ -666,3 +666,22 @@ body:has(.profile-page) .site-header {
     grid-template-columns: 1fr;
   }
 }
+
+/* Inner-page responsive polish — additive overrides only */
+html, body { max-width:100%; overflow-x:hidden; }
+*, *::before, *::after { box-sizing:border-box; }
+@media (max-width:768px) {
+ html,body { width:100%;max-width:100%;overflow-x:hidden; } body{min-width:0;}
+ main,.section-wrap,.flow-page,.flow-container,.evaluation-container,.variant-container,.price-container,.brand-grid,.model-grid{width:calc(100% - 32px);max-width:100%;min-width:0;margin-left:auto;margin-right:auto;}
+ .flow-card,.variant-card,.model-card,.brand-card,.evaluation-card,.question-card,.condition-card,.price-card,.price-summary-card,.account-container,.profile-card,.request-card,.summary-card{width:100%;max-width:100%;min-width:0;margin-left:0;margin-right:0;box-sizing:border-box;border-radius:16px;border:1px solid #E2E8F0;box-shadow:0 4px 20px rgba(0,0,0,.04);}
+ .brand-grid,.model-grid,.variant-grid,.evaluation-grid,.condition-grid,.question-grid,.price-grid{grid-template-columns:minmax(0,1fr);gap:16px;}
+ .brand-grid,.model-grid{justify-items:center;}
+ .brand-card img,.model-card img,.variant-card img{max-width:100%;height:auto;object-fit:contain;}
+ .account-page,.profile-page{padding-left:16px;padding-right:16px;}
+ .account-container{padding:clamp(20px,5vw,32px);}
+ .flow-page-title,.flow-section-title{overflow-wrap:anywhere;}
+ .evaluation-card,.question-card,.condition-card,.price-card,.price-summary-card,.variant-card,.model-card,.brand-card{padding-left:16px;padding-right:16px;}
+ button,.button,.primary-button,.secondary-button,.flow-button,.evaluation-button,.continue-button,.submit-button{max-width:100%;border-radius:10px;transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease;}
+ .hero-phone-composition{display:block;width:100%;max-width:100%;height:auto;margin:0 auto;}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
