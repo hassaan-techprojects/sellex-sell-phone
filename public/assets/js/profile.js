@@ -512,7 +512,13 @@
     elements.signedIn.hidden = true;
 
     try {
-      const result = await apiRequest("/me");
+      const result = await apiRequest("/session");
+
+      if (!result.authenticated) {
+        showSignedOut();
+        return;
+      }
+
       const customer = getCustomer(result);
 
       if (!customer || !(customer.full_name || customer.fullName)) {
