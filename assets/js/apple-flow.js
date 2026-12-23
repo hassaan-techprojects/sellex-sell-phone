@@ -259,6 +259,21 @@
           `Apple ${model.name} (${storage})`;
       }
 
+      const priceValue = document.getElementById("price-get-upto");
+      if (priceValue) {
+        priceValue.textContent = "Checking current price…";
+        fetch(`/api/admin/public-price?brand=Apple&model=${encodeURIComponent(model.name)}&storage=${encodeURIComponent(storage)}`, { credentials: "same-origin" })
+          .then(response => response.ok ? response.json() : Promise.reject(new Error("Price lookup failed")))
+          .then(result => {
+            if (!result.available || result.price === null || result.price === undefined) {
+              priceValue.textContent = "Price not set yet";
+              return;
+            }
+            priceValue.textContent = "₹" + Number(result.price).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+          })
+          .catch(() => { priceValue.textContent = "Price unavailable"; });
+      }
+
       const modal = document.getElementById("location-modal");
 
       const show = () => {
