@@ -721,8 +721,18 @@ router.get("/reports/operations/:type/export/:format", requireFeaturePermission(
   if(format==="xlsx"){
     const ExcelJS=require("exceljs"),book=new ExcelJS.Workbook(),sheet=book.addWorksheet("SellEx "+type);
     sheet.columns=columns.map(k=>({header:k.replace(/_/g," ").toUpperCase(),key:k,width:Math.min(38,Math.max(14,k.length+5))}));
-    if(rows.length)rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(k=>[k,row[k]===null||row[k]===undefined?"NULL":typeof row[k]==="object"?JSON.stringify(row[k]):row[k]])));
-    else sheet.addRow({"No records":"NULL"});
+    if(rows.length){
+      for(const row of rows){
+        const record={};
+        for(const key of columns){
+          const value=row[key];
+          record[key]=value===null||value===undefined?"NULL":(typeof value==="object"?JSON.stringify(value):value);
+        }
+        sheet.addRow(record);
+      }
+    }else{
+      sheet.addRow({"No records":"NULL"});
+    }
     sheet.getRow(1).font={bold:true};sheet.views=[{state:"frozen",ySplit:1}];
     const buffer=await book.xlsx.writeBuffer();res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition",`attachment; filename="${filename}.xlsx"`);return res.send(Buffer.from(buffer));
   }
