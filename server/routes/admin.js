@@ -236,14 +236,41 @@ router.post("/prices", requireAdmin, async (req,res) => {
 
 router.get("/export", requireStaff, async (req,res) => {
  const format=String(req.query.format||"csv").toLowerCase();
- if(!["csv","json"].includes(format)) return res.status(400).json({success:false,message:"Supported export formats are CSV and JSON."});
- const r=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,r.device_details,r.evaluation_summary,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ORDER BY r.created_at DESC`);
- if(format==="json") return res.json({success:true,rows:r.rows});
- const cols=["request_id","request_status","created_at","quoted_price","final_price","customer_id","full_name","mobile_number","email","city","device_details","evaluation_summary"];
- const cell=v=>'"'+String(typeof v==="object"&&v!==null?JSON.stringify(v):v??"").replace(/"/g,'""')+'"';
- res.setHeader("Content-Type","text/csv; charset=utf-8");
- res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.csv"');
- res.send([cols.join(","),...r.rows.map(row=>cols.map(k=>cell(row[k])).join(","))].join("\r\n"));
+ if(!["csv","json","xlsx","pdf"].includes(format)) return res.status(400).json({success:false,message:"Choose CSV, Excel, PDF or JSON."});
+ const allowed={
+  request_id:"Request ID",request_status:"Status",created_at:"Submitted",
+  quoted_price:"Quoted price",final_price:"Final price",customer_id:"Customer ID",
+  full_name:"Customer name",mobile_number:"Mobile",email:"Email",city:"City",
+  brand:"Brand",model:"Model",storage:"Storage",area:"Area",pincode:"PIN code",
+  overall_answers:"Overall answers",physical_answers:"Physical answers",
+  functional_issues:"Functional issues",warranty:"Warranty",has_fault:"Fault reported"
+ };
+ const requested=String(req.query.columns||"").split(",").filter(k=>Object.hasOwn(allowed,k));
+ const columns=requested.length?requested:Object.keys(allowed);
+ const values=[];let where="r.archived_at IS NULL";
+ if(req.query.status){values.push(String(req.query.status).slice(0,60));where+=` AND r.request_status=$${values.length}`;}
+ if(req.query.customer_id){values.push(String(req.query.customer_id).slice(0,30));where+=` AND c.customer_id=$${values.length}`;}
+ if(req.query.from && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from))){values.push(req.query.from);where+=` AND r.created_at >= $${values.length}::date`;}
+ if(req.query.to && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to))){values.push(req.query.to);where+=` AND r.created_at < ($${values.length}::date + interval '1 day')`;}
+ const result=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,r.device_details,r.evaluation_summary FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 10000`,values);
+ const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city,brand:d.brand,model:d.model,storage:d.storage,area:d.area,pincode:d.pincode,overall_answers:e.overallQuestions||[],physical_answers:e.physicalGroups||[],functional_issues:e.functionalIssues||[],warranty:e.warranty||{},has_fault:Boolean(e.hasFault)};});
+ if(format==="json") return res.json({success:true,columns,rows:rows.map(row=>Object.fromEntries(columns.map(k=>[k,row[k]])))});
+ if(format==="csv"){
+  const cell=v=>'"'+String(typeof v==="object"&&v!==null?JSON.stringify(v):v??"").replace(/"/g,'""')+'"';
+  res.setHeader("Content-Type","text/csv; charset=utf-8");res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.csv"');
+  return res.send([columns.map(k=>allowed[k]).join(","),...rows.map(row=>columns.map(k=>cell(row[k])).join(","))].join("\\r\\n"));
+ }
+ if(format==="xlsx"){
+  const ExcelJS=require("exceljs");const book=new ExcelJS.Workbook();const sheet=book.addWorksheet("Sell Applications");
+  sheet.columns=columns.map(k=>({header:allowed[k],key:k,width:Math.min(38,Math.max(14,allowed[k].length+5))}));
+  rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(k=>[k,typeof row[k]==="object"&&row[k]!==null?JSON.stringify(row[k]):row[k]]))));
+  sheet.getRow(1).font={bold:true};sheet.views=[{state:"frozen",ySplit:1}];
+  const buffer=await book.xlsx.writeBuffer();res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.xlsx"');return res.send(Buffer.from(buffer));
+ }
+ const PDFDocument=require("pdfkit");const doc=new PDFDocument({margin:42,size:"A4"});res.setHeader("Content-Type","application/pdf");res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.pdf"');doc.pipe(res);
+ doc.fontSize(18).text("SellEx — Sell Applications Report");doc.moveDown(.3).fontSize(8).fillColor("#666").text("Generated "+new Date().toLocaleString("en-IN")+" · "+rows.length+" applications");doc.moveDown().fillColor("#171717");
+ for(const row of rows){const line=columns.map(k=>allowed[k]+": "+String(typeof row[k]==="object"&&row[k]!==null?JSON.stringify(row[k]):row[k]??"—")).join("  |  ");doc.fontSize(8).text(line,{width:510});doc.moveDown(.4);if(doc.y>745){doc.addPage();}}
+ doc.end();
 });
 
 router.get("/customers/:id", requireStaff, async (req,res) => {
