@@ -390,7 +390,7 @@ router.post("/catalogue/sync", requireAdmin, async (req,res) => {
     const quota=await pool.query(`INSERT INTO device_catalog_api_usage(usage_date,request_count) VALUES(date_trunc('month',CURRENT_DATE)::date,1)
       ON CONFLICT(usage_date) DO UPDATE SET request_count=device_catalog_api_usage.request_count+1,updated_at=now()
       WHERE device_catalog_api_usage.request_count<14 RETURNING request_count`);
-    if(!quota.rows[0]){summary.errors.push({brand,message:"Daily free catalogue API limit reached. Try again tomorrow."});break;}
+    if(!quota.rows[0]){summary.errors.push({brand,message:"SellEx's monthly catalogue sync limit has been reached. Try again next month."});break;}
     summary.requestsUsed=Number(quota.rows[0].request_count);
     try{
       const url="https://gsmarenaparser.p.rapidapi.com/api/values/clean/catalog?manufacturer="+encodeURIComponent(brand);
