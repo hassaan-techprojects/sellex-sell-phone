@@ -113,6 +113,10 @@ router.post("/requests", requireCustomer, (req, res, next) => {
          RETURNING id,request_id,created_at,request_status`,
         [requestId, req.session.customerId, JSON.stringify(details), JSON.stringify(evaluation), frontKey, backKey]
       );
+      await client.query(
+        "INSERT INTO sell_request_status_history(sell_request_id,old_status,new_status,reason) VALUES($1,NULL,'New','Customer submitted the sell request')",
+        [saved.rows[0].id]
+      );
       await client.query("COMMIT");
       return res.status(201).json({ success: true, message: "Your sell request has been submitted.", request: saved.rows[0] });
     } catch (e) {
@@ -217,7 +221,7 @@ router.post("/statuses", requireAdmin, async (req,res) => {
 router.patch("/statuses/:id", requireAdmin, async (req,res) => {
  const active=Boolean(req.body.is_active);
  const name=String(req.body.name||"").trim().slice(0,60);
- const r=await pool.query("UPDATE sell_request_statuses SET is_active=$1,name=COALESCE(NULLIF($2,''),name) WHERE id=$3 AND is_system=false RETURNING *",[active,name,req.params.id]);
+ const r=await pool.query("UPDATE sell_request_statuses SET is_active=CASE WHEN is_system THEN true ELSE $1 END,name=COALESCE(NULLIF($2,''),name) WHERE id=$3 RETURNING *",[active,name,req.params.id]);
  if(!r.rows[0]) return res.status(404).json({success:false,message:"Status not found or protected."});
  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'STATUS_UPDATED','status',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({name:r.rows[0].name,is_active:r.rows[0].is_active})]);
  res.json({success:true,status:r.rows[0]});
