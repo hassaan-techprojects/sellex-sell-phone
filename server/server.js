@@ -53,6 +53,7 @@ app.use(express.static(path.join(__dirname, "..")));
 
 // Authentication routes
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/admin", require("./routes/admin").router);
 
 // Database health check
 app.get("/api/health", async (req, res) => {
