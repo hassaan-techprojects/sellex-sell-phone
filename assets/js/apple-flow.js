@@ -726,7 +726,7 @@
     const image = document.getElementById("evaluation-image");
     if (image) { image.src = model.image || ""; image.alt = model.name; }
     const deviceTitle = document.getElementById("evaluation-device-title");
-    if (deviceTitle) deviceTitle.textContent = `Apple ${model.name} (${storage})`;
+    if (deviceTitle) deviceTitle.textContent = `${selectedBrand} ${model.name} (${storage})`;
     const locationLabel = document.getElementById("evaluation-location-label");
     if (locationLabel) locationLabel.textContent = area ? `${area}, Bengaluru – ${pin}` : "Bengaluru";
 
