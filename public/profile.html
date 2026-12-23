@@ -5,13 +5,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
-  <meta name="description" content="View your SellEx account, personal details and phone selling requests.">
-  <title>My Profile | Sellex</title>
+  <meta name="description" content="Access your Sellex customer profile, update your account details and review your phone selling requests securely from your personal account dashboard.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://sellex-sell-phone.vercel.app/profile.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sellex">
+  <meta property="og:title" content="Your Sellex Profile and Sell Requests">
+  <meta property="og:description" content="Access your Sellex customer profile, update your account details and review your phone selling requests securely from your personal account dashboard.">
+  <meta property="og:url" content="https://sellex-sell-phone.vercel.app/profile.html">
+  <meta property="og:image" content="https://sellex-sell-phone.vercel.app/assets/images/sellex-three-phones.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Your Sellex Profile and Sell Requests">
+  <meta name="twitter:description" content="Access your Sellex customer profile, update your account details and review your phone selling requests securely from your personal account dashboard.">
+  <meta name="twitter:image" content="https://sellex-sell-phone.vercel.app/assets/images/sellex-three-phones.png">
+  <script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://sellex-sell-phone.vercel.app/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "My Profile",
+            "item": "https://sellex-sell-phone.vercel.app/profile.html"
+          }
+        ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://sellex-sell-phone.vercel.app/profile.html#webpage",
+        "url": "https://sellex-sell-phone.vercel.app/profile.html",
+        "name": "Your Sellex Profile and Sell Requests",
+        "description": "Access your Sellex customer profile, update your account details and review your phone selling requests securely from your personal account dashboard.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Sellex",
+          "url": "https://sellex-sell-phone.vercel.app/"
+        }
+      },
+      {
+        "@type": "Service",
+        "name": "Sell used smartphones online",
+        "serviceType": "Smartphone resale and trade-in valuation",
+        "provider": {
+          "@type": "Organization",
+          "name": "Sellex",
+          "url": "https://sellex-sell-phone.vercel.app/"
+        },
+        "areaServed": {
+          "@type": "Country",
+          "name": "India"
+        },
+        "url": "https://sellex-sell-phone.vercel.app/profile.html"
+      }
+    ]
+  }</script>
+  <title>Your Sellex Profile and Sell Requests</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <script>tailwind = window.tailwind || {}; tailwind.config = { corePlugins: { preflight: false } };</script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link href="assets/css/style.css" rel="stylesheet">
   <link href="assets/css/profile.css" rel="stylesheet">
 </head>
@@ -21,7 +84,7 @@
 <header class="site-header">
 
   <a class="logo" href="index.html#home" aria-label="Sellex home">
-    <img src="assets/images/logo.png" alt="Sellex">
+    <img decoding="async" src="assets/images/logo.png" alt="Sellex">
   </a>
 
   <nav class="desktop-nav" aria-label="Main navigation">
@@ -124,7 +187,7 @@
     <!-- SIGNED OUT -->
     <div id="signed-out-view" class="profile-signed-out" hidden>
       <div class="profile-panel">
-        <h2>Sign in to your account</h2>
+        <h1>Sign in to your account</h1>
         <p>Please sign in to view your profile and phone selling requests.</p>
 
         <div class="profile-auth-actions">
@@ -305,7 +368,7 @@
 
     <div class="footer-brand">
       <a class="logo footer-logo" href="index.html#home" aria-label="Sellex home">
-        <img src="assets/images/logo.png" alt="Sellex">
+        <img decoding="async" src="assets/images/logo.png" alt="Sellex">
       </a>
 
       <p>We promise our users the best price for their electronic devices, with transparent and secure transactions at their doorstep.</p>
