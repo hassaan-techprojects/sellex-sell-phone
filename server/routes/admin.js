@@ -224,11 +224,26 @@ router.post("/statuses", requireAdmin, async (req,res) => {
 });
 router.patch("/statuses/:id", requireAdmin, async (req,res) => {
  const active=Boolean(req.body.is_active);
- const name=String(req.body.name||"").trim().slice(0,60);
- const r=await pool.query("UPDATE sell_request_statuses SET is_active=CASE WHEN is_system THEN true ELSE $1 END,name=COALESCE(NULLIF($2,''),name) WHERE id=$3 RETURNING *",[active,name,req.params.id]);
- if(!r.rows[0]) return res.status(404).json({success:false,message:"Status not found or protected."});
- await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'STATUS_UPDATED','status',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({name:r.rows[0].name,is_active:r.rows[0].is_active})]);
- res.json({success:true,status:r.rows[0]});
+ const newName=String(req.body.name||"").trim().slice(0,60);
+ const client=await pool.connect();
+ try {
+  await client.query("BEGIN");
+  const current=await client.query("SELECT * FROM sell_request_statuses WHERE id=$1 FOR UPDATE",[req.params.id]);
+  if(!current.rows[0] || current.rows[0].is_system){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Status not found or protected."});}
+  const oldName=current.rows[0].name;
+  if(newName && newName.length<2){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Status names must contain at least 2 characters."});}
+  if(newName && newName!==oldName){
+   const duplicate=await client.query("SELECT id FROM sell_request_statuses WHERE name=$1 AND id<>$2",[newName,req.params.id]);
+   if(duplicate.rows[0]){await client.query("ROLLBACK");return res.status(409).json({success:false,message:"That status name already exists."});}
+   await client.query("UPDATE sell_requests SET request_status=$1,updated_at=now() WHERE request_status=$2",[newName,oldName]);
+   await client.query("UPDATE sell_request_status_history SET old_status=$1 WHERE old_status=$2",[newName,oldName]);
+   await client.query("UPDATE sell_request_status_history SET new_status=$1 WHERE new_status=$2",[newName,oldName]);
+  }
+  const updated=await client.query("UPDATE sell_request_statuses SET name=COALESCE(NULLIF($1,''),name),is_active=$2 WHERE id=$3 RETURNING *",[newName,active,req.params.id]);
+  await audit(client,req.session.adminUserId,"STATUS_UPDATED","status",req.params.id,{from:oldName,to:updated.rows[0].name,is_active:updated.rows[0].is_active});
+  await client.query("COMMIT");
+  res.json({success:true,status:updated.rows[0]});
+ } catch(e){await client.query("ROLLBACK");throw e;} finally{client.release();}
 });
 
 router.post("/analysts", requireAdmin, async (req,res) => {
