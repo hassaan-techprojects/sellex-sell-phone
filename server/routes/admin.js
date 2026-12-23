@@ -374,6 +374,69 @@ router.get("/public-price", async (req,res) => {
   res.json({success:true,price:r.rows[0].get_upto,updatedAt:r.rows[0].updated_at,available:true});
 });
 
+
+router.get("/catalogue/sync-status", requireAdmin, async (req,res) => {
+  const usage=await pool.query("SELECT request_count FROM device_catalog_api_usage WHERE usage_date=CURRENT_DATE");
+  const logs=await pool.query("SELECT brand,status,imported_models,imported_storages,message,created_at FROM device_catalog_sync_logs ORDER BY created_at DESC LIMIT 30");
+  res.json({success:true,configured:Boolean(process.env.DEVICE_CATALOG_API_KEY),requestsUsed:Number(usage.rows[0]?.request_count||0),dailyLimit:15,logs:logs.rows});
+});
+router.post("/catalogue/sync", requireAdmin, async (req,res) => {
+  const apiKey=process.env.DEVICE_CATALOG_API_KEY;
+  if(!apiKey)return res.status(503).json({success:false,message:"Phone catalogue API is not connected. Add DEVICE_CATALOG_API_KEY in the existing Vercel project's Production and Preview environment variables."});
+  const brands=await pool.query("SELECT name FROM device_catalog_brands WHERE is_active=true ORDER BY name");
+  const summary={syncedBrands:0,models:0,storages:0,emptyBrands:[],errors:[],requestsUsed:0,dailyLimit:15};
+  for(const brandRow of brands.rows){
+    const brand=brandRow.name;
+    const quota=await pool.query(`INSERT INTO device_catalog_api_usage(usage_date,request_count) VALUES(CURRENT_DATE,1)
+      ON CONFLICT(usage_date) DO UPDATE SET request_count=device_catalog_api_usage.request_count+1,updated_at=now()
+      WHERE device_catalog_api_usage.request_count<15 RETURNING request_count`);
+    if(!quota.rows[0]){summary.errors.push({brand,message:"Daily free catalogue API limit reached. Try again tomorrow."});break;}
+    summary.requestsUsed=Number(quota.rows[0].request_count);
+    try{
+      const url="https://gsmarenaparser.p.rapidapi.com/api/values/clean/catalog?manufacturer="+encodeURIComponent(brand);
+      const response=await fetch(url,{headers:{"x-rapidapi-key":apiKey,"x-rapidapi-host":"gsmarenaparser.p.rapidapi.com","accept":"application/json"}});
+      if(!response.ok)throw new Error("Catalogue provider returned HTTP "+response.status);
+      const payload=await response.json();
+      const items=Array.isArray(payload)?payload:[];
+      let modelCount=0,storageCount=0;
+      for(const item of items){
+        const manufacturer=String(item.manufacturer||"").trim();
+        const modelName=String(item.model||"").trim();
+        if(!modelName||manufacturer.toLowerCase()!==brand.toLowerCase())continue;
+        const yearMatch=String(item.announce_date||"").match(/\b(19|20)\d{2}\b/);
+        const modelResult=await pool.query(`INSERT INTO device_catalog_models(brand_id,name,image_url,series,external_id,source_name,source_updated_at,is_active)
+          SELECT id,$2,$3,$4,$5,'Device Specs API / GSMArena global catalogue',now(),false FROM device_catalog_brands WHERE name=$1
+          ON CONFLICT(brand_id,name) DO UPDATE SET image_url=COALESCE(EXCLUDED.image_url,device_catalog_models.image_url),
+          external_id=COALESCE(EXCLUDED.external_id,device_catalog_models.external_id),source_name=EXCLUDED.source_name,
+          source_updated_at=now(),updated_at=now() RETURNING id`,
+          [brand,modelName,String(item.image_url||"").trim()||null,yearMatch?yearMatch[0]:null,String(item.id||"")||null]);
+        if(!modelResult.rows[0])continue;
+        modelCount++;
+        const storageValues=Array.isArray(item.storage_gb)?item.storage_gb:[];
+        for(const raw of storageValues){
+          const gb=Number(raw);if(!Number.isFinite(gb)||gb<=0)continue;
+          const label=gb>=1024?(gb%1024===0?(gb/1024)+"TB":gb+"GB"):gb+"GB";
+          const storageResult=await pool.query(`INSERT INTO device_catalog_storages(model_id,storage_label,source_name,source_updated_at,is_active)
+            VALUES($1,$2,'Device Specs API / GSMArena global catalogue',now(),false)
+            ON CONFLICT(model_id,storage_label) DO UPDATE SET source_name=EXCLUDED.source_name,source_updated_at=now()
+            RETURNING id`,[modelResult.rows[0].id,label]);
+          if(storageResult.rows[0])storageCount++;
+        }
+      }
+      const status=items.length?"SUCCESS":"EMPTY";
+      await pool.query("INSERT INTO device_catalog_sync_logs(brand,status,imported_models,imported_storages,message) VALUES($1,$2,$3,$4,$5)",[brand,status,modelCount,storageCount,items.length?null:"No matching devices returned by provider."]);
+      if(!items.length)summary.emptyBrands.push(brand);
+      else summary.syncedBrands++;
+      summary.models+=modelCount;summary.storages+=storageCount;
+    }catch(error){
+      const message=String(error.message||"Catalogue sync failed").slice(0,500);
+      await pool.query("INSERT INTO device_catalog_sync_logs(brand,status,message) VALUES($1,'FAILED',$2)",[brand,message]);
+      summary.errors.push({brand,message});
+    }
+  }
+  res.json({success:true,summary});
+});
+
 router.get("/catalogue", requireStaff, async (req,res) => {
   const r=await pool.query(`
     SELECT b.id brand_id,b.name brand,b.image_url brand_image,b.is_active brand_active,b.source_name brand_source,
