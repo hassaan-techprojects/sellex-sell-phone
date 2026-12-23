@@ -204,3 +204,12 @@ button:disabled{opacity:.55!important;cursor:not-allowed!important}
 @media (prefers-reduced-motion: reduce) {
   .nav-submenu, #orders-toggle .nav-chevron { transition: none !important; }
 }
+
+/* Section-to-section CRM switch: brief pause, then a restrained entrance. */
+.admin-view.active {
+  animation-duration: 340ms;
+  animation-delay: 75ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-view.active { animation-delay: 0ms; }
+}
