@@ -90,3 +90,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .admin-sidebar{z-index:30!important}
  .admin-topbar>button{position:relative;z-index:31}
 }
+
+.catalogue-filter-row{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 14px;color:#596273;font-size:12px;font-weight:700}.catalogue-filter-row select{min-height:40px;min-width:190px;border:1px solid #dfe3ea;border-radius:8px;padding:0 11px;background:#fff;color:#303746;font:13px "DM Sans"}.catalogue-image-state{display:block!important;margin-top:5px;color:#7a5260!important;font-size:10px!important;font-weight:700}@media(max-width:600px){.catalogue-filter-row{align-items:stretch;flex-direction:column}.catalogue-filter-row select{width:100%}}
