@@ -31,12 +31,12 @@
 </section>
 <section class="admin-view" id="view-applications">
 <div class="admin-panel"><div class="panel-heading"><div><span>CRM</span><h2>Sell applications</h2></div><button id="export-applications">Export CSV</button></div>
-<div class="filter-row"><input id="application-search" placeholder="Search request, customer, phone, email or model"><select id="application-status"><option value="">All statuses</option></select></div>
+<div class="filter-row"><input id="application-search" placeholder="Search request, customer, phone, email or model"><select id="application-status"><option value="">All statuses</option></select><select id="application-sort"><option value="created_desc">Newest first</option><option value="created_asc">Oldest first</option><option value="customer_asc">Customer name</option><option value="status_asc">Status</option><option value="price_desc">Highest quoted price</option></select></div>
 <div id="applications-table" class="table-wrap"></div></div>
 <div class="admin-panel" id="application-detail" hidden></div>
 </section>
 <section class="admin-view" id="view-customers">
-<div class="admin-panel"><div class="panel-heading"><div><span>CUSTOMER DIRECTORY</span><h2>Customers</h2></div></div><div class="filter-row"><input id="customer-search" placeholder="Search name, customer ID, phone or email"></div><div id="customers-table" class="table-wrap"></div></div>
+<div class="admin-panel"><div class="panel-heading"><div><span>CUSTOMER DIRECTORY</span><h2>Customers</h2></div></div><div class="filter-row"><input id="customer-search" placeholder="Search name, customer ID, phone or email"><select id="customer-sort"><option value="created_desc">Newest first</option><option value="created_asc">Oldest first</option><option value="name_asc">Name</option><option value="applications_desc">Most applications</option></select></div><div id="customers-table" class="table-wrap"></div></div>
 <div class="admin-panel" id="customer-detail" hidden></div>
 </section>
 <section class="admin-view" id="view-reports">
