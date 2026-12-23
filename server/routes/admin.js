@@ -662,6 +662,28 @@ const operationsReportQueries = {
     ORDER BY f.due_at DESC LIMIT 10000`,
   partners: `SELECT partner_name,phone,email,city,partner_type,commission_type,commission_value,is_active,created_at
     FROM sell_partners ORDER BY created_at DESC LIMIT 10000`,
+  monthly_purchases: `SELECT date_trunc('month',p.purchased_at)::date AS month,p.brand,p.model,COUNT(*)::int AS purchases,COALESCE(SUM(p.purchase_price),0) AS purchase_spend
+    FROM sell_purchases p WHERE ($1::date IS NULL OR p.purchased_at::date >= $1) AND ($2::date IS NULL OR p.purchased_at::date <= $2)
+    GROUP BY date_trunc('month',p.purchased_at)::date,p.brand,p.model ORDER BY month DESC,p.brand,p.model LIMIT 10000`,
+  brand_model_summary: `SELECT r.device_details->>'brand' AS brand,r.device_details->>'model' AS model,COUNT(*)::int AS applications,
+    COUNT(*) FILTER(WHERE r.request_status='Purchased')::int AS purchased,
+    COALESCE(SUM(r.quoted_price),0) AS quoted_total,COALESCE(SUM(r.final_price),0) AS final_total
+    FROM sell_requests r WHERE r.archived_at IS NULL AND ($1::date IS NULL OR r.created_at::date >= $1) AND ($2::date IS NULL OR r.created_at::date <= $2)
+    GROUP BY r.device_details->>'brand',r.device_details->>'model' ORDER BY applications DESC LIMIT 10000`,
+  city_summary: `SELECT c.city,COUNT(r.id)::int AS applications,COUNT(DISTINCT c.id)::int AS customers,
+    COUNT(r.id) FILTER(WHERE r.request_status='Purchased')::int AS purchased
+    FROM customers c LEFT JOIN sell_requests r ON r.customer_id=c.id AND r.archived_at IS NULL
+    WHERE ($1::date IS NULL OR r.created_at::date >= $1) AND ($2::date IS NULL OR r.created_at::date <= $2)
+    GROUP BY c.city ORDER BY applications DESC LIMIT 10000`,
+  conversion_summary: `SELECT request_status,COUNT(*)::int AS applications,
+    ROUND(100.0*COUNT(*)/NULLIF(SUM(COUNT(*)) OVER(),0),1) AS share_percent
+    FROM sell_requests WHERE archived_at IS NULL AND ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2)
+    GROUP BY request_status ORDER BY applications DESC`,
+  daily_applications: `SELECT created_at::date AS application_date,COUNT(*)::int AS applications,
+    COUNT(*) FILTER(WHERE request_status='Purchased')::int AS purchased,
+    COUNT(*) FILTER(WHERE request_status='Rejected')::int AS rejected
+    FROM sell_requests WHERE archived_at IS NULL AND ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2)
+    GROUP BY created_at::date ORDER BY application_date DESC LIMIT 10000`,
   profit: `SELECT
     COALESCE(SUM(i.resale_price) FILTER (WHERE i.inventory_status='SOLD'),0) AS resale_revenue,
     COALESCE(SUM(p.purchase_price) FILTER (WHERE i.inventory_status='SOLD'),0) AS purchase_cost_of_sold,
