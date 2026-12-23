@@ -296,7 +296,7 @@ router.get("/export", requireStaff, async (req,res) => {
  if(format==="csv"){
   const cell=v=>'"'+String(typeof v==="object"&&v!==null?JSON.stringify(v):v??"").replace(/"/g,'""')+'"';
   res.setHeader("Content-Type","text/csv; charset=utf-8");res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.csv"');
-  return res.send([columns.map(k=>allowed[k]).join(","),...rows.map(row=>columns.map(k=>cell(row[k])).join(","))].join("\\r\\n"));
+  return res.send([columns.map(k=>allowed[k]).join(","),...rows.map(row=>columns.map(k=>cell(row[k])).join(","))].join("\r\n"));
  }
  if(format==="xlsx"){
   const ExcelJS=require("exceljs");const book=new ExcelJS.Workbook();const sheet=book.addWorksheet("Sell Applications");
