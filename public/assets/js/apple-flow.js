@@ -319,6 +319,9 @@
       }
 
       const priceValue = document.getElementById("price-get-upto");
+      const openLocationLink = document.getElementById("open-location-link");
+      openLocation.disabled = true;
+      if (openLocationLink) openLocationLink.disabled = true;
       if (priceValue) {
         priceValue.textContent = "Checking current price…";
         fetch(`/api/admin/public-price?brand=${encodeURIComponent(selectedBrand)}&model=${encodeURIComponent(model.name)}&storage=${encodeURIComponent(storage)}`, { credentials: "same-origin" })
@@ -329,6 +332,8 @@
               return;
             }
             priceValue.textContent = "₹" + Number(result.price).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+            openLocation.disabled = false;
+            if (openLocationLink) openLocationLink.disabled = false;
           })
           .catch(() => { priceValue.textContent = "Price unavailable"; });
       }
