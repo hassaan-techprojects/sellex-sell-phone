@@ -432,6 +432,7 @@ router.post("/catalogue/sync", requireAdmin, async (req,res) => {
       const message=String(error.message||"Catalogue sync failed").slice(0,500);
       await pool.query("INSERT INTO device_catalog_sync_logs(brand,status,message) VALUES($1,'FAILED',$2)",[brand,message]);
       summary.errors.push({brand,message});
+      if(message.includes("HTTP 401")||message.includes("HTTP 429"))break;
     }
   }
   res.json({success:true,summary});
