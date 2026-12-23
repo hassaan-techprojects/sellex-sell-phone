@@ -795,14 +795,49 @@
         <p id="evaluation-submit-error" role="alert" hidden></p>
         <button class="sellex-primary-button" id="submit-sell-request" type="button">Submit Sell Request</button>
       </div>`;
-      const bind=(side,id)=>document.getElementById(id).addEventListener("change",event=>{
-        const file=event.target.files&&event.target.files[0];if(!file)return;
-        if(file.size>1024*1024){event.target.value="";selectedPhotos[side]=null;document.getElementById(side+"-photo-name").textContent="Choose a smaller file.";return;}
-        if(!(file.type==="application/pdf"||file.type.startsWith("image/"))){event.target.value="";selectedPhotos[side]=null;document.getElementById(side+"-photo-name").textContent="Choose an image or PDF file.";return;}
-        selectedPhotos[side]=file;document.getElementById(side+"-photo-name").textContent=file.name+" ("+(file.size/1024).toFixed(0)+" KB)";
-        const other=side==="front"?"front-file-photo":"back-file-photo";
-        const camera=side+"-camera-photo";
-        if(id===other)document.getElementById(camera).value="";else document.getElementById(other).value="";
+      async function compressPhoneImage(file){
+        if(file.type==="application/pdf"||file.size<=900*1024)return file;
+        if(!file.type.startsWith("image/"))throw new Error("Choose a valid image or PDF file.");
+        if(typeof createImageBitmap!=="function")throw new Error("This browser cannot compress this photo. Choose a JPEG, PNG or WebP image under 1 MB.");
+        let bitmap;
+        try{
+          bitmap=await createImageBitmap(file);
+          let width=bitmap.width,height=bitmap.height;
+          const initialScale=Math.min(1,1920/Math.max(width,height));
+          width=Math.max(1,Math.round(width*initialScale));height=Math.max(1,Math.round(height*initialScale));
+          const canvas=document.createElement("canvas"),context=canvas.getContext("2d");
+          if(!context)throw new Error("Photo compression is unavailable on this device.");
+          for(let attempt=0;attempt<10;attempt++){
+            canvas.width=width;canvas.height=height;
+            context.fillStyle="#fff";context.fillRect(0,0,width,height);context.drawImage(bitmap,0,0,width,height);
+            const quality=Math.max(.42,.88-attempt*.065);
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+            if(blob&&blob.size<=900*1024){
+              const baseName=file.name.replace(/\.[^.]+$/,"")||"sellex-phone-photo";
+              return new File([blob],baseName+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+            }
+            if(attempt%2===1){width=Math.max(720,Math.round(width*.84));height=Math.max(720,Math.round(height*.84));}
+          }
+          throw new Error("This photo could not be reduced below 900 KB. Please choose a smaller photo.");
+        }catch(error){
+          if(error&&error.message)throw error;
+          throw new Error("Could not read this photo. Please choose a JPEG, PNG or WebP image.");
+        }finally{if(bitmap&&typeof bitmap.close==="function")bitmap.close();}
+      }
+      const bind=(side,id)=>document.getElementById(id).addEventListener("change",async event=>{
+        const input=event.currentTarget,file=input.files&&input.files[0];if(!file)return;
+        const label=document.getElementById(side+"-photo-name");
+        const other=side==="front"?"front-file-photo":"back-file-photo",camera=side+"-camera-photo";
+        selectedPhotos[side]=null;input.disabled=true;label.textContent="Preparing photo…";
+        try{
+          if(!(file.type==="application/pdf"||file.type.startsWith("image/")))throw new Error("Choose an image or PDF file.");
+          const prepared=await compressPhoneImage(file);
+          if(prepared.size>1024*1024)throw new Error("This file is larger than 1 MB. Choose a smaller PDF or image.");
+          selectedPhotos[side]=prepared;
+          label.textContent=prepared.name+" ("+(prepared.size/1024).toFixed(0)+" KB)"+(prepared!==file?" · compressed for upload":"");
+          if(id===other)document.getElementById(camera).value="";else document.getElementById(other).value="";
+        }catch(error){label.textContent=error.message||"Could not prepare this file.";}
+        finally{input.disabled=false;input.value="";}
       });
       bind("front","front-camera-photo");bind("front","front-file-photo");bind("back","back-camera-photo");bind("back","back-file-photo");
       document.getElementById("submit-sell-request").addEventListener("click",async()=>{
