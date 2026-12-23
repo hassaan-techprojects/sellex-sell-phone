@@ -140,7 +140,18 @@ router.get("/me", requireStaff, async (req, res) => {
 
 router.get("/overview", requireStaff, async (req, res) => {
   const [totals, statuses, recent, customers] = await Promise.all([
-    pool.query(`SELECT (SELECT COUNT(*) FROM customers) customers,(SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL) applications,(SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL AND request_status='New') new_applications,(SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL AND request_status='Purchased') purchased`),
+    pool.query(`SELECT
+      (SELECT COUNT(*) FROM customers) customers,
+      (SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL) applications,
+      (SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL AND request_status='New') new_applications,
+      (SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL AND request_status='Purchased') purchased,
+      (SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL AND created_at::date=CURRENT_DATE) today_applications,
+      (SELECT COUNT(*) FROM admin_followups WHERE status='PENDING') pending_followups,
+      (SELECT COUNT(*) FROM admin_followups WHERE status='PENDING' AND due_at<now()) overdue_followups,
+      (SELECT COUNT(*) FROM sell_requests WHERE archived_at IS NULL AND request_status='Interested') interested,
+      (SELECT COALESCE(SUM(purchase_price),0) FROM sell_purchases) purchase_spend,
+      (SELECT COALESCE(AVG(purchase_price),0) FROM sell_purchases) average_purchase_price,
+      (SELECT CASE WHEN COUNT(*)=0 THEN 0 ELSE ROUND(100.0*COUNT(*) FILTER (WHERE request_status='Purchased')/COUNT(*),1) END FROM sell_requests WHERE archived_at IS NULL) conversion_rate`),
     pool.query("SELECT s.name,COUNT(r.id)::int count FROM sell_request_statuses s LEFT JOIN sell_requests r ON r.request_status=s.name AND r.archived_at IS NULL GROUP BY s.id ORDER BY s.sort_order,s.name"),
     pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.quoted_price,r.device_details,c.full_name,c.mobile_number,c.email FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ORDER BY r.created_at DESC LIMIT 8`),
     pool.query("SELECT COUNT(*)::int total,COUNT(*) FILTER (WHERE created_at >= now()-interval '30 days')::int recent FROM customers")
