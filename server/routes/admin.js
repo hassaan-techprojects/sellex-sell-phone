@@ -56,16 +56,21 @@ async function requireAdmin(req, res, next) {
   next();
 }
 function validFile(file) {
-  if (!file || file.size > MAX_FILE) return false;
+  if (!file || file.size > MAX_FILE || !Buffer.isBuffer(file.buffer)) return false;
+  const type = String(file.mimetype || "").toLowerCase();
   const b = file.buffer;
-  if (file.mimetype === "application/pdf") return b.subarray(0, 5).toString() === "%PDF-";
-  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return true;
-  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return true;
-  if (b.length >= 12 && b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP") return true;
-  if (b.length >= 12 && b.subarray(4, 8).toString() === "ftyp") return true;
-  if (b.length >= 2 && b.subarray(0, 2).toString() === "BM") return true;
-  if (b.length >= 4 && (b.subarray(0, 4).equals(Buffer.from([0x49,0x49,0x2a,0x00])) || b.subarray(0, 4).equals(Buffer.from([0x4d,0x4d,0x00,0x2a])))) return true;
-  if (b.length >= 6 && ["GIF87a","GIF89a"].includes(b.subarray(0,6).toString())) return true;
+  if (type === "application/pdf") return b.subarray(0, 5).toString() === "%PDF-";
+  if (type === "image/jpeg") return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (type === "image/png") return b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  if (type === "image/webp") return b.length >= 12 && b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP";
+  if (type === "image/gif") return b.length >= 6 && ["GIF87a","GIF89a"].includes(b.subarray(0, 6).toString());
+  if (type === "image/bmp") return b.length >= 2 && b.subarray(0, 2).toString() === "BM";
+  if (type === "image/tiff") return b.length >= 4 && (b.subarray(0, 4).equals(Buffer.from([0x49,0x49,0x2a,0x00])) || b.subarray(0, 4).equals(Buffer.from([0x4d,0x4d,0x00,0x2a])));
+  if (["image/avif","image/heic","image/heif"].includes(type)) {
+    if (b.length < 12 || b.subarray(4, 8).toString() !== "ftyp") return false;
+    const brand = b.subarray(8, 12).toString();
+    return type === "image/avif" ? ["avif","avis","mif1","msf1"].includes(brand) : ["heic","heix","hevc","hevx","mif1","msf1"].includes(brand);
+  }
   return false;
 }
 function slug(value) {
@@ -80,9 +85,10 @@ async function audit(client, actor, action, type, id, details = {}) {
 
 // Submit the existing evaluation answers with the two required device photos.
 router.post("/requests", requireCustomer, (req, res, next) => {
-  if (process.env.SELLEX_FAULT_RULES_TESTED !== "true") {
-    return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx valuation fault deductions are verified. Please try again later." });
-  }
+  // Hard safety hold: an environment variable must never bypass missing server-side
+  // valuation logic. Re-enable this route only after approved rules, server-side
+  // calculation, quote snapshots and automated valuation tests are implemented.
+  return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx completes and verifies its phone valuation rules. Your evaluation has not been submitted." });
   upload.fields([{ name: "frontPhoto", maxCount: 1 }, { name: "backPhoto", maxCount: 1 }])(req, res, err => {
     if (err) return res.status(400).json({ success: false, message: err.message || "Upload failed." });
     next();
@@ -569,7 +575,11 @@ router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricin
 router.get("/followups", requireFeaturePermission("followups_view"), async (req,res) => {
   const status=String(req.query.status||"").toUpperCase();
   const values=[];let where="1=1";
-  if(["PENDING","COMPLETED","CANCELLED"].includes(status)){values.push(status);where+=" AND f.status=$1";}
+  if(status==="OVERDUE"){
+    where+=" AND f.status='PENDING' AND f.due_at<now()";
+  }else if(["PENDING","COMPLETED","CANCELLED"].includes(status)){
+    values.push(status);where+=" AND f.status=$1";
+  }
   const r=await pool.query(`SELECT f.*,r.request_id,r.request_status,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,
     r.device_details FROM admin_followups f JOIN sell_requests r ON r.id=f.sell_request_id
     JOIN customers c ON c.id=f.customer_id WHERE ${where} ORDER BY f.due_at ASC LIMIT 2000`,values);

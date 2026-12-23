@@ -1,0 +1,24 @@
+:root{--info-wine:#721c24;--info-wine-dark:#58151c;--info-ink:#111827;--info-muted:#667085;--info-line:#e5e7eb;--info-paper:#f8fafc}
+.info-header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px max(5vw,20px);background:#fff;border-bottom:1px solid var(--info-line)}
+.info-logo img{display:block;width:142px;height:auto;max-height:48px;object-fit:contain}
+.info-nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.info-nav a{color:var(--info-ink);text-decoration:none;font-size:13px;font-weight:650}
+.info-nav a:hover{color:var(--info-wine)}
+.info-nav .info-cta{background:var(--info-wine);color:#fff;padding:11px 16px;border-radius:6px}
+.info-nav .info-cta:hover{background:var(--info-wine-dark);color:#fff}
+.info-main{max-width:1000px;margin:0 auto;padding:64px 24px 84px}
+.info-kicker{color:var(--info-wine);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.info-main h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.04em;color:var(--info-ink);margin:12px 0 18px}
+.info-lead{font-size:17px;line-height:1.75;color:#475467;max-width:760px}
+.info-content{margin-top:38px;display:grid;gap:22px}
+.info-card{background:#fff;border:1px solid var(--info-line);border-radius:12px;padding:24px}
+.info-card h2{font-size:20px;color:var(--info-ink);margin:0 0 12px}
+.info-card h3{font-size:15px;color:var(--info-ink);margin:18px 0 7px}
+.info-card p,.info-card li{color:#475467;font-size:14px;line-height:1.8}
+.info-card ul{padding-left:20px}
+.info-note{padding:14px 16px;border-left:3px solid var(--info-wine);background:#fdf4f5;color:#5b2630;border-radius:0 8px 8px 0;font-size:13px;line-height:1.7}
+.info-contact-link{color:var(--info-wine);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.info-footer{border-top:1px solid var(--info-line);padding:24px max(5vw,20px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--info-muted);font-size:12px}
+.info-footer a{color:var(--info-ink);text-decoration:none;margin-right:16px}
+.info-footer a:hover{color:var(--info-wine)}
+@media(max-width:680px){.info-header{align-items:flex-start;flex-direction:column;padding:16px 18px}.info-nav{gap:14px}.info-nav a{font-size:12px}.info-nav .info-cta{padding:9px 12px}.info-main{padding:42px 18px 58px}.info-card{padding:19px}.info-lead{font-size:15px}}
