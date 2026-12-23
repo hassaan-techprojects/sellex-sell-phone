@@ -99,6 +99,18 @@ router.post("/requests", requireCustomer, (req, res, next) => {
     if (!details.model || !details.storage || !Array.isArray(evaluation.overallAnswers) || !evaluation.physicalAnswers) {
       return res.status(400).json({ success: false, message: "Evaluation details are incomplete. Please review and submit again." });
     }
+    const eligibleVariant = await pool.query(`
+      SELECT p.get_upto
+      FROM device_catalog_brands b
+      JOIN device_catalog_models m ON m.brand_id=b.id AND m.is_active=true AND m.is_published=true
+      JOIN device_catalog_storages s ON s.model_id=m.id AND s.is_active=true
+      JOIN device_model_prices p ON p.brand=b.name AND p.model=m.name AND p.storage=s.storage_label AND p.is_active=true AND p.get_upto>0
+      WHERE b.name=$1 AND m.name=$2 AND s.storage_label=$3 AND b.is_active=true
+      LIMIT 1
+    `, [String(details.brand||""), String(details.model||""), String(details.storage||"")]);
+    if (!eligibleVariant.rows[0]) {
+      return res.status(400).json({ success:false, message:"This phone variant is not currently available. Please choose a published model and storage option with an approved price." });
+    }
     for (const [name, file] of [["front", front], ["back", back]]) {
       const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + fileExtension(file);
       await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: file.buffer, ContentType: file.mimetype, Metadata: { requestid: requestId, side: name } }));
