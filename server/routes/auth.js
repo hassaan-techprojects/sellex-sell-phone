@@ -368,6 +368,41 @@ router.post("/login", async (req, res) => {
 // CURRENT CUSTOMER PROFILE
 // ==========================================
 
+// Non-protected session probe for public-page navigation.
+ // Unlike /me, this endpoint returns HTTP 200 when the visitor is signed out,
+ // so the homepage can quietly keep its default Login / Sign up link.
+router.get("/session", async (req, res) => {
+  try {
+    if (!req.session?.customerId) {
+      return res.json({ success: true, authenticated: false, customer: null });
+    }
+
+    const result = await pool.query(
+      `SELECT id, customer_id, full_name, mobile_number,
+              email, city, phone_verified, created_at
+       FROM customers
+       WHERE id = $1`,
+      [req.session.customerId]
+    );
+
+    if (!result.rows.length) {
+      return res.json({ success: true, authenticated: false, customer: null });
+    }
+
+    return res.json({
+      success: true,
+      authenticated: true,
+      customer: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Session status error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Could not check your session."
+    });
+  }
+});
+
 router.get("/me", async (req, res) => {
   try {
     if (!req.session.customerId) {
