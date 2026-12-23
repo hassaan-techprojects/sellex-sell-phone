@@ -10,7 +10,7 @@
 ============================================ */
 
 :root {
-  --wine: #7d2442;
+  --wine: #7A1C37;
   --wine-dark: #59172e;
   --wine-light: #a33b5e;
   --wine-soft: #f8edf1;
@@ -2889,3 +2889,266 @@ img, video, iframe, svg {
 .evaluation-physical-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .evaluation-physical-options .evaluation-option-card{min-height:125px}
 @media(max-width:650px){.evaluation-physical-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.evaluation-physical-options .evaluation-option-card{min-height:112px}}
+
+
+/* ============================================
+   SELLEX RESPONSIVE POLISH — additive overrides
+   Desktop layout and existing component order retained.
+============================================ */
+:root {
+  --wine: #7A1C37;
+  --wine-dark: #59172e;
+  --wine-light: #9b3654;
+}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+*, *::before, *::after { box-sizing: border-box; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input) { touch-action: manipulation; }
+:where(a, button):focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+.primary-button,
+.header-sell-button,
+.device-cta,
+.sellex-all-brands-button,
+.light-button,
+.sellex-primary-button {
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(122, 28, 55, .18);
+  transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease, border-color .22s ease;
+}
+.primary-button:hover,
+.header-sell-button:hover,
+.device-cta:hover,
+.sellex-all-brands-button:hover,
+.light-button:hover,
+.sellex-primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(122, 28, 55, .24);
+}
+.process-card,
+.why-market-card,
+.sellex-brand-card,
+.sellex-all-brand-card,
+.device-strip,
+.variant-select-panel,
+.price-summary-card,
+.evaluation-layout {
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .04);
+}
+.process-card,
+.why-market-card,
+.sellex-brand-card,
+.sellex-all-brand-card,
+.faq-item {
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.process-card:hover,
+.why-market-card:hover,
+.sellex-brand-card:hover,
+.sellex-all-brand-card:hover {
+  border-color: rgba(122, 28, 55, .42);
+}
+.hero-phone-composition {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+}
+.brand-marquee {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  contain: paint;
+}
+.brand-track { max-width: none; }
+img { height: auto; }
+@media (max-width: 768px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .site-header {
+    height: auto;
+    min-height: 68px;
+    width: 100%;
+    padding: 10px 16px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 10px;
+  }
+  .site-header > .logo { order: 0; margin-right: auto; min-width: 0; }
+  .site-header > .desktop-nav { display: none; }
+  .site-header > .header-actions { display: contents; }
+  .header-actions > .account-button {
+    order: 1;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+  }
+  .header-actions > .account-button span { display: none; }
+  .header-actions > .header-sell-button {
+    order: 2;
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 13px;
+    white-space: nowrap;
+  }
+  .header-actions > .menu-toggle {
+    order: 3;
+    flex: 0 0 38px;
+  }
+  .header-actions > .header-search {
+    order: 4;
+    display: flex;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    height: 44px;
+    margin: 0;
+    border-radius: 10px;
+  }
+  .header-search input { min-width: 0; }
+  .section-wrap {
+    width: calc(100% - 32px);
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .exclusive-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .device-strip {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 96px;
+    padding: 16px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .device-icon { flex: 0 0 42px; width: 42px; }
+  .device-label { flex: 1 1 auto; min-width: 0; font-size: 20px; }
+  .device-cta {
+    flex: 0 0 auto;
+    max-width: 48%;
+    padding: 11px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .process-grid,
+  .why-market-grid,
+  .faq-section,
+  .contact-inner,
+  .footer-main {
+    min-width: 0;
+  }
+  .process-grid,
+  .why-market-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 16px;
+  }
+  .process-card,
+  .why-market-card,
+  .faq-item,
+  .contact-inner > div,
+  .contact-inner > a {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .process-card { padding: 24px 20px; }
+  .why-market-card { min-height: 0; }
+  .why-card-copy { padding: 20px 18px 12px; }
+  .faq-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .faq-list { width: 100%; max-width: 100%; min-width: 0; }
+  .faq-question {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 12px;
+    padding: 18px 0;
+    overflow-wrap: anywhere;
+  }
+  .faq-question > span { min-width: 0; flex: 1 1 auto; }
+  .faq-question i { flex: 0 0 33px; }
+  .contact-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .contact-inner h2,
+  .contact-inner p { max-width: 100%; overflow-wrap: anywhere; }
+  .light-button { align-self: flex-start; }
+  .hero-visual {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .hero-phone-composition {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  .brand-marquee { width: 100%; max-width: 100%; overflow: hidden; }
+  .sellex-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sellex-brand-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .footer-main { grid-template-columns: minmax(0, 1fr); }
+  .footer-column,
+  .footer-brand { min-width: 0; max-width: 100%; }
+  .quick-links-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .site-header { padding-left: 16px; padding-right: 16px; }
+  .header-actions > .header-sell-button { padding: 0 10px; font-size: 12px; }
+  .device-strip { gap: 8px; }
+  .device-icon { flex-basis: 36px; width: 36px; }
+  .device-icon svg { width: 36px; }
+  .device-label { font-size: 18px; }
+  .device-cta { padding: 10px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
