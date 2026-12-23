@@ -12,7 +12,7 @@
     if (!accountButton) return;
 
     try {
-      const response = await fetch("/api/auth/me", {
+      const response = await fetch("/api/auth/session", {
         method: "GET",
         credentials: "include"
       });
