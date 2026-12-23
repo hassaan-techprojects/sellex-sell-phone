@@ -158,7 +158,7 @@ router.get("/applications", requireStaff, async (req, res) => {
   let where = archived ? "r.archived_at IS NOT NULL" : "r.archived_at IS NULL";
   if (q) { values.push("%"+q+"%"); where += ` AND (r.request_id ILIKE $1 OR c.customer_id ILIKE $1 OR c.full_name ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1 OR r.device_details::text ILIKE $1)`; }
   if (status) { values.push(status); where += ` AND r.request_status=$${values.length}`; }
-  const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY ${orderBy} LIMIT 300`, values);
+  const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY ${orderBy} LIMIT 10000`, values);
   res.json({ success: true, applications: r.rows });
 });
 
