@@ -362,6 +362,21 @@ function requireFeaturePermission(permissionKey) {
 
 // Phone catalogue is the single source for admin pricing and the customer valuation flow.
 
+
+router.get("/public-catalogue", async (req,res) => {
+  const brand=String(req.query.brand||"").trim().slice(0,100);
+  if(!brand)return res.status(400).json({success:false,message:"Choose a phone brand."});
+  const result=await pool.query(`SELECT m.id,m.name,m.image_url,m.series,
+      COALESCE(json_agg(s.storage_label ORDER BY s.storage_label) FILTER(WHERE s.id IS NOT NULL),'[]'::json) AS storages
+    FROM device_catalog_brands b
+    JOIN device_catalog_models m ON m.brand_id=b.id AND m.is_active=true
+    LEFT JOIN device_catalog_storages s ON s.model_id=m.id AND s.is_active=true
+    WHERE b.name=$1 AND b.is_active=true
+    GROUP BY m.id,m.name,m.image_url,m.series
+    ORDER BY m.name`,[brand]);
+  res.json({success:true,brand,models:result.rows});
+});
+
 router.get("/public-price", async (req,res) => {
   const brand=String(req.query.brand||"").trim().slice(0,100),model=String(req.query.model||"").trim().slice(0,180),storage=String(req.query.storage||"").trim().slice(0,60);
   if(!brand||!model||!storage)return res.status(400).json({success:false,message:"Brand, model and storage are required."});
