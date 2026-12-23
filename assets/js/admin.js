@@ -33,7 +33,13 @@ async function init(){try{const d=await api("/me");staff=d.staff;$("#staff-name"
 $(".admin-nav [data-view]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="applications"){filterStatus="";$("#application-status").value="";$("#orders-heading").textContent="All orders";}showView(b.dataset.view);}));
 $("#orders-toggle").addEventListener("click",()=>{const m=$("#orders-submenu"),open=m.classList.contains("is-collapsed");m.classList.toggle("is-collapsed",!open);$("#orders-toggle").setAttribute("aria-expanded",String(open));});
 $("#refresh-dashboard").addEventListener("click",refreshCurrent);
-$("#admin-menu-toggle").addEventListener("click",()=>$("#admin-sidebar").classList.toggle("open"));$("#admin-sidebar-backdrop").addEventListener("click",()=>$("#admin-sidebar").classList.remove("open"));
+const menuButton=$("#admin-menu-toggle"),sidebar=$("#admin-sidebar"),shell=$(".admin-shell"),backdrop=$("#admin-sidebar-backdrop");
+function closeAdminMenu(){sidebar.classList.remove("open");shell.classList.remove("sidebar-collapsed");menuButton.setAttribute("aria-expanded","false");}
+menuButton.setAttribute("aria-expanded","false");
+menuButton.addEventListener("click",()=>{if(window.matchMedia("(max-width: 720px)").matches){const opened=sidebar.classList.toggle("open");menuButton.setAttribute("aria-expanded",String(opened));}else{const collapsed=shell.classList.toggle("sidebar-collapsed");menuButton.setAttribute("aria-expanded",String(!collapsed));}});
+backdrop.addEventListener("click",closeAdminMenu);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAdminMenu();});
+window.addEventListener("resize",()=>{if(!window.matchMedia("(max-width: 720px)").matches)sidebar.classList.remove("open");else shell.classList.remove("sidebar-collapsed");});
 $("#admin-logout").addEventListener("click",async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include"});}finally{location.assign("account.html?mode=login");}});
 $("#application-search").addEventListener("input",()=>{filterStatus="";clearTimeout(window.__appSearch);window.__appSearch=setTimeout(loadApplications,250);});
 $("#application-status").addEventListener("change",()=>{filterStatus="";loadApplications();});$("#application-sort").addEventListener("change",loadApplications);$("#customer-sort").addEventListener("change",loadCustomers);
