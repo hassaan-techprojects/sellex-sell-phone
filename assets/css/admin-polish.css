@@ -179,3 +179,28 @@ button:disabled{opacity:.55!important;cursor:not-allowed!important}
   .admin-view input,
   .admin-view select { transition: none; }
 }
+
+
+/* Smooth, slightly delayed CRM navigation switch motion. */
+.nav-submenu {
+  overflow: hidden;
+  max-height: 420px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height .38s cubic-bezier(.2,.7,.2,1), opacity .28s ease .06s, transform .38s cubic-bezier(.2,.7,.2,1);
+  will-change: max-height, opacity, transform;
+}
+.nav-submenu.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-7px);
+  pointer-events: none;
+  padding-top: 0;
+  padding-bottom: 0;
+  gap: 0;
+}
+#orders-toggle .nav-chevron { transition: transform .32s cubic-bezier(.2,.7,.2,1); }
+#orders-toggle[aria-expanded="false"] .nav-chevron { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .nav-submenu, #orders-toggle .nav-chevron { transition: none !important; }
+}
