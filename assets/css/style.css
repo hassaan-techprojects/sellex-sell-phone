@@ -2032,10 +2032,12 @@ a:focus-visible {
 .header-actions { gap: 15px; }
 .account-button { width: auto; height: 42px; padding: 0 13px; border-radius: 24px; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
 .account-button span { color: #fff; font-size: 13px; font-weight: 700; }
-.header-search { width: 190px; height: 40px; display: flex; align-items: center; border: 1px solid #51474b; border-radius: 24px; overflow: hidden; background: #1c191a; }
-.header-search input { width: 100%; min-width: 0; padding: 0 0 0 14px; border: 0; outline: 0; color: #fff; background: transparent; font-size: 13px; }
+.header-search { width: 42px; height: 40px; flex: 0 0 42px; display: flex; align-items: center; border: 1px solid transparent; border-radius: 24px; overflow: hidden; background: transparent; transition: width .32s ease, flex-basis .32s ease, border-color .32s ease, background .32s ease; }
+.header-search.is-open { width: 190px; flex-basis: 190px; border-color: #51474b; background: #1c191a; }
+.header-search input { width: 0; min-width: 0; padding: 0; border: 0; outline: 0; opacity: 0; pointer-events: none; color: #fff; background: transparent; font-size: 13px; transition: width .32s ease, opacity .2s ease, padding .32s ease; }
+.header-search.is-open input { width: 100%; padding: 0 0 0 14px; opacity: 1; pointer-events: auto; }
 .header-search input::placeholder { color: #c3b9bd; }
-.header-search button { width: 42px; height: 38px; flex: 0 0 42px; border: 0; background: transparent; display: grid; place-items: center; }
+.header-search button { width: 40px; height: 38px; flex: 0 0 40px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
 .header-search svg { width: 19px; height: 19px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
 .header-sell-button { display: inline-flex; align-items: center; gap: 9px; padding: 10px 15px; border-radius: 3px; background: var(--wine); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; transition: background .25s ease, transform .25s ease; }
 .header-sell-button:hover { background: var(--wine-light); transform: translateY(-2px); }
