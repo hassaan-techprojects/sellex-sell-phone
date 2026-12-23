@@ -12,7 +12,28 @@ function switchView(id,title){$$(".admin-view").forEach(v=>v.classList.toggle("a
 const nav=[["smartphone","Phone Brands","catalogue"],["users","CRM","crm"],["calendar-clock","Follow-ups","followups"],["shopping-bag","Purchases","purchases"],["package","Inventory","inventory"],["wallet","Finance & Profit","finance"],["handshake","Partners","partners"],["shield-check","Permissions","permissions"],["history","Activity Logs","audit"]];
 function install(){
  $("#view-partners")?.remove();$("#view-visitors")?.remove();$('.admin-nav [data-view="partners"]')?.remove();$('.admin-nav [data-view="visitors"]')?.remove();
- const navEl=$(".admin-nav");nav.forEach(([ic,label,id])=>{const b=document.createElement("button");b.dataset.opView=id;b.innerHTML='<span class="nav-icon"><i data-lucide="'+ic+'"></i></span>'+label;navEl.appendChild(b);});
+ const navEl=$(".admin-nav");
+ const existing={
+  dashboard:navEl.querySelector('[data-view="overview"]'),
+  orders:navEl.querySelector(".nav-group"),
+  sellflow:navEl.querySelector('[data-view="sellflow"]'),
+  customers:navEl.querySelector('[data-view="customers"]'),
+  cities:navEl.querySelector('[data-view="cities"]'),
+  reports:navEl.querySelector('[data-view="reports"]'),
+  disabled:navEl.querySelector('[data-view="disabled"]'),
+  settings:navEl.querySelector('[data-view="settings"]')
+ };
+ const opButtons={};nav.forEach(([ic,label,id])=>{const b=document.createElement("button");b.dataset.opView=id;b.innerHTML='<span class="nav-icon"><i data-lucide="'+ic+'"></i></span><span>'+label+'</span>';opButtons[id]=b;});
+ navEl.replaceChildren();
+ const section=(label,nodes)=>{const wrap=document.createElement("section");wrap.className="admin-nav-section";const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-nav-section-toggle";toggle.innerHTML='<span>'+label+'</span><i data-lucide="chevron-down"></i>';const items=document.createElement("div");items.className="admin-nav-section-items";nodes.filter(Boolean).forEach(n=>items.appendChild(n));toggle.addEventListener("click",()=>{const collapsed=items.classList.toggle("is-collapsed");toggle.setAttribute("aria-expanded",String(!collapsed));});wrap.append(toggle,items);navEl.appendChild(wrap);};
+ navEl.appendChild(existing.dashboard);
+ section("SALES & CRM",[existing.orders,existing.sellflow,opButtons.crm]);
+ section("CUSTOMERS",[existing.customers,existing.cities]);
+ section("CATALOGUE & FOLLOW-UP",[opButtons.catalogue,opButtons.followups]);
+ section("OPERATIONS",[opButtons.purchases,opButtons.inventory,opButtons.finance,opButtons.partners]);
+ section("INSIGHTS",[existing.reports,opButtons.audit]);
+ section("ADMINISTRATION",[existing.disabled,existing.settings,opButtons.permissions]);
+
  const main=$(".admin-main");
  const sections=[
   panel("Phone Brands","CATALOGUE & GET UPTO PRICING",'<p class="panel-description">The 14-brand catalogue is already loaded in SellEx. No paid API key is required to display models or manage Get Upto prices. Add a verified model photo URL where a model image is missing.</p><div class="catalogue-sync-bar"><button id="catalogue-sync" type="button" disabled>External sync not required</button><span id="catalogue-sync-status">Preloaded catalogue: 14 brands. Website listing and pricing work without DEVICE_CATALOG_API_KEY.</span></div><div class="catalogue-layout"><aside id="catalogue-brands" class="catalogue-brands"></aside><div class="catalogue-content"><div id="catalogue-models"></div></div></div><div class="catalogue-add"><h3>Add a model to an existing brand</h3><form id="catalogue-add-model" class="admin-form-grid"><label>Brand<select name="brand" id="catalogue-add-brand" required></select></label><label>Model name<input name="name" required></label><label>Image path or URL<input name="imageUrl" placeholder="Optional"></label><label>Series<input name="series" placeholder="Optional"></label><button type="submit">Add model</button></form></div><div class="catalogue-bulk"><h3>Bulk price update</h3><div class="detail-actions"><button id="catalogue-select-all" type="button">Select all storage variants in this brand</button><button id="catalogue-clear-selection" type="button">Clear selection</button></div><p>Tick the exact storage variants above, enter one Get Upto price and save. Individual prices can also be edited in each row.</p><div class="detail-actions"><input id="catalogue-bulk-price" type="number" min="0" step="1" placeholder="Bulk Get Upto (₹)"><input id="catalogue-bulk-note" placeholder="Reason for price change (optional)"><button id="catalogue-bulk-save">Save selected prices</button></div></div>'),
@@ -28,7 +49,7 @@ function install(){
  sections.forEach(s=>main.appendChild(document.createRange().createContextualFragment(s)));
  if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
  $("#overview-stats").addEventListener("click",e=>{const stat=e.target.closest("[data-stat-view]");if(!stat)return;const id=stat.dataset.statView;if(["followups","purchases","finance"].includes(id)){e.stopPropagation();e.stopImmediatePropagation();const title={followups:"Follow-ups",purchases:"Purchases",finance:"Finance & Profit"}[id];switchView(id,title);load(id);}},true);
- navEl.addEventListener("click",e=>{const b=e.target.closest("[data-op-view]");if(!b)return;const ids={catalogue:"Phone Brands",crm:"CRM",followups:"Follow-ups",purchases:"Purchases",inventory:"Inventory",finance:"Finance & Profit",partners:"Partners",permissions:"Permissions",audit:"Activity Logs"};switchView(b.dataset.opView,ids[b.dataset.opView]);load(b.dataset.opView);});
+ navEl.addEventListener("click",e=>{const b=e.target.closest("[data-op-view]");if(!b)return;const ids={catalogue:"Phone Brands",crm:"CRM & Sell Visitors",followups:"Follow-ups",purchases:"Purchases",inventory:"Inventory",finance:"Finance & Profit",partners:"Partners",permissions:"Permissions",audit:"Activity Logs"};switchView(b.dataset.opView,ids[b.dataset.opView]);load(b.dataset.opView);});
  $("#refresh-dashboard").addEventListener("click",()=>{const id=$(".admin-view.active")?.id.replace("view-","");if(nav.some(x=>x[2]===id))load(id);});
  $("#catalogue-sync").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Syncing catalogue…";try{const d=await api("/catalogue/sync",{method:"POST",body:"{}"});const x=d.summary;say("Catalogue sync finished: "+x.models+" models and "+x.storages+" storage variants processed. "+x.emptyBrands.length+" brands returned no models.");await loadCatalogue();await loadSyncStatus();}catch(x){say(x.message,true);}finally{b.disabled=false;b.textContent="Sync phone catalogue";}});
  $("#operations-report-run").addEventListener("click",loadOperationsReport);
