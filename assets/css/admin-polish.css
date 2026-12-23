@@ -416,3 +416,21 @@ body.admin-body{background:#fff!important;color:#171417!important;font-family:"I
  body:has(.admin-sidebar.open) #admin-sidebar-backdrop{display:block!important}
 }
 @media(prefers-reduced-motion:reduce){.admin-view.active{animation:none!important}.admin-sidebar,.admin-nav button,.admin-topbar>button#admin-menu-toggle{transition:none!important}}
+
+/* GoOld-inspired SellEx management navigation and dashboard controls */
+.admin-nav-section{margin:5px 0 8px}
+.admin-nav-section-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 11px!important;background:transparent!important;border:0!important;color:#a99ba2!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.25px!important;text-align:left;cursor:pointer;box-shadow:none!important}
+.admin-nav-section-toggle svg{width:13px;height:13px;transition:transform .2s}
+.admin-nav-section-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.admin-nav-section-items{display:grid;gap:5px;overflow:hidden;max-height:900px;transition:max-height .25s ease,opacity .2s}
+.admin-nav-section-items.is-collapsed{max-height:0;opacity:0}
+.admin-nav-section-items>.admin-nav-group{margin:0}
+.admin-nav-section-items>.admin-nav-group>.nav-submenu{padding-left:15px}
+.admin-nav-section-items>button{width:100%;display:flex;align-items:center;gap:11px;text-align:left}
+.admin-nav-section-items>button span:last-child{flex:1}
+.overview-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.overview-toolbar label{font-size:11px;font-weight:700;color:#766a70}
+.overview-toolbar select{min-height:38px;border:1px solid #e4d9de;border-radius:8px;background:#fff;padding:7px 11px;color:#30262b;font:inherit;font-size:12px}
+.admin-nav-section-items .nav-group{border-radius:10px}
+.admin-nav-section-items .nav-group>.nav-parent{width:100%}
+@media(max-width:720px){.overview-toolbar{width:100%}.overview-toolbar select{flex:1}.admin-nav-section-toggle{padding:9px 10px!important}}
