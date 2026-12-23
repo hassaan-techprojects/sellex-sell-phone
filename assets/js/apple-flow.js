@@ -816,7 +816,7 @@
               const baseName=file.name.replace(/\.[^.]+$/,"")||"sellex-phone-photo";
               return new File([blob],baseName+".jpg",{type:"image/jpeg",lastModified:Date.now()});
             }
-            if(attempt%2===1){width=Math.max(720,Math.round(width*.84));height=Math.max(720,Math.round(height*.84));}
+            if(attempt%2===1){width=Math.max(1,Math.round(width*.84));height=Math.max(1,Math.round(height*.84));}
           }
           throw new Error("This photo could not be reduced below 900 KB. Please choose a smaller photo.");
         }catch(error){
