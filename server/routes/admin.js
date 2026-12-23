@@ -20,6 +20,17 @@ const upload = multer({
 });
 
 const s3 = new S3Client({ forcePathStyle: true });
+function storageConfigured() {
+  return Boolean(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_REGION);
+}
+function fileExtension(file) {
+  const type = String(file.mimetype || "").toLowerCase();
+  return ({
+    "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif",
+    "image/avif":"avif","image/heic":"heic","image/heif":"heif",
+    "image/bmp":"bmp","image/tiff":"tif","application/pdf":"pdf"
+  })[type] || "img";
+}
 
 function requireCustomer(req, res, next) {
   if (!req.session.customerId || req.session.adminUserId) {
@@ -71,6 +82,7 @@ router.post("/requests", requireCustomer, (req, res, next) => {
   const back = req.files?.backPhoto?.[0];
   if (!front || !back) return res.status(400).json({ success: false, message: "Upload both front and back phone photos." });
   if (!validFile(front) || !validFile(back)) return res.status(400).json({ success: false, message: "Each upload must be a valid image or PDF file." });
+  if (!storageConfigured()) return res.status(503).json({ success: false, message: "Phone photo storage is not configured for this deployment yet." });
   let frontKey, backKey;
   const requestId = "SX" + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString("hex").toUpperCase();
   const prefix = "sell-requests/" + req.session.customerId + "/" + requestId;
@@ -81,7 +93,7 @@ router.post("/requests", requireCustomer, (req, res, next) => {
       return res.status(400).json({ success: false, message: "Evaluation details are incomplete. Please review and submit again." });
     }
     for (const [name, file] of [["front", front], ["back", back]]) {
-      const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + (file.mimetype === "application/pdf" ? "pdf" : slug(file.originalname).split(".").pop() || "img");
+      const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + fileExtension(file);
       await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: file.buffer, ContentType: file.mimetype, Metadata: { requestid: requestId, side: name } }));
       if (name === "front") frontKey = key; else backKey = key;
     }
@@ -150,6 +162,7 @@ router.get("/applications/:id", requireStaff, async (req, res) => {
   const r = await pool.query(`SELECT r.*,(to_jsonb(c) - 'password_hash') customer FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.id=$1`, [req.params.id]);
   if (!r.rows[0]) return res.status(404).json({ success: false, message: "Application not found." });
   const item = r.rows[0];
+  if ((item.front_photo_key || item.back_photo_key) && !storageConfigured()) return res.status(503).json({ success: false, message: "Private photo storage is not configured for this deployment." });
   const [front, back, history, notes] = await Promise.all([
     item.front_photo_key ? getSignedUrl(s3,new GetObjectCommand({Bucket:BUCKET,Key:item.front_photo_key}),{expiresIn:900}) : null,
     item.back_photo_key ? getSignedUrl(s3,new GetObjectCommand({Bucket:BUCKET,Key:item.back_photo_key}),{expiresIn:900}) : null,
@@ -196,8 +209,10 @@ router.post("/statuses", requireAdmin, async (req,res) => {
 });
 router.patch("/statuses/:id", requireAdmin, async (req,res) => {
  const active=Boolean(req.body.is_active);
- const r=await pool.query("UPDATE sell_request_statuses SET is_active=$1 WHERE id=$2 AND is_system=false RETURNING *",[active,req.params.id]);
+ const name=String(req.body.name||"").trim().slice(0,60);
+ const r=await pool.query("UPDATE sell_request_statuses SET is_active=$1,name=COALESCE(NULLIF($2,''),name) WHERE id=$3 AND is_system=false RETURNING *",[active,name,req.params.id]);
  if(!r.rows[0]) return res.status(404).json({success:false,message:"Status not found or protected."});
+ await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'STATUS_UPDATED','status',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({name:r.rows[0].name,is_active:r.rows[0].is_active})]);
  res.json({success:true,status:r.rows[0]});
 });
 
