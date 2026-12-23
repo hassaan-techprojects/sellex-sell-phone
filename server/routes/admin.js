@@ -47,8 +47,12 @@ async function requireStaff(req, res, next) {
   req.session.staffRole = staff.rows[0].role;
   next();
 }
-function requireAdmin(req, res, next) {
-  if (req.session.staffRole !== "ADMIN") return res.status(403).json({ success: false, message: "Admin permission required." });
+async function requireAdmin(req, res, next) {
+  if (!req.session.adminUserId) return res.status(401).json({ success: false, message: "Admin sign-in required." });
+  const staff = await pool.query("SELECT role,is_active FROM admin_users WHERE id=$1", [req.session.adminUserId]);
+  if (!staff.rows[0] || !staff.rows[0].is_active) return req.session.destroy(() => res.status(401).json({ success: false, message: "This staff account is inactive." }));
+  if (staff.rows[0].role !== "ADMIN") return res.status(403).json({ success: false, message: "Admin permission required." });
+  req.session.staffRole = "ADMIN";
   next();
 }
 function validFile(file) {
