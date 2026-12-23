@@ -434,3 +434,8 @@ body.admin-body{background:#fff!important;color:#171417!important;font-family:"I
 .admin-nav-section-items .nav-group{border-radius:10px}
 .admin-nav-section-items .nav-group>.nav-parent{width:100%}
 @media(max-width:720px){.overview-toolbar{width:100%}.overview-toolbar select{flex:1}.admin-nav-section-toggle{padding:9px 10px!important}}
+
+/* White-first canvas: retain black sidebar and wine actions without grey wash */
+.admin-body{background:#fff!important}
+.admin-main{background:#fff!important}
+.admin-view{background:transparent!important}
