@@ -4,7 +4,7 @@
   "description": "",
   "main": "main.js",
   "scripts": {
-    "test": "node --check server/routes/admin.js && node --check server/routes/auth.js && node --check server/server.js && node --check assets/js/admin.js && node --check assets/js/account.js && node --check assets/js/apple-flow.js && node --check server/scripts/create-first-admin.js",
+    "test": "node --check server/routes/admin.js && node --check server/routes/auth.js && node --check server/server.js && node --check assets/js/admin.js && node --check assets/js/admin-operations.js && node --check assets/js/account.js && node --check assets/js/apple-flow.js && node --check server/scripts/create-first-admin.js",
     "start": "node server/server.js",
     "admin:create": "node server/scripts/create-first-admin.js"
   },
