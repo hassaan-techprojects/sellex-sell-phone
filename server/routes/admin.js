@@ -350,6 +350,15 @@ function requireFeaturePermission(permissionKey) {
 }
 
 // Phone catalogue is the single source for admin pricing and the customer valuation flow.
+
+router.get("/public-price", async (req,res) => {
+  const brand=String(req.query.brand||"").trim().slice(0,100),model=String(req.query.model||"").trim().slice(0,180),storage=String(req.query.storage||"").trim().slice(0,60);
+  if(!brand||!model||!storage)return res.status(400).json({success:false,message:"Brand, model and storage are required."});
+  const r=await pool.query("SELECT get_upto,updated_at FROM device_model_prices WHERE brand=$1 AND model=$2 AND storage=$3 AND is_active=true",[brand,model,storage]);
+  if(!r.rows[0])return res.json({success:true,price:null,available:false});
+  res.json({success:true,price:r.rows[0].get_upto,updatedAt:r.rows[0].updated_at,available:true});
+});
+
 router.get("/catalogue", requireStaff, async (req,res) => {
   const r=await pool.query(`
     SELECT b.id brand_id,b.name brand,b.image_url brand_image,b.is_active brand_active,b.source_name brand_source,
