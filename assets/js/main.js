@@ -137,21 +137,22 @@
     "Your old smartphone could be worth more than you think."
   ];
 
-  if (
-    phrase &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    let current = 0;
+  if (phrase) {
+    let current = Math.max(0, phrases.indexOf(phrase.textContent.trim()));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Keep the three approved headlines rotating every five seconds.
+    // Reduced-motion preferences disable the fade, not the text rotation.
+    phrase.textContent = phrases[current];
 
     window.setInterval(() => {
-      phrase.classList.add("phrase-out");
+      if (!reduceMotion) phrase.classList.add("phrase-out");
 
       window.setTimeout(() => {
         current = (current + 1) % phrases.length;
         phrase.textContent = phrases[current];
         phrase.classList.remove("phrase-out");
-      }, 420);
-
+      }, reduceMotion ? 0 : 320);
     }, 5000);
   }
 
@@ -161,6 +162,30 @@
 
   const searchForm = document.getElementById("header-search-form");
   const searchInput = document.getElementById("site-search");
+  const searchToggle = searchForm?.querySelector(".header-search-toggle");
+
+  function setHeaderSearchOpen(open) {
+    if (!searchForm || !searchInput || !searchToggle) return;
+    searchForm.classList.toggle("is-open", open);
+    searchToggle.setAttribute("aria-expanded", String(open));
+    searchToggle.setAttribute("aria-label", open ? "Close search" : "Open search");
+    searchInput.setAttribute("aria-hidden", String(!open));
+    searchInput.tabIndex = open ? 0 : -1;
+    if (open) searchInput.focus();
+  }
+
+  searchToggle?.addEventListener("click", () => {
+    const isOpen = searchToggle.getAttribute("aria-expanded") === "true";
+    if (!isOpen) {
+      setHeaderSearchOpen(true);
+      return;
+    }
+    if ((searchInput?.value || "").trim()) {
+      searchForm.requestSubmit();
+    } else {
+      setHeaderSearchOpen(false);
+    }
+  });
 
   const brandSearchForm = document.getElementById("brand-search-form");
   const brandSearchInput = document.getElementById("brand-search-input");
@@ -261,7 +286,7 @@
   // =========================================
 
   const revealTargets = document.querySelectorAll(
-    ".section-heading, .process-card, .exclusive-copy, .device-strip, .brand-marquee, .why-visual, .why-copy, .why-market-heading, .why-market-card, .about-inner, .faq-intro, .faq-item, .contact-inner, .footer-brand, .footer-column"
+    ".hero-copy, .hero-visual, .section-heading, .process-card, .exclusive-copy, .device-strip, .brand-marquee, .sellex-brand-showcase, .sellex-brand-card, .why-visual, .why-copy, .why-market-heading, .why-market-card, .about-inner, .faq-intro, .faq-item, .contact-inner, .footer-brand, .footer-column"
   );
 
   if ("IntersectionObserver" in window) {
