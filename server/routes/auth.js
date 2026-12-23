@@ -227,10 +227,16 @@ router.post("/login", async (req, res) => {
 
     // Staff accounts are checked before customer accounts. Role is read only from the database.
     if (identifier.includes("@")) {
-      const staffResult = await pool.query(
-        "SELECT id, full_name, email, password_hash, role FROM admin_users WHERE LOWER(email)=$1 AND is_active=true LIMIT 1",
-        [identifier.toLowerCase()]
-      );
+      let staffResult = { rows: [] };
+      try {
+        staffResult = await pool.query(
+          "SELECT id, full_name, email, password_hash, role FROM admin_users WHERE LOWER(email)=$1 AND is_active=true LIMIT 1",
+          [identifier.toLowerCase()]
+        );
+      } catch (staffTableError) {
+        // Keep existing customer login available until the additive CRM migration is applied.
+        if (staffTableError.code !== "42P01") throw staffTableError;
+      }
       if (staffResult.rows[0]) {
         const staff = staffResult.rows[0];
         const matches = await bcrypt.compare(password, staff.password_hash);
