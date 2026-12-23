@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /profile.html
+
+Sitemap: https://sellex-sell-phone.vercel.app/sitemap.xml
