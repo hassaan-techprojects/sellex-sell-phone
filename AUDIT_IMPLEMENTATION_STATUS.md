@@ -9,6 +9,7 @@ Updated: 2026-12-24
 - Added browser-side phone-image compression to JPEG below 900 KB before upload. PDFs remain subject to the existing 1 MB limit.
 - Tightened server upload validation so the declared MIME type must match the file signature.
 - Added an Overdue-only filter to the existing Follow-ups module.
+- Added privacy-conscious aggregate traffic totals and most-viewed pages to Sell Visitors, using the existing anonymous event stream. Individual lead Views remain unlinked and are not fabricated.
 - Added catalogue filters for unpriced/incomplete, missing-image and unpublished models. Image labels say "linked" rather than "verified".
 - Removed the environment-variable bypass from customer request submission. The server route remains paused with HTTP 503 until a real server-side valuation engine and tests exist.
 
