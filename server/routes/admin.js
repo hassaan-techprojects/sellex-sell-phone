@@ -541,9 +541,11 @@ router.post("/purchases", requireFeaturePermission("purchases_manage"), async (r
     const reqRow=await client.query("SELECT r.id,r.request_id,r.customer_id,r.device_details,r.request_status FROM sell_requests r WHERE r.id=$1 FOR UPDATE",[sellRequestId]);
     if(!reqRow.rows[0]){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Sell application not found."});}
     const d=reqRow.rows[0].device_details||{};
-    const p=await client.query(`INSERT INTO sell_purchases(sell_request_id,customer_id,request_id_snapshot,brand,model,storage,purchase_price,payment_status,payment_method,notes,created_by)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
-      [sellRequestId,reqRow.rows[0].customer_id,reqRow.rows[0].request_id,String(d.brand||"Unknown"),String(d.model||"Unknown"),String(d.storage||""),purchasePrice,paymentStatus,String(req.body.paymentMethod||"").slice(0,40)||null,String(req.body.notes||"").slice(0,3000)||null,req.session.adminUserId]);
+    const identifierLast4=String(req.body.deviceIdentifierLast4||"").trim();
+    if(identifierLast4&&!/^[A-Za-z0-9]{4}$/.test(identifierLast4)){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Enter only the last 4 characters of the IMEI/serial number."});}
+    const p=await client.query(`INSERT INTO sell_purchases(sell_request_id,customer_id,request_id_snapshot,brand,model,storage,purchase_price,payment_status,payment_method,notes,created_by,accessories_received,device_identifier_last4)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+      [sellRequestId,reqRow.rows[0].customer_id,reqRow.rows[0].request_id,String(d.brand||"Unknown"),String(d.model||"Unknown"),String(d.storage||""),purchasePrice,paymentStatus,String(req.body.paymentMethod||"").slice(0,40)||null,String(req.body.notes||"").slice(0,3000)||null,req.session.adminUserId,String(req.body.accessoriesReceived||"").slice(0,1000)||null,identifierLast4||null]);
     await client.query("INSERT INTO sell_inventory(purchase_id,updated_by) VALUES($1,$2)",[p.rows[0].id,req.session.adminUserId]);
     await client.query("UPDATE sell_requests SET request_status='Purchased',updated_at=now() WHERE id=$1",[sellRequestId]);
     await client.query("INSERT INTO sell_request_status_history(sell_request_id,old_status,new_status,changed_by,reason) VALUES($1,$2,'Purchased',$3,'Purchase recorded in admin dashboard')",[sellRequestId,reqRow.rows[0].request_status,req.session.adminUserId]);
@@ -552,7 +554,7 @@ router.post("/purchases", requireFeaturePermission("purchases_manage"), async (r
   }catch(e){await client.query("ROLLBACK");if(e.code==="23505")return res.status(409).json({success:false,message:"A purchase record already exists for this application."});throw e;}finally{client.release();}
 });
 router.get("/inventory", requireFeaturePermission("inventory_view"), async (req,res) => {
-  const r=await pool.query(`SELECT i.*,p.brand,p.model,p.storage,p.purchase_price,p.purchased_at,p.payment_status,p.request_id_snapshot,c.full_name,c.mobile_number
+  const r=await pool.query(`SELECT i.*,p.brand,p.model,p.storage,p.purchase_price,p.purchased_at,p.payment_status,p.request_id_snapshot,p.device_identifier_last4,p.accessories_received,EXTRACT(DAY FROM now()-p.purchased_at)::int AS days_in_stock,c.full_name,c.mobile_number
     FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id LEFT JOIN customers c ON c.id=p.customer_id
     ORDER BY i.updated_at DESC LIMIT 2000`);
   res.json({success:true,inventory:r.rows});
