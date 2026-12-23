@@ -140,7 +140,7 @@
         ).toUpperCase();
 
         if (signedInRole === "ADMIN" || signedInRole === "ANALYST") {
-          window.location.replace("/admin.html");
+          window.location.replace("admin.html");
           return;
         }
         const savedEvaluationUrl = sessionStorage.getItem("sellex-evaluation-return-url");
