@@ -38,10 +38,13 @@ function requireCustomer(req, res, next) {
   }
   next();
 }
-function requireStaff(req, res, next) {
-  if (!req.session.adminUserId || !["ADMIN", "ANALYST"].includes(req.session.staffRole)) {
-    return res.status(401).json({ success: false, message: "Staff sign-in required." });
+async function requireStaff(req, res, next) {
+  if (!req.session.adminUserId) return res.status(401).json({ success: false, message: "Staff sign-in required." });
+  const staff = await pool.query("SELECT role,is_active FROM admin_users WHERE id=$1", [req.session.adminUserId]);
+  if (!staff.rows[0] || !staff.rows[0].is_active) {
+    return req.session.destroy(() => res.status(401).json({ success: false, message: "This staff account is inactive." }));
   }
+  req.session.staffRole = staff.rows[0].role;
   next();
 }
 function requireAdmin(req, res, next) {
@@ -223,6 +226,14 @@ router.post("/analysts", requireAdmin, async (req,res) => {
  try { const r=await pool.query("INSERT INTO admin_users(full_name,email,password_hash,role,created_by) VALUES($1,$2,$3,'ANALYST',$4) RETURNING id,full_name,email,role,is_active,created_at",[name,email,hash,req.session.adminUserId]); await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'ANALYST_CREATED','admin_user',$2,'{}')",[req.session.adminUserId,String(r.rows[0].id)]); res.status(201).json({success:true,analyst:r.rows[0]}); } catch(e) { if(e.code==="23505") return res.status(409).json({success:false,message:"That staff email already exists."}); throw e; }
 });
 router.get("/analysts", requireAdmin, async (req,res) => { const r=await pool.query("SELECT id,full_name,email,role,is_active,created_at FROM admin_users ORDER BY created_at DESC"); res.json({success:true,analysts:r.rows}); });
+router.patch("/analysts/:id", requireAdmin, async (req,res) => {
+ const active=Boolean(req.body.is_active);
+ if(String(req.params.id)===String(req.session.adminUserId)) return res.status(400).json({success:false,message:"You cannot deactivate your own Admin account."});
+ const r=await pool.query("UPDATE admin_users SET is_active=$1,updated_at=now() WHERE id=$2 AND role='ANALYST' RETURNING id,full_name,email,role,is_active",[active,req.params.id]);
+ if(!r.rows[0]) return res.status(404).json({success:false,message:"Analyst not found."});
+ await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'ANALYST_ACCESS_CHANGED','admin_user',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({is_active:active})]);
+ res.json({success:true,analyst:r.rows[0]});
+});
 
 router.post("/applications/:id/archive", requireAdmin, async (req,res) => {
  const r=await pool.query("UPDATE sell_requests SET archived_at=now(),updated_at=now() WHERE id=$1 AND archived_at IS NULL RETURNING id",[req.params.id]);
