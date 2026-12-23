@@ -45,6 +45,8 @@ function validFile(file) {
   if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return true;
   if (b.length >= 12 && b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP") return true;
   if (b.length >= 12 && b.subarray(4, 8).toString() === "ftyp") return true;
+  if (b.length >= 2 && b.subarray(0, 2).toString() === "BM") return true;
+  if (b.length >= 4 && (b.subarray(0, 4).equals(Buffer.from([0x49,0x49,0x2a,0x00])) || b.subarray(0, 4).equals(Buffer.from([0x4d,0x4d,0x00,0x2a])))) return true;
   if (b.length >= 6 && ["GIF87a","GIF89a"].includes(b.subarray(0,6).toString())) return true;
   return false;
 }
@@ -145,7 +147,7 @@ router.get("/customers", requireStaff, async (req, res) => {
 });
 
 router.get("/applications/:id", requireStaff, async (req, res) => {
-  const r = await pool.query(`SELECT r.*,row_to_json(c) - 'password_hash' customer FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.id=$1`, [req.params.id]);
+  const r = await pool.query(`SELECT r.*,(to_jsonb(c) - 'password_hash') customer FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.id=$1`, [req.params.id]);
   if (!r.rows[0]) return res.status(404).json({ success: false, message: "Application not found." });
   const item = r.rows[0];
   const [front, back, history, notes] = await Promise.all([
