@@ -33,7 +33,9 @@ function install(){
  $("#operations-report-xlsx").addEventListener("click",()=>downloadOperationsReport("xlsx"));
  $("#operations-report-pdf").addEventListener("click",()=>downloadOperationsReport("pdf"));
  $("#catalogue-add-model").addEventListener("submit",async e=>{e.preventDefault();try{await api("/catalogue/models",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});e.currentTarget.reset();say("Model saved.");await loadCatalogue();}catch(x){say(x.message,true);}});
- $("#catalogue-bulk-save").addEventListener("click",saveBulkPrices);\n $("#catalogue-select-all").addEventListener("click",()=>{$("#catalogue-models [data-price-select]").forEach(x=>x.checked=true);});\n $("#catalogue-clear-selection").addEventListener("click",()=>{$("#catalogue-models [data-price-select]").forEach(x=>x.checked=false);});
+ $("#catalogue-bulk-save").addEventListener("click",saveBulkPrices);
+ $("#catalogue-select-all").addEventListener("click",()=>{$("#catalogue-models [data-price-select]").forEach(x=>x.checked=true);});
+ $("#catalogue-clear-selection").addEventListener("click",()=>{$("#catalogue-models [data-price-select]").forEach(x=>x.checked=false);});
  $("#followup-form").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));f.dueAt=new Date(f.dueAt).toISOString();f.sellRequestId=$("#followup-request").value;try{await api("/followups",{method:"POST",body:JSON.stringify(f)});e.currentTarget.reset();say("Follow-up scheduled.");await loadFollowups();}catch(x){say(x.message,true);}});
  $("#followup-filter").addEventListener("change",loadFollowups);
  $("#purchase-form").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));f.sellRequestId=$("#purchase-request").value;try{await api("/purchases",{method:"POST",body:JSON.stringify(f)});e.currentTarget.reset();say("Purchase recorded and inventory item created.");await Promise.all([loadPurchases(),loadInventory(),loadFinance()]);}catch(x){say(x.message,true);}});
