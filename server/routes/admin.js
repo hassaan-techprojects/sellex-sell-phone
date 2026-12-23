@@ -307,7 +307,7 @@ router.get("/export", requireStaff, async (req,res) => {
  if(req.query.from && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from))){values.push(req.query.from);where+=` AND r.created_at >= $${values.length}::date`;}
  if(req.query.to && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to))){values.push(req.query.to);where+=` AND r.created_at < ($${values.length}::date + interval '1 day')`;}
  const result=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,r.device_details,r.evaluation_summary FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 10000`,values);
- const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city,brand:d.brand,model:d.model,storage:d.storage,area:d.area,pincode:d.pincode,overall_answers:e.overallAnswers??e.overallQuestions??null,physical_answers:e.physicalAnswers??e.physicalGroups??null,functional_issues:e.functionalIssues??null,warranty:e.warranty??null,has_fault:e.hasFault===undefined?null:Boolean(e.hasFault)};});
+ const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city??null,brand:d.brand??null,model:d.model??null,storage:d.storage??null,area:d.area??null,pincode:d.pincode??null,overall_answers:e.overallAnswers??e.overallQuestions??null,physical_answers:e.physicalAnswers??e.physicalGroups??null,functional_issues:e.functionalIssues??null,warranty:e.warranty??null,has_fault:e.hasFault===undefined?null:Boolean(e.hasFault)};});
  if(format==="json") return res.json({success:true,columns,rows:rows.map(row=>Object.fromEntries(columns.map(k=>[k,row[k]])))});
  if(format==="csv"){
   const cell=v=>'"'+String(typeof v==="object"&&v!==null?JSON.stringify(v):v??"").replace(/"/g,'""')+'"';
@@ -317,13 +317,13 @@ router.get("/export", requireStaff, async (req,res) => {
  if(format==="xlsx"){
   const ExcelJS=require("exceljs");const book=new ExcelJS.Workbook();const sheet=book.addWorksheet("Sell Applications");
   sheet.columns=columns.map(k=>({header:allowed[k],key:k,width:Math.min(38,Math.max(14,allowed[k].length+5))}));
-  rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(k=>[k,typeof row[k]==="object"&&row[k]!==null?JSON.stringify(row[k]):row[k]]))));
+  rows.forEach(row=>sheet.addRow(Object.fromEntries(columns.map(k=>[k,row[k]===null||row[k]===undefined?"NULL":typeof row[k]==="object"?JSON.stringify(row[k]):row[k]]))));
   sheet.getRow(1).font={bold:true};sheet.views=[{state:"frozen",ySplit:1}];
   const buffer=await book.xlsx.writeBuffer();res.setHeader("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.xlsx"');return res.send(Buffer.from(buffer));
  }
  const PDFDocument=require("pdfkit");const doc=new PDFDocument({margin:42,size:"A4"});res.setHeader("Content-Type","application/pdf");res.setHeader("Content-Disposition",'attachment; filename="sellex-applications.pdf"');doc.pipe(res);
  doc.fontSize(18).text("SellEx — Sell Applications Report");doc.moveDown(.3).fontSize(8).fillColor("#666").text("Generated "+new Date().toLocaleString("en-IN")+" · "+rows.length+" applications");doc.moveDown().fillColor("#171717");
- for(const row of rows){const line=columns.map(k=>allowed[k]+": "+String(typeof row[k]==="object"&&row[k]!==null?JSON.stringify(row[k]):row[k]??"—")).join("  |  ");doc.fontSize(8).text(line,{width:510});doc.moveDown(.4);if(doc.y>745){doc.addPage();}}
+ for(const row of rows){const line=columns.map(k=>allowed[k]+": "+String(row[k]===null||row[k]===undefined?"NULL":typeof row[k]==="object"?JSON.stringify(row[k]):row[k])).join("  |  ");doc.fontSize(8).text(line,{width:510});doc.moveDown(.4);if(doc.y>745){doc.addPage();}}
  doc.end();
 });
 
