@@ -319,4 +319,31 @@
     year.textContent = new Date().getFullYear();
   }
 
+
+  // Anonymous SellEx traffic events. No name, phone, email or precise location is collected.
+  try {
+    let anonymousSession = sessionStorage.getItem("sellex_visitor_session");
+    if (!anonymousSession) {
+      anonymousSession = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "sx-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      sessionStorage.setItem("sellex_visitor_session", anonymousSession);
+    }
+    const path = location.pathname;
+    const eventName = path.endsWith("/brands.html") ? "brand_view"
+      : path.endsWith("/model.html") ? "model_view"
+      : path.endsWith("/evaluation.html") ? "valuation_start"
+      : "page_view";
+    const brand = new URLSearchParams(location.search).get("brand") || "";
+    const deviceType = /Mobi|Android/i.test(navigator.userAgent) ? "mobile" : "desktop";
+    fetch("/api/admin/visitor-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: eventName, page: path, brand, device: deviceType, session: anonymousSession }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (error) {
+    // Analytics must never interrupt the customer experience.
+  }
+
 })();
