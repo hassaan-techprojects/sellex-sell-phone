@@ -1,7 +1,7 @@
--- 004 Guard the free device-catalogue API quota (15 calls/day on its Basic tier).
+-- 004 Guard the free device-catalogue API quota (14 calls/month on its Basic tier).
 CREATE TABLE IF NOT EXISTS device_catalog_api_usage (
   usage_date DATE PRIMARY KEY,
-  request_count INTEGER NOT NULL DEFAULT 0 CHECK (request_count >= 0 AND request_count <= 15),
+  request_count INTEGER NOT NULL DEFAULT 0 CHECK (request_count >= 0 AND request_count <= 14),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS device_catalog_sync_logs (
