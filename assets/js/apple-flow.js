@@ -1,12 +1,29 @@
-(() => {
+(async () => {
   "use strict";
 
   const params = new URLSearchParams(location.search);
+  const selectedBrand = params.get("brand") || "Apple";
 
-  // Load model data safely.
-  const models = Array.isArray(window.SELLEX_IPHONE_MODELS)
+  // Use the same active catalogue that the admin dashboard controls.
+  let models = Array.isArray(window.SELLEX_IPHONE_MODELS)
     ? window.SELLEX_IPHONE_MODELS
     : [];
+  try {
+    const response = await fetch("/api/admin/public-catalogue?brand=" + encodeURIComponent(selectedBrand));
+    const result = await response.json();
+    if (response.ok && result.success && Array.isArray(result.models)) {
+      models = result.models.map(item => ({
+        name: item.name,
+        series: item.series || "",
+        image: item.image_url || "",
+        storage: Array.isArray(item.storages) ? item.storages : []
+      }));
+    } else if (selectedBrand !== "Apple") {
+      models = [];
+    }
+  } catch (error) {
+    if (selectedBrand !== "Apple") models = [];
+  }
 
   // Get the model selected in the URL.
   const getModel = () => {
@@ -18,7 +35,7 @@
       return models.find(model => model.name === selectedName) || null;
     }
 
-    return models.find(model => model.name === "iPhone 18 Pro Max") || null;
+    return models.find(model => model.name === "iPhone 18 Pro Max") || models[0] || null;
   };
 
   // Show a useful message if model data is unavailable.
@@ -47,6 +64,7 @@
     }
 
     const q = new URLSearchParams({
+      brand: selectedBrand,
       model: model.name,
       ...extra
     });
@@ -61,14 +79,54 @@
   const grid = document.getElementById("apple-model-grid");
 
   if (grid) {
+    grid.innerHTML = "";
+    models.forEach((model, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "apple-model-card";
+      card.dataset.modelIndex = String(index);
+      card.dataset.name = String(model.name || "").toLowerCase();
+      card.dataset.series = model.series || "";
+      const imageWrap = document.createElement("span");
+      imageWrap.className = "apple-model-image";
+      const image = document.createElement("img");
+      image.src = model.image || "";
+      image.alt = model.name || "Phone model";
+      image.loading = "lazy";
+      image.onerror = () => { image.style.visibility = "hidden"; };
+      imageWrap.appendChild(image);
+      const name = document.createElement("span");
+      name.className = "apple-model-name";
+      name.textContent = model.name || "Unnamed model";
+      card.append(imageWrap, name);
+      grid.appendChild(card);
+    });
     if (!models.length) {
-      showModelError(
-        "Phone models could not be loaded. Please refresh the page."
-      );
+      const empty = document.getElementById("model-empty");
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = "No active models are available for " + selectedBrand + " yet. Please check back later.";
+      }
+    }
+
+    const pageTitle = document.querySelector(".flow-page-title");
+    if (pageTitle) pageTitle.textContent = "Choose " + selectedBrand + " Model";
+
+    const seriesList = document.querySelector(".apple-series-list");
+    if (seriesList) {
+      seriesList.innerHTML = "";
+      const seriesValues = ["All", ...new Set(models.map(model => model.series).filter(Boolean))];
+      seriesValues.forEach(value => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "apple-series-button" + (value === "All" ? " active" : "");
+        button.dataset.seriesFilter = value;
+        button.textContent = value;
+        seriesList.appendChild(button);
+      });
     }
 
     let active = "All";
-
     const search = document.getElementById("model-search");
     const cards = [...grid.querySelectorAll(".apple-model-card")];
 
@@ -128,6 +186,7 @@
         }
 
         const q = new URLSearchParams({
+          brand: selectedBrand,
           model: model.name
         });
 
@@ -157,14 +216,14 @@
     if (!model) {
       if (title) {
         title.textContent =
-          "Unable to load the selected iPhone model";
+          "Unable to load the selected phone model";
       }
 
       if (note) {
         note.hidden = false;
         note.textContent =
           models.length
-            ? "Please return to the model page and select your iPhone again."
+            ? "Please return to the model page and select your phone again."
             : "Phone model data could not be loaded. Please refresh the page.";
       }
 
@@ -172,7 +231,7 @@
     } else {
       if (title) {
         title.textContent =
-          `Select your Apple ${model.name} variant`;
+          `Select your ${selectedBrand} ${model.name} variant`;
       }
 
       if (image) {
@@ -256,13 +315,13 @@
 
       if (deviceTitle) {
         deviceTitle.textContent =
-          `Apple ${model.name} (${storage})`;
+          `${selectedBrand} ${model.name} (${storage})`;
       }
 
       const priceValue = document.getElementById("price-get-upto");
       if (priceValue) {
         priceValue.textContent = "Checking current price…";
-        fetch(`/api/admin/public-price?brand=Apple&model=${encodeURIComponent(model.name)}&storage=${encodeURIComponent(storage)}`, { credentials: "same-origin" })
+        fetch(`/api/admin/public-price?brand=${encodeURIComponent(selectedBrand)}&model=${encodeURIComponent(model.name)}&storage=${encodeURIComponent(storage)}`, { credentials: "same-origin" })
           .then(response => response.ok ? response.json() : Promise.reject(new Error("Price lookup failed")))
           .then(result => {
             if (!result.available || result.price === null || result.price === undefined) {
@@ -749,7 +808,7 @@
         button.disabled=true;button.textContent="Submitting…";
         const form=new FormData();
         form.append("frontPhoto",selectedPhotos.front);form.append("backPhoto",selectedPhotos.back);
-        form.append("deviceDetails",JSON.stringify({brand:"Apple",model:model.name,storage,area,pincode:pin,city:params.get("city")||"Bengaluru"}));
+        form.append("deviceDetails",JSON.stringify({brand:selectedBrand,model:model.name,storage,area,pincode:pin,city:params.get("city")||"Bengaluru"}));
         form.append("evaluationSummary",JSON.stringify({
           overallQuestions:overallQuestions.map((q,index)=>({question:q[0],help:q[1],answer:overallAnswers.find(a=>a.index===index)?.answer||null})),
           overallAnswers,physicalGroups:physicalGroups.map(g=>({key:g.key,title:g.title,answer:physicalAnswers[g.key]||null})),
