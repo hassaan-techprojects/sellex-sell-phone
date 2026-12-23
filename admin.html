@@ -4,7 +4,7 @@
 <title>SellEx Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/admin.css"></head>
+<link rel="stylesheet" href="assets/css/admin.css"><link rel="stylesheet" href="assets/css/admin-polish.css"></head>
 <body class="admin-body"><div class="admin-shell">
 <aside class="admin-sidebar" id="admin-sidebar">
 <a class="admin-brand" href="index.html"><img src="assets/images/logo.png" alt="SellEx logo"></a>
@@ -22,6 +22,7 @@
 <button data-view="settings" data-admin-only><span class="nav-icon">⚙</span>Admin Settings</button>
 </nav>
 <div class="admin-sidebar-bottom"><a href="index.html">Visit website ↗</a><button id="admin-logout">Sign out</button></div></aside>
+<button type="button" id="admin-sidebar-backdrop" aria-label="Close navigation"></button>
 <main class="admin-main">
 <header class="admin-topbar"><button id="admin-menu-toggle" aria-label="Open navigation">☰</button><div class="top-title"><span>SELLEX MANAGEMENT</span><h1 id="view-title">Dashboard</h1><p id="today-label"></p></div><div class="admin-top-actions"><span id="live-clock"></span><button id="refresh-dashboard"><span>↻</span> Refresh</button></div></header>
 <div id="admin-message" class="admin-message" role="status" hidden></div>

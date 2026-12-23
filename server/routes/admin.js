@@ -80,6 +80,9 @@ async function audit(client, actor, action, type, id, details = {}) {
 
 // Submit the existing evaluation answers with the two required device photos.
 router.post("/requests", requireCustomer, (req, res, next) => {
+  if (process.env.SELLEX_FAULT_RULES_TESTED !== "true") {
+    return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx valuation fault deductions are verified. Please try again later." });
+  }
   upload.fields([{ name: "frontPhoto", maxCount: 1 }, { name: "backPhoto", maxCount: 1 }])(req, res, err => {
     if (err) return res.status(400).json({ success: false, message: err.message || "Upload failed." });
     next();
@@ -98,6 +101,18 @@ router.post("/requests", requireCustomer, (req, res, next) => {
     const evaluation = JSON.parse(String(req.body.evaluationSummary || "{}"));
     if (!details.model || !details.storage || !Array.isArray(evaluation.overallAnswers) || !evaluation.physicalAnswers) {
       return res.status(400).json({ success: false, message: "Evaluation details are incomplete. Please review and submit again." });
+    }
+    const eligibleVariant = await pool.query(`
+      SELECT p.get_upto
+      FROM device_catalog_brands b
+      JOIN device_catalog_models m ON m.brand_id=b.id AND m.is_active=true AND m.is_published=true
+      JOIN device_catalog_storages s ON s.model_id=m.id AND s.is_active=true
+      JOIN device_model_prices p ON p.brand=b.name AND p.model=m.name AND p.storage=s.storage_label AND p.is_active=true AND p.get_upto>0
+      WHERE b.name=$1 AND m.name=$2 AND s.storage_label=$3 AND b.is_active=true
+      LIMIT 1
+    `, [String(details.brand||""), String(details.model||""), String(details.storage||"")]);
+    if (!eligibleVariant.rows[0]) {
+      return res.status(400).json({ success:false, message:"This phone variant is not currently available. Please choose a published model and storage option with an approved price." });
     }
     for (const [name, file] of [["front", front], ["back", back]]) {
       const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + fileExtension(file);
@@ -367,12 +382,14 @@ router.get("/public-catalogue", async (req,res) => {
   const brand=String(req.query.brand||"").trim().slice(0,100);
   if(!brand)return res.status(400).json({success:false,message:"Choose a phone brand."});
   const result=await pool.query(`SELECT m.id,m.name,m.image_url,m.series,
-      COALESCE(json_agg(s.storage_label ORDER BY CASE WHEN RIGHT(s.storage_label,2)='TB' THEN LEFT(s.storage_label,LENGTH(s.storage_label)-2)::int*1024 ELSE LEFT(s.storage_label,LENGTH(s.storage_label)-2)::int END) FILTER(WHERE s.id IS NOT NULL),'[]'::json) AS storages
+      json_agg(s.storage_label ORDER BY CASE WHEN RIGHT(s.storage_label,2)='TB' THEN LEFT(s.storage_label,LENGTH(s.storage_label)-2)::int*1024 ELSE LEFT(s.storage_label,LENGTH(s.storage_label)-2)::int END) FILTER(WHERE p.id IS NOT NULL AND p.is_active=true AND p.get_upto>0) AS storages
     FROM device_catalog_brands b
-    JOIN device_catalog_models m ON m.brand_id=b.id AND m.is_active=true
-    LEFT JOIN device_catalog_storages s ON s.model_id=m.id AND s.is_active=true
+    JOIN device_catalog_models m ON m.brand_id=b.id AND m.is_active=true AND m.is_published=true
+    JOIN device_catalog_storages s ON s.model_id=m.id AND s.is_active=true
+    LEFT JOIN device_model_prices p ON p.brand=b.name AND p.model=m.name AND p.storage=s.storage_label
     WHERE b.name=$1 AND b.is_active=true
     GROUP BY m.id,m.name,m.image_url,m.series
+    HAVING COUNT(s.id)=COUNT(*) FILTER(WHERE p.id IS NOT NULL AND p.is_active=true AND p.get_upto>0)
     ORDER BY m.name`,[brand]);
   res.json({success:true,brand,models:result.rows});
 });
@@ -382,9 +399,9 @@ router.get("/public-price", async (req,res) => {
   if(!brand||!model||!storage)return res.status(400).json({success:false,message:"Brand, model and storage are required."});
   const r=await pool.query(`SELECT p.get_upto,p.updated_at FROM device_model_prices p
     JOIN device_catalog_brands b ON b.name=p.brand AND b.is_active=true
-    JOIN device_catalog_models m ON m.brand_id=b.id AND m.name=p.model AND m.is_active=true
+    JOIN device_catalog_models m ON m.brand_id=b.id AND m.name=p.model AND m.is_active=true AND m.is_published=true
     JOIN device_catalog_storages s ON s.model_id=m.id AND s.storage_label=p.storage AND s.is_active=true
-    WHERE p.brand=$1 AND p.model=$2 AND p.storage=$3 AND p.is_active=true`,[brand,model,storage]);
+    WHERE p.brand=$1 AND p.model=$2 AND p.storage=$3 AND p.is_active=true AND p.get_upto>0`,[brand,model,storage]);
   if(!r.rows[0])return res.json({success:true,price:null,available:false});
   res.json({success:true,price:r.rows[0].get_upto,updatedAt:r.rows[0].updated_at,available:true});
 });
@@ -456,7 +473,7 @@ router.post("/catalogue/sync", requireAdmin, async (req,res) => {
 router.get("/catalogue", requireStaff, async (req,res) => {
   const r=await pool.query(`
     SELECT b.id brand_id,b.name brand,b.image_url brand_image,b.is_active brand_active,b.source_name brand_source,
-      m.id model_id,m.name model,m.image_url model_image,m.series,m.is_active model_active,m.source_name model_source,
+      m.id model_id,m.name model,m.image_url model_image,m.series,m.is_active model_active,m.is_published model_published,m.source_name model_source,
       s.id storage_id,s.storage_label storage,s.is_active storage_active,s.source_name storage_source,
       p.id price_id,p.get_upto,p.is_active price_active,p.updated_at price_updated_at,p.change_note
     FROM device_catalog_brands b
@@ -482,6 +499,7 @@ router.post("/catalogue/storages", requireFeaturePermission("catalogue_manage"),
   const modelId=Number(req.body.modelId),storage=String(req.body.storage||"").trim();
   if(!Number.isInteger(modelId)||modelId<1||!storage)return res.status(400).json({success:false,message:"Choose a model and enter a storage variant."});
   const r=await pool.query("INSERT INTO device_catalog_storages(model_id,storage_label,source_name) VALUES($1,$2,'Admin added') ON CONFLICT(model_id,storage_label) DO UPDATE SET is_active=true RETURNING *",[modelId,storage]);
+  await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE id=$1",[modelId]);
   res.status(201).json({success:true,storage:r.rows[0]});
 });
 router.patch("/catalogue/visibility", requireFeaturePermission("catalogue_manage"), async (req,res) => {
@@ -490,9 +508,38 @@ router.patch("/catalogue/visibility", requireFeaturePermission("catalogue_manage
   if(!tables[type]||!Number.isInteger(id)||id<1)return res.status(400).json({success:false,message:"Invalid catalogue item."});
   const r=await pool.query("UPDATE "+tables[type]+" SET is_active=$1"+(type==="brand"||type==="model"?" ,updated_at=now()":"")+" WHERE id=$2 RETURNING id,is_active",[active,id]);
   if(!r.rows[0])return res.status(404).json({success:false,message:"Catalogue item not found."});
+  if((type==="brand"||type==="model")&&!active){
+    if(type==="brand")await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE brand_id=$1",[id]);
+    else await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE id=$1",[id]);
+  }
+  if(type==="storage"&&active)await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE id=(SELECT model_id FROM device_catalog_storages WHERE id=$1)",[id]);
   await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'CATALOGUE_VISIBILITY_CHANGED',$2,$3,$4)",[req.session.adminUserId,type,String(id),JSON.stringify({is_active:active})]);
   res.json({success:true,item:r.rows[0]});
 });
+router.patch("/catalogue/publish", requireFeaturePermission("catalogue_manage"), async (req,res) => {
+  const modelId=Number(req.body.modelId),publish=Boolean(req.body.isPublished);
+  if(!Number.isInteger(modelId)||modelId<1)return res.status(400).json({success:false,message:"Choose a valid model."});
+  if(publish){
+    const check=await pool.query(`SELECT b.is_active brand_active,m.is_active model_active,
+      COUNT(s.id)::int storage_count,
+      COUNT(*) FILTER(WHERE s.id IS NOT NULL AND s.is_active=true AND p.id IS NOT NULL AND p.is_active=true AND p.get_upto>0)::int priced_count
+      FROM device_catalog_models m JOIN device_catalog_brands b ON b.id=m.brand_id
+      LEFT JOIN device_catalog_storages s ON s.model_id=m.id
+      LEFT JOIN device_model_prices p ON p.brand=b.name AND p.model=m.name AND p.storage=s.storage_label
+      WHERE m.id=$1 GROUP BY b.is_active,m.is_active`,[modelId]);
+    const row=check.rows[0];
+    if(!row)return res.status(404).json({success:false,message:"Model not found."});
+    if(!row.brand_active||!row.model_active)return res.status(400).json({success:false,message:"Enable the brand and model before publishing."});
+    if(!row.storage_count)return res.status(400).json({success:false,message:"Add storage variants and set a price for each active variant before publishing."});
+    const active=await pool.query("SELECT COUNT(*)::int count FROM device_catalog_storages WHERE model_id=$1 AND is_active=true",[modelId]);
+    if(!active.rows[0].count||Number(row.priced_count)!==Number(active.rows[0].count))return res.status(400).json({success:false,message:"Every active storage variant needs its own active Get Upto price greater than ₹0."});
+  }
+  const updated=await pool.query("UPDATE device_catalog_models SET is_published=$1,updated_at=now() WHERE id=$2 RETURNING id,is_published",[publish,modelId]);
+  if(!updated.rows[0])return res.status(404).json({success:false,message:"Model not found."});
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'CATALOGUE_PUBLISH_CHANGED','device_model',$2,$3)",[req.session.adminUserId,String(modelId),JSON.stringify({is_published:publish})]);
+  res.json({success:true,model:updated.rows[0]});
+});
+
 router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricing"), async (req,res) => {
   const items=Array.isArray(req.body.items)?req.body.items:[];
   const note=String(req.body.note||"").trim().slice(0,500);
@@ -502,7 +549,12 @@ router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricin
     await client.query("BEGIN");
     for(const item of items){
       const brand=String(item.brand||"").trim(),model=String(item.model||"").trim(),storage=String(item.storage||"").trim(),price=Number(item.getUpto);
-      if(!brand||!model||!Number.isFinite(price)||price<0)throw new Error("Every selected variant needs a valid non-negative price.");
+      if(!brand||!model||!storage||!Number.isFinite(price)||price<=0)throw new Error("Choose a real storage variant and enter a price greater than ₹0.");
+      const variant=await client.query(`SELECT s.id FROM device_catalog_brands b
+        JOIN device_catalog_models m ON m.brand_id=b.id
+        JOIN device_catalog_storages s ON s.model_id=m.id
+        WHERE b.name=$1 AND m.name=$2 AND s.storage_label=$3`,[brand,model,storage]);
+      if(!variant.rows[0])throw new Error("This brand, model and storage combination is not in the catalogue.");
       const result=await client.query(`INSERT INTO device_model_prices(brand,model,storage,get_upto,created_by,updated_by,change_note)
         VALUES($1,$2,$3,$4,$5,$5,$6)
         ON CONFLICT(brand,model,storage) DO UPDATE SET get_upto=EXCLUDED.get_upto,is_active=true,updated_by=EXCLUDED.updated_by,updated_at=now(),change_note=EXCLUDED.change_note
@@ -627,6 +679,22 @@ router.patch("/partners/:id", requireFeaturePermission("partners_manage"), async
   if(!r.rows[0])return res.status(404).json({success:false,message:"Partner not found."});
   res.json({success:true,partner:r.rows[0]});
 });
+router.get("/sell-visitors", requireFeaturePermission("visitors_view"), async (req,res) => {
+  const r=await pool.query(`SELECT r.id,r.request_id,r.created_at,r.request_status status,r.quoted_price amount,
+    c.full_name customer,c.email,c.mobile_number phone,
+    COALESCE(r.device_details->>'brand','') category,
+    concat_ws(' ',r.device_details->>'brand',r.device_details->>'model',
+      NULLIF(r.device_details->>'ram',''),NULLIF(r.device_details->>'storage','')) product,
+    r.device_details
+    FROM sell_requests r JOIN customers c ON c.id=r.customer_id
+    WHERE r.archived_at IS NULL ORDER BY r.created_at DESC LIMIT 10000`);
+  const counts=await pool.query(`SELECT s.name status,COUNT(r.id)::int count
+    FROM sell_request_statuses s LEFT JOIN sell_requests r
+      ON r.request_status=s.name AND r.archived_at IS NULL
+    WHERE s.is_active=true GROUP BY s.id ORDER BY s.sort_order,s.name`);
+  res.json({success:true,visitors:r.rows,statusCounts:counts.rows,viewsTracked:false});
+});
+
 router.get("/visitors", requireFeaturePermission("visitors_view"), async (req,res) => {
   const r=await pool.query(`SELECT COUNT(*)::int events,COUNT(DISTINCT session_key)::int sessions,
     COUNT(*) FILTER(WHERE created_at>=now()-interval '24 hours')::int today_events,
