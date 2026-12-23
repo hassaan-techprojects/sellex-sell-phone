@@ -499,6 +499,7 @@ router.post("/catalogue/storages", requireFeaturePermission("catalogue_manage"),
   const modelId=Number(req.body.modelId),storage=String(req.body.storage||"").trim();
   if(!Number.isInteger(modelId)||modelId<1||!storage)return res.status(400).json({success:false,message:"Choose a model and enter a storage variant."});
   const r=await pool.query("INSERT INTO device_catalog_storages(model_id,storage_label,source_name) VALUES($1,$2,'Admin added') ON CONFLICT(model_id,storage_label) DO UPDATE SET is_active=true RETURNING *",[modelId,storage]);
+  await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE id=$1",[modelId]);
   res.status(201).json({success:true,storage:r.rows[0]});
 });
 router.patch("/catalogue/visibility", requireFeaturePermission("catalogue_manage"), async (req,res) => {
@@ -507,6 +508,11 @@ router.patch("/catalogue/visibility", requireFeaturePermission("catalogue_manage
   if(!tables[type]||!Number.isInteger(id)||id<1)return res.status(400).json({success:false,message:"Invalid catalogue item."});
   const r=await pool.query("UPDATE "+tables[type]+" SET is_active=$1"+(type==="brand"||type==="model"?" ,updated_at=now()":"")+" WHERE id=$2 RETURNING id,is_active",[active,id]);
   if(!r.rows[0])return res.status(404).json({success:false,message:"Catalogue item not found."});
+  if((type==="brand"||type==="model")&&!active){
+    if(type==="brand")await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE brand_id=$1",[id]);
+    else await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE id=$1",[id]);
+  }
+  if(type==="storage"&&active)await pool.query("UPDATE device_catalog_models SET is_published=false,updated_at=now() WHERE id=(SELECT model_id FROM device_catalog_storages WHERE id=$1)",[id]);
   await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'CATALOGUE_VISIBILITY_CHANGED',$2,$3,$4)",[req.session.adminUserId,type,String(id),JSON.stringify({is_active:active})]);
   res.json({success:true,item:r.rows[0]});
 });
@@ -543,7 +549,7 @@ router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricin
     await client.query("BEGIN");
     for(const item of items){
       const brand=String(item.brand||"").trim(),model=String(item.model||"").trim(),storage=String(item.storage||"").trim(),price=Number(item.getUpto);
-      if(!brand||!model||!Number.isFinite(price)||price<0)throw new Error("Every selected variant needs a valid non-negative price.");
+      if(!brand||!model||!Number.isFinite(price)||price<=0)throw new Error("Every selected variant needs a price greater than ₹0.");
       const result=await client.query(`INSERT INTO device_model_prices(brand,model,storage,get_upto,created_by,updated_by,change_note)
         VALUES($1,$2,$3,$4,$5,$5,$6)
         ON CONFLICT(brand,model,storage) DO UPDATE SET get_upto=EXCLUDED.get_upto,is_active=true,updated_by=EXCLUDED.updated_by,updated_at=now(),change_note=EXCLUDED.change_note
