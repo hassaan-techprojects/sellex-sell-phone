@@ -152,20 +152,24 @@ router.get("/applications", requireStaff, async (req, res) => {
   const q = String(req.query.q || "").trim().slice(0,100);
   const status = String(req.query.status || "").trim();
   const archived = req.query.archived === "true";
+  const sortOptions = { created_desc:"r.created_at DESC", created_asc:"r.created_at ASC", customer_asc:"c.full_name ASC", status_asc:"r.request_status ASC", price_desc:"r.quoted_price DESC NULLS LAST" };
+  const orderBy = sortOptions[String(req.query.sort||"created_desc")] || sortOptions.created_desc;
   const values = [];
   let where = archived ? "r.archived_at IS NOT NULL" : "r.archived_at IS NULL";
   if (q) { values.push("%"+q+"%"); where += ` AND (r.request_id ILIKE $1 OR c.full_name ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1 OR r.device_details::text ILIKE $1)`; }
   if (status) { values.push(status); where += ` AND r.request_status=$${values.length}`; }
-  const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 300`, values);
+  const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY ${orderBy} LIMIT 300`, values);
   res.json({ success: true, applications: r.rows });
 });
 
 router.get("/customers", requireStaff, async (req, res) => {
   const q = String(req.query.q || "").trim().slice(0,100);
   const values = [];
+  const sortOptions = { created_desc:"c.created_at DESC", created_asc:"c.created_at ASC", name_asc:"c.full_name ASC", applications_desc:"application_count DESC" };
+  const orderBy = sortOptions[String(req.query.sort||"created_desc")] || sortOptions.created_desc;
   let where = "";
   if (q) { values.push("%"+q+"%"); where = "WHERE c.full_name ILIKE $1 OR c.customer_id ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1"; }
-  const r = await pool.query(`SELECT c.id,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,c.phone_verified,c.created_at,COUNT(s.id)::int application_count FROM customers c LEFT JOIN sell_requests s ON s.customer_id=c.id ${where} GROUP BY c.id ORDER BY c.created_at DESC LIMIT 500`, values);
+  const r = await pool.query(`SELECT c.id,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,c.phone_verified,c.created_at,COUNT(s.id)::int application_count FROM customers c LEFT JOIN sell_requests s ON s.customer_id=c.id ${where} GROUP BY c.id ORDER BY ${orderBy} LIMIT 500`, values);
   res.json({ success: true, customers: r.rows });
 });
 
