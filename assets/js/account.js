@@ -135,6 +135,10 @@
       if (endpoint === "register") {
         window.location.assign("account.html?mode=login");
       } else {
+        if (result.role === "ADMIN" || result.role === "ANALYST") {
+          window.location.assign("admin.html");
+          return;
+        }
         const savedEvaluationUrl = sessionStorage.getItem("sellex-evaluation-return-url");
         if (savedEvaluationUrl) {
           try {
