@@ -496,7 +496,7 @@ router.get("/inventory", requireFeaturePermission("inventory_view"), async (req,
 router.patch("/inventory/:id", requireFeaturePermission("inventory_manage"), async (req,res) => {
   const status=String(req.body.status||"").toUpperCase(),repair=Number(req.body.repairCost??0),other=Number(req.body.otherCost??0),resale=req.body.resalePrice===""||req.body.resalePrice==null?null:Number(req.body.resalePrice),notes=String(req.body.notes||"").slice(0,3000);
   if(!["INSPECTION","REPAIR","READY","SOLD","WRITTEN_OFF"].includes(status)||!Number.isFinite(repair)||repair<0||!Number.isFinite(other)||other<0||(resale!==null&&(!Number.isFinite(resale)||resale<0)))return res.status(400).json({success:false,message:"Check inventory status and cost amounts."});
-  const r=await pool.query("UPDATE sell_inventory SET inventory_status=$1,repair_cost=$2,other_cost=$3,resale_price=$4,sold_at=CASE WHEN $1='SOLD' THEN COALESCE(sold_at,now()) ELSE sold_at END,condition_notes=$5,updated_by=$6,updated_at=now() WHERE id=$7 RETURNING *",[status,repair,other,resale,notes||null,req.session.adminUserId,req.params.id]);
+  const r=await pool.query("UPDATE sell_inventory SET inventory_status=$1,repair_cost=$2,other_cost=$3,resale_price=$4,sold_at=CASE WHEN $1='SOLD' THEN COALESCE(sold_at,now()) ELSE NULL END,condition_notes=$5,updated_by=$6,updated_at=now() WHERE id=$7 RETURNING *",[status,repair,other,resale,notes||null,req.session.adminUserId,req.params.id]);
   if(!r.rows[0])return res.status(404).json({success:false,message:"Inventory item not found."});
   await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'INVENTORY_UPDATED','sell_inventory',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({status,repair,other,resale})]);
   res.json({success:true,item:r.rows[0]});
@@ -520,8 +520,14 @@ router.get("/finance", requireFeaturePermission("finance_view"), async (req,res)
     COALESCE((SELECT SUM(resale_price) FROM sell_inventory WHERE inventory_status='SOLD'),0) resale_revenue,
     (SELECT COUNT(*)::int FROM sell_inventory WHERE inventory_status<>'SOLD' AND inventory_status<>'WRITTEN_OFF') unsold_units,
     (SELECT COUNT(*)::int FROM sell_inventory WHERE inventory_status='SOLD') sold_units`);
-  const x=r.rows[0],cost=Number(x.purchase_spend)+Number(x.repair_and_other_cost)+Number(x.recorded_expenses),profit=Number(x.resale_revenue)-cost;
-  res.json({success:true,finance:{...x,total_cost:cost,net_profit:profit}});
+  const soldCosts=await pool.query(`SELECT
+    COALESCE(SUM(p.purchase_price),0) purchase_cost_of_sold,
+    COALESCE(SUM(i.repair_cost+i.other_cost),0) repair_cost_of_sold,
+    COALESCE((SELECT SUM(e.amount) FROM sell_expenses e WHERE e.purchase_id IS NULL OR e.purchase_id IN (SELECT purchase_id FROM sell_inventory WHERE inventory_status='SOLD')),0) expenses_for_realized_profit
+    FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id WHERE i.inventory_status='SOLD'`);
+  const x=r.rows[0],realized=soldCosts.rows[0],allCost=Number(x.purchase_spend)+Number(x.repair_and_other_cost)+Number(x.recorded_expenses);
+  const realizedCost=Number(realized.purchase_cost_of_sold)+Number(realized.repair_cost_of_sold)+Number(realized.expenses_for_realized_profit);
+  res.json({success:true,finance:{...x,total_cost:allCost,realized_cost:realizedCost,net_profit:Number(x.resale_revenue)-realizedCost}});
 });
 router.get("/partners", requireFeaturePermission("partners_view"), async (req,res) => {
   const r=await pool.query("SELECT * FROM sell_partners ORDER BY created_at DESC");
