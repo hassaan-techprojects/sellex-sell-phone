@@ -301,3 +301,11 @@ body.admin-body { background:#f6f3f4; color:var(--ink); }
 @media(prefers-reduced-motion:reduce) {
   .admin-shell,.admin-sidebar,.admin-nav button,.admin-topbar>button#admin-menu-toggle,.admin-view.active { transition:none!important; animation:none!important; }
 }
+
+
+/* Per-model photo URL editor inside Phone Brands */
+.catalogue-image-editor{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.catalogue-image-editor input{min-width:180px;max-width:280px;flex:1;padding:8px 10px;border:1px solid var(--admin-border,#e8dfe2);border-radius:8px;font-size:12px}
+.catalogue-image-editor a{font-size:11px;color:var(--wine,#70283d);text-decoration:underline;white-space:nowrap}
+.catalogue-image-editor button{padding:7px 10px;font-size:11px}
+.catalogue-model-head>img{object-fit:contain;background:#fff}
