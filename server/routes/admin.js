@@ -678,7 +678,7 @@ const operationsReportQueries = {
     WHERE ($1::date IS NULL OR f.due_at::date >= $1) AND ($2::date IS NULL OR f.due_at::date <= $2)
     ORDER BY f.due_at DESC LIMIT 10000`,
   partners: `SELECT partner_name,phone,email,city,partner_type,commission_type,commission_value,is_active,created_at
-    FROM sell_partners ORDER BY created_at DESC LIMIT 10000`,
+    FROM sell_partners WHERE ($1::date IS NULL OR created_at::date >= $1) AND ($2::date IS NULL OR created_at::date <= $2) ORDER BY created_at DESC LIMIT 10000`,
   monthly_purchases: `SELECT date_trunc('month',p.purchased_at)::date AS month,p.brand,p.model,COUNT(*)::int AS purchases,COALESCE(SUM(p.purchase_price),0) AS purchase_spend
     FROM sell_purchases p WHERE ($1::date IS NULL OR p.purchased_at::date >= $1) AND ($2::date IS NULL OR p.purchased_at::date <= $2)
     GROUP BY date_trunc('month',p.purchased_at)::date,p.brand,p.model ORDER BY month DESC,p.brand,p.model LIMIT 10000`,
@@ -705,16 +705,19 @@ const operationsReportQueries = {
     COALESCE(SUM(i.resale_price) FILTER (WHERE i.inventory_status='SOLD'),0) AS resale_revenue,
     COALESCE(SUM(p.purchase_price) FILTER (WHERE i.inventory_status='SOLD'),0) AS purchase_cost_of_sold,
     COALESCE(SUM(i.repair_cost+i.other_cost) FILTER (WHERE i.inventory_status='SOLD'),0) AS repair_cost_of_sold,
-    COALESCE((SELECT SUM(e.amount) FROM sell_expenses e WHERE e.purchase_id IS NULL OR e.purchase_id IN (SELECT purchase_id FROM sell_inventory WHERE inventory_status='SOLD')),0) AS realized_expenses,
+    COALESCE((SELECT SUM(e.amount) FROM sell_expenses e WHERE
+      (e.purchase_id IS NULL OR e.purchase_id IN (SELECT i2.purchase_id FROM sell_inventory i2 JOIN sell_purchases p2 ON p2.id=i2.purchase_id WHERE i2.inventory_status='SOLD' AND ($1::date IS NULL OR p2.purchased_at::date >= $1) AND ($2::date IS NULL OR p2.purchased_at::date <= $2)))
+      AND ($1::date IS NULL OR e.expense_date >= $1) AND ($2::date IS NULL OR e.expense_date <= $2)),0) AS realized_expenses,
     COALESCE(SUM(p.purchase_price),0) AS total_purchase_spend,
     COUNT(*) FILTER (WHERE i.inventory_status<>'SOLD' AND i.inventory_status<>'WRITTEN_OFF')::int AS unsold_units,
     COUNT(*) FILTER (WHERE i.inventory_status='SOLD')::int AS sold_units
-    FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id`
+    FROM sell_inventory i JOIN sell_purchases p ON p.id=i.purchase_id
+    WHERE ($1::date IS NULL OR p.purchased_at::date >= $1) AND ($2::date IS NULL OR p.purchased_at::date <= $2)`
 };
 async function getOperationsReport(type,from,to){
   const sql=operationsReportQueries[type];
   if(!sql)return null;
-  const params=type==="partners"||type==="profit"?[]:[from,to];
+  const params=[from,to];
   const result=await pool.query(sql,params);
   const rows=result.rows.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v===null||v===undefined?"NULL":v])));
   if(type==="profit"&&rows[0])rows[0].realized_net_profit=Number(rows[0].resale_revenue)-Number(rows[0].purchase_cost_of_sold)-Number(rows[0].repair_cost_of_sold)-Number(rows[0].realized_expenses);
