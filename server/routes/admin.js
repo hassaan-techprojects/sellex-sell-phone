@@ -80,9 +80,10 @@ async function audit(client, actor, action, type, id, details = {}) {
 
 // Submit the existing evaluation answers with the two required device photos.
 router.post("/requests", requireCustomer, (req, res, next) => {
-  if (process.env.SELLEX_FAULT_RULES_TESTED !== "true") {
-    return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx valuation fault deductions are verified. Please try again later." });
-  }
+  // Hard safety hold: an environment variable must never bypass missing server-side
+  // valuation logic. Re-enable this route only after approved rules, server-side
+  // calculation, quote snapshots and automated valuation tests are implemented.
+  return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx completes and verifies its phone valuation rules. Your evaluation has not been submitted." });
   upload.fields([{ name: "frontPhoto", maxCount: 1 }, { name: "backPhoto", maxCount: 1 }])(req, res, err => {
     if (err) return res.status(400).json({ success: false, message: err.message || "Upload failed." });
     next();
@@ -569,7 +570,11 @@ router.post("/catalogue/prices/bulk", requireFeaturePermission("catalogue_pricin
 router.get("/followups", requireFeaturePermission("followups_view"), async (req,res) => {
   const status=String(req.query.status||"").toUpperCase();
   const values=[];let where="1=1";
-  if(["PENDING","COMPLETED","CANCELLED"].includes(status)){values.push(status);where+=" AND f.status=$1";}
+  if(status==="OVERDUE"){
+    where+=" AND f.status='PENDING' AND f.due_at<now()";
+  }else if(["PENDING","COMPLETED","CANCELLED"].includes(status)){
+    values.push(status);where+=" AND f.status=$1";
+  }
   const r=await pool.query(`SELECT f.*,r.request_id,r.request_status,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,
     r.device_details FROM admin_followups f JOIN sell_requests r ON r.id=f.sell_request_id
     JOIN customers c ON c.id=f.customer_id WHERE ${where} ORDER BY f.due_at ASC LIMIT 2000`,values);
