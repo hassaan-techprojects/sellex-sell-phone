@@ -7,3 +7,5 @@
 @media(max-width:600px){.price-variant-row{grid-template-columns:88px minmax(80px,1fr) auto}.catalogue-model-head img{width:48px;height:58px}.catalogue-bulk .detail-actions{display:grid}.admin-view table input,.admin-view table select{min-width:75px;width:100%}}
 
 .catalogue-sync-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:14px 0;border:1px solid #eadfe3;border-radius:12px;background:#fcf8f9}.catalogue-sync-bar span{font-size:12px;color:#6f6267}.catalogue-select-model{margin-left:auto;font-size:12px;color:#6f6267;display:flex;align-items:center;gap:5px}.catalogue-model-head button{padding:6px 9px;font-size:11px}
+
+.operations-report-panel{margin-top:18px}.operations-report-panel .report-filters{margin:14px 0}.operations-report-panel #operations-report-table{margin-top:14px}
