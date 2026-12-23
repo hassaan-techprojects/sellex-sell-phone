@@ -31,7 +31,7 @@ async function refreshCurrent(){const b=$("#refresh-dashboard");b.disabled=true;
 function updateClock(){const now=new Date();$("#today-label").textContent=now.toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});$("#live-clock").textContent=now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
 async function init(){try{const d=await api("/me");staff=d.staff;$("#staff-name").textContent=staff.full_name;$("#staff-role").textContent=staff.role;updateClock();setInterval(updateClock,1000);if(staff.role!=="ADMIN")$$("[data-admin-only]").forEach(x=>x.hidden=true);await loadReportControls();await loadOverview();}catch(e){location.assign("account.html?mode=login");}}
 $(".admin-nav [data-view]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="applications"){filterStatus="";$("#application-status").value="";$("#orders-heading").textContent="All orders";}showView(b.dataset.view);}));
-$("#orders-toggle").addEventListener("click",()=>{const m=$("#orders-submenu"),open=m.hidden;m.hidden=!open;$("#orders-toggle").setAttribute("aria-expanded",String(open));});
+$("#orders-toggle").addEventListener("click",()=>{const m=$("#orders-submenu"),open=m.classList.contains("is-collapsed");m.classList.toggle("is-collapsed",!open);$("#orders-toggle").setAttribute("aria-expanded",String(open));});
 $("#refresh-dashboard").addEventListener("click",refreshCurrent);
 $("#admin-menu-toggle").addEventListener("click",()=>$("#admin-sidebar").classList.toggle("open"));
 $("#admin-logout").addEventListener("click",async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"include"});}finally{location.assign("account.html?mode=login");}});
