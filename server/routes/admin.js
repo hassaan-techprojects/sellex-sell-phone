@@ -376,20 +376,20 @@ router.get("/public-price", async (req,res) => {
 
 
 router.get("/catalogue/sync-status", requireAdmin, async (req,res) => {
-  const usage=await pool.query("SELECT request_count FROM device_catalog_api_usage WHERE usage_date=CURRENT_DATE");
+  const usage=await pool.query("SELECT request_count FROM device_catalog_api_usage WHERE usage_date=date_trunc('month',CURRENT_DATE)::date");
   const logs=await pool.query("SELECT brand,status,imported_models,imported_storages,message,created_at FROM device_catalog_sync_logs ORDER BY created_at DESC LIMIT 30");
-  res.json({success:true,configured:Boolean(process.env.DEVICE_CATALOG_API_KEY),requestsUsed:Number(usage.rows[0]?.request_count||0),dailyLimit:15,logs:logs.rows});
+  res.json({success:true,configured:Boolean(process.env.DEVICE_CATALOG_API_KEY),requestsUsed:Number(usage.rows[0]?.request_count||0),monthlyLimit:14,logs:logs.rows});
 });
 router.post("/catalogue/sync", requireAdmin, async (req,res) => {
   const apiKey=process.env.DEVICE_CATALOG_API_KEY;
   if(!apiKey)return res.status(503).json({success:false,message:"Phone catalogue API is not connected. Add DEVICE_CATALOG_API_KEY in the existing Vercel project's Production and Preview environment variables."});
   const brands=await pool.query("SELECT name FROM device_catalog_brands WHERE is_active=true ORDER BY name");
-  const summary={syncedBrands:0,models:0,storages:0,emptyBrands:[],errors:[],requestsUsed:0,dailyLimit:15};
+  const summary={syncedBrands:0,models:0,storages:0,emptyBrands:[],errors:[],requestsUsed:0,monthlyLimit:14};
   for(const brandRow of brands.rows){
     const brand=brandRow.name;
-    const quota=await pool.query(`INSERT INTO device_catalog_api_usage(usage_date,request_count) VALUES(CURRENT_DATE,1)
+    const quota=await pool.query(`INSERT INTO device_catalog_api_usage(usage_date,request_count) VALUES(date_trunc('month',CURRENT_DATE)::date,1)
       ON CONFLICT(usage_date) DO UPDATE SET request_count=device_catalog_api_usage.request_count+1,updated_at=now()
-      WHERE device_catalog_api_usage.request_count<15 RETURNING request_count`);
+      WHERE device_catalog_api_usage.request_count<14 RETURNING request_count`);
     if(!quota.rows[0]){summary.errors.push({brand,message:"Daily free catalogue API limit reached. Try again tomorrow."});break;}
     summary.requestsUsed=Number(quota.rows[0].request_count);
     try{
