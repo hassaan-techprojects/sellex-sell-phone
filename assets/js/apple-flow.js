@@ -820,13 +820,12 @@ function priceFor(upto, report) {
       complete.innerHTML=`<div class="evaluation-submit-panel">
         <div class="final-device"><img src="${model.image||"/api/admin/model-image?brand="+encodeURIComponent(selectedBrand)+"&model="+encodeURIComponent(model.name)}" alt=""><div><h2>${model.name}</h2><p>${storage}</p></div></div>
         <details class="final-summary"><summary>View summary</summary><table>${report().map(r=>`<tr><td>${r[1]}</td><th>${r[2]}</th></tr>`).join("")}</table></details>
-        <h2>Upload your phone photos (optional)</h2><span></span>
+        <h2>Upload your phone photos</h2>
         <p>Please upload clear front and back photos of your phone. You can take a photo using your camera or choose an image/PDF from your device.</p>
         <div class="evaluation-photo-field"><label>Front side of phone</label><div class="evaluation-photo-actions"><label class="evaluation-photo-button">Take front photo<input id="front-camera-photo" type="file" accept="image/*" capture="environment"></label><label class="evaluation-photo-button">Choose front file<input id="front-file-photo" type="file" accept="image/*,application/pdf"></label></div><small id="front-photo-name">No file selected</small></div>
         <div class="evaluation-photo-field"><label>Back side of phone</label><div class="evaluation-photo-actions"><label class="evaluation-photo-button">Take back photo<input id="back-camera-photo" type="file" accept="image/*" capture="environment"></label><label class="evaluation-photo-button">Choose back file<input id="back-file-photo" type="file" accept="image/*,application/pdf"></label></div><small id="back-photo-name">No file selected</small></div>
         <p id="evaluation-submit-error" role="alert" hidden></p>
         <button class="sellex-primary-button" id="submit-sell-request" type="button">Show my best price</button>
-        <button class="sellex-primary-button" id="skip-photos" type="button">Skip photos (optional)</button>
         <p id="best-price" role="status"></p>
         <h3 class="ask-text">Would you like to see your best price?</h3>
       </div>`;
@@ -855,7 +854,6 @@ function priceFor(upto, report) {
         if(id===other)document.getElementById(camera).value="";else document.getElementById(other).value="";
       });
       bind("front","front-camera-photo");bind("front","front-file-photo");bind("back","back-camera-photo");bind("back","back-file-photo");
-      document.getElementById("skip-photos").addEventListener("click",()=>{selectedPhotos.front=null;selectedPhotos.back=null;document.getElementById("submit-sell-request").click();});
       document.getElementById("submit-sell-request").addEventListener("click",async()=>{
         const error=document.getElementById("evaluation-submit-error"),button=document.getElementById("submit-sell-request");
         error.hidden=true;
@@ -872,6 +870,7 @@ function priceFor(upto, report) {
           button.dataset.confirmed="yes";button.textContent="Submit sell request";error.hidden=true;}catch(e){error.textContent="The price could not be loaded. "+e.message;error.hidden=false;}
           return;}
         
+        if(!selectedPhotos.front||!selectedPhotos.back){error.textContent="Please upload both the front and back photos before submitting your sell request.";error.hidden=false;return;}
         button.disabled=true;button.textContent="Submitting…";
         const form=new FormData();
         if(selectedPhotos.front)form.append("frontPhoto",selectedPhotos.front);if(selectedPhotos.back)form.append("backPhoto",selectedPhotos.back);
