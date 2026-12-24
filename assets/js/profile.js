@@ -284,20 +284,15 @@
 
     headingArea.append(heading, number);
 
-    const status = document.createElement("span");
-    status.className = "request-status";
-    status.textContent = String(request.request_status || "PENDING")
-      .replaceAll("_", " ");
-
-    top.append(headingArea, status);
+    top.append(headingArea);
 
     const details = document.createElement("div");
     details.className = "request-details";
 
     const fields = [
       ["Submitted", formatDate(request.created_at)],
-      ["Estimated Price", formatMoney(request.quoted_price)],
-      ["Final Price", formatMoney(request.final_price)]
+      ["Get Upto Price", formatMoney(request.evaluation_summary?.pricing?.upto)],
+      ["Your Best Price", formatMoney(request.quoted_price)]
     ];
 
     fields.forEach(([label, value]) => {
@@ -319,6 +314,23 @@
     });
 
     article.append(top, details);
+
+    const summary = request.evaluation_summary || {};
+    const response = document.createElement("details");
+    response.className = "request-response";
+    const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; response.appendChild(el); };
+    add("summary", "View response");
+    if (summary.pricing) {
+      add("h4", "Why this price");
+      add("p", `Get upto ${formatMoney(summary.pricing.upto)}, less ${summary.pricing.percent}% = ${formatMoney(summary.pricing.price)}`);
+      summary.pricing.applied.forEach(x => add("p", `${x.label}: ${x.answer} (−${x.percent}%)`));
+      if (!summary.pricing.applied.length) add("p", "No deductions.");
+    }
+    if (request.final_price) add("p", `Final amount after inspection: ${formatMoney(request.final_price)}`);
+    add("h4", "Your answers");
+    (summary.report || []).forEach(row => add("p", `${row[1]}: ${row[2]}`));
+    if (!summary.report) add("p", "Detailed answers were not saved for this request.");
+    article.appendChild(response);
 
     return article;
   }

@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 5000;
 app.set("trust proxy", 1);
 
 // Security and request middleware
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: { directives: { scriptSrc: ["'self'", "https://cdn.jsdelivr.net"], imgSrc: ["'self'", "data:", "https:"], frameSrc: ["'self'", "https:"] } } }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -58,6 +58,7 @@ app.get("/", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/admin", require("./routes/board"));
 app.use("/api/admin", require("./routes/admin").router);
 
 // Database health check

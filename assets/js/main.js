@@ -7,58 +7,33 @@
   // =========================================
 
   async function updateAccountHeader() {
-    const accountButton = document.querySelector(".account-button");
-
-    if (!accountButton) return;
-
     try {
-      const response = await fetch("/api/auth/session", {
-        method: "GET",
-        credentials: "include"
-      });
-
-      if (!response.ok) return;
-
+      const response = await fetch("/api/auth/session", { credentials: "include", cache: "no-store" });
       const result = await response.json();
-
-      if (!result.success || !result.customer) return;
-
-      const customer = result.customer;
-      const customerName = customer.full_name || customer.fullName;
-
-      if (!customerName) return;
-
-      accountButton.href = "profile.html";
-      accountButton.setAttribute("aria-label", "My profile");
-      accountButton.setAttribute("title", "My profile");
-
-      // Preserve the existing account icon.
-      const existingText = accountButton.querySelector("span");
-
-      if (existingText) {
-        existingText.textContent = customerName;
-      } else {
-        const textNode = [...accountButton.childNodes].find(
-          node => node.nodeType === Node.TEXT_NODE &&
-            node.textContent.trim()
-        );
-
-        if (textNode) {
-          textNode.textContent = " " + customerName;
-        } else {
-          const nameElement = document.createElement("span");
-          nameElement.textContent = customerName;
-          accountButton.appendChild(nameElement);
+      const customer = result.success && result.customer;
+      if (!customer) return;
+      const name = customer.full_name || customer.fullName || "My account";
+      document.querySelectorAll(".account-button").forEach(button => {
+        button.href = "profile.html";
+        button.setAttribute("aria-label", "My account: " + name);
+        button.setAttribute("title", name);
+        button.classList.add("signed-in");
+        let label = button.querySelector("span");
+        if (!label) {
+          [...button.childNodes].forEach(node => { if (node.nodeType === Node.TEXT_NODE) node.remove(); });
+          label = button.appendChild(document.createElement("span"));
         }
-      }
-
+        label.textContent = name;
+      });
     } catch (error) {
-      // Keep the default Login / Sign up link if the API is unavailable.
-      console.warn("Unable to check customer session.");
+      console.warn("Unable to check customer session.", error.message);
     }
   }
 
   updateAccountHeader();
+  // Refresh after using the back button, or after signing in on this page.
+  window.addEventListener("pageshow", updateAccountHeader);
+  window.addEventListener("sellex:signed-in", updateAccountHeader);
 
   // =========================================
   // MOBILE MENU
@@ -371,4 +346,17 @@
     // Analytics must never interrupt the customer experience.
   }
 
+})();
+
+// Scroll animation on laptop and desktop screens.
+(() => {
+  if (!("IntersectionObserver" in window) || !matchMedia("(min-width: 769px)").matches) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    observer.unobserve(entry.target);
+    // With reduced motion switched on, fade only, without movement.
+    entry.target.animate([{ opacity: 0, transform: still ? "none" : "translateY(60px)" }, { opacity: 1, transform: "none" }], { duration: 800, easing: "ease-out" });
+  }), { threshold: 0.15 });
+  document.querySelectorAll(".hero-copy, .hero-visual, .section-heading, .process-card, .sellex-brand-card, .why-visual, .why-copy, .why-market-card, .about-inner, .faq-item, .contact-inner").forEach(el => observer.observe(el));
 })();

@@ -6,8 +6,9 @@ const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = re
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const pool = require("../db");
 
+const { priceFor, validReport } = require("../price");
 const router = express.Router();
-const BUCKET = "uploads";
+const BUCKET = process.env.S3_BUCKET || "uploads";
 const MAX_FILE = 1024 * 1024;
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -19,7 +20,7 @@ const upload = multer({
   }
 });
 
-const s3 = new S3Client({ forcePathStyle: true });
+const s3 = new S3Client({ forcePathStyle: true, requestChecksumCalculation: "WHEN_REQUIRED" });
 function storageConfigured() {
   return Boolean(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_REGION);
 }
@@ -79,10 +80,7 @@ async function audit(client, actor, action, type, id, details = {}) {
 }
 
 // Submit the existing evaluation answers with the two required device photos.
-router.post("/requests", requireCustomer, (req, res) => {
-  // Keep submissions disabled until approved valuation rules, server-side
-  // calculation, immutable quote snapshots and automated tests are complete.
-  return res.status(503).json({ success:false, message:"Sell request submission is temporarily paused while SellEx completes and verifies its phone valuation rules. Your evaluation has not been submitted." });
+router.post("/requests", requireCustomer, (req, res, next) => {
   upload.fields([{ name: "frontPhoto", maxCount: 1 }, { name: "backPhoto", maxCount: 1 }])(req, res, err => {
     if (err) return res.status(400).json({ success: false, message: err.message || "Upload failed." });
     next();
@@ -90,9 +88,8 @@ router.post("/requests", requireCustomer, (req, res) => {
 }, async (req, res) => {
   const front = req.files?.frontPhoto?.[0];
   const back = req.files?.backPhoto?.[0];
-  if (!front || !back) return res.status(400).json({ success: false, message: "Upload both front and back phone photos." });
-  if (!validFile(front) || !validFile(back)) return res.status(400).json({ success: false, message: "Each upload must be a valid image or PDF file." });
-  if (!storageConfigured()) return res.status(503).json({ success: false, message: "Phone photo storage is not configured for this deployment yet." });
+  if ((front && !validFile(front)) || (back && !validFile(back))) return res.status(400).json({ success: false, message: "Each upload must be a valid image or PDF file." });
+  if ((front || back) && !storageConfigured()) return res.status(503).json({ success: false, message: "Phone photo storage is not configured for this deployment yet." });
   let frontKey, backKey;
   const requestId = "SX" + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString("hex").toUpperCase();
   const prefix = "sell-requests/" + req.session.customerId + "/" + requestId;
@@ -114,7 +111,10 @@ router.post("/requests", requireCustomer, (req, res) => {
     if (!eligibleVariant.rows[0]) {
       return res.status(400).json({ success:false, message:"This phone variant is not currently available. Please choose a published model and storage option with an approved price." });
     }
-    for (const [name, file] of [["front", front], ["back", back]]) {
+    if (!validReport(evaluation.report)) return res.status(400).json({ success: false, message: "Please refresh the page and complete the evaluation again." });
+    evaluation.pricing = priceFor(eligibleVariant.rows[0].get_upto, evaluation.report);
+    const quoted = evaluation.pricing.price;
+    for (const [name, file] of [["front", front], ["back", back]].filter(x => x[1])) {
       const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + fileExtension(file);
       await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: file.buffer, ContentType: file.mimetype, Metadata: { requestid: requestId, side: name } }));
       if (name === "front") frontKey = key; else backKey = key;
@@ -123,10 +123,10 @@ router.post("/requests", requireCustomer, (req, res) => {
     try {
       await client.query("BEGIN");
       const saved = await client.query(
-        `INSERT INTO sell_requests(request_id,customer_id,device_details,evaluation_summary,request_status,front_photo_key,back_photo_key)
-         VALUES($1,$2,$3::jsonb,$4::jsonb,'New',$5,$6)
+        `INSERT INTO sell_requests(request_id,customer_id,device_details,evaluation_summary,request_status,front_photo_key,back_photo_key,quoted_price)
+         VALUES($1,$2,$3::jsonb,$4::jsonb,'New',$5,$6,$7)
          RETURNING id,request_id,created_at,request_status`,
-        [requestId, req.session.customerId, JSON.stringify(details), JSON.stringify(evaluation), frontKey, backKey]
+        [requestId, req.session.customerId, JSON.stringify(details), JSON.stringify(evaluation), frontKey || null, backKey || null, quoted]
       );
       await client.query(
         "INSERT INTO sell_request_status_history(sell_request_id,old_status,new_status,reason) VALUES($1,NULL,'New','Customer submitted the sell request')",
@@ -142,7 +142,7 @@ router.post("/requests", requireCustomer, (req, res) => {
     for (const key of [frontKey, backKey].filter(Boolean)) {
       try { await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })); } catch {}
     }
-    console.error("Sell request submission:", error.message);
+    console.error("Sell request submission:", error.name, error.message);
     return res.status(500).json({ success: false, message: "Could not submit your request. Please try again." });
   }
 });
@@ -170,7 +170,7 @@ router.get("/overview", requireStaff, async (req, res) => {
       (SELECT COALESCE(AVG(purchase_price),0) FROM sell_purchases) average_purchase_price,
       (SELECT CASE WHEN COUNT(*)=0 THEN 0 ELSE ROUND(100.0*COUNT(*) FILTER (WHERE request_status='Purchased')/COUNT(*),1) END FROM sell_requests WHERE archived_at IS NULL) conversion_rate`),
     pool.query("SELECT s.name,COUNT(r.id)::int count FROM sell_request_statuses s LEFT JOIN sell_requests r ON r.request_status=s.name AND r.archived_at IS NULL "+periodSql+" GROUP BY s.id ORDER BY s.sort_order,s.name"),
-    pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.quoted_price,r.device_details,c.full_name,c.mobile_number,c.email FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ${periodSql} ORDER BY r.created_at DESC LIMIT 8`),
+    pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.quoted_price,r.evaluation_summary->'pricing'->>'upto' AS get_upto,r.device_details,c.full_name,c.mobile_number,c.email FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ${periodSql} ORDER BY r.created_at DESC LIMIT 8`),
     pool.query("SELECT COUNT(*)::int total,COUNT(*) FILTER (WHERE created_at >= now()-interval '30 days')::int recent FROM customers")
   ]);
   res.json({ success: true, totals: totals.rows[0], statuses: statuses.rows, recent: recent.rows, customerStats: customers.rows[0] });
@@ -186,7 +186,7 @@ router.get("/applications", requireStaff, async (req, res) => {
   let where = archived ? "r.archived_at IS NOT NULL" : "r.archived_at IS NULL";
   if (q) { values.push("%"+q+"%"); where += ` AND (r.request_id ILIKE $1 OR c.customer_id ILIKE $1 OR c.full_name ILIKE $1 OR c.mobile_number ILIKE $1 OR c.email ILIKE $1 OR r.device_details::text ILIKE $1)`; }
   if (status) { values.push(status); where += ` AND r.request_status=$${values.length}`; }
-  const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY ${orderBy} LIMIT 10000`, values);
+  const r = await pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.updated_at,r.quoted_price,r.evaluation_summary->'pricing'->>'upto' AS get_upto,r.final_price,r.device_details,c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY ${orderBy} LIMIT 10000`, values);
   res.json({ success: true, applications: r.rows });
 });
 
