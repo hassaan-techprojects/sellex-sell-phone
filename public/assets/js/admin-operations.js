@@ -23,7 +23,7 @@ function install(){
   disabled:navEl.querySelector('[data-view="disabled"]'),
   settings:navEl.querySelector('[data-view="settings"]')
  };
- const opButtons={};nav.forEach(([ic,label,id])=>{const b=document.createElement("button");b.dataset.opView=id;b.innerHTML='<span class="nav-icon"><i data-lucide="'+ic+'"></i></span><span>'+label+'</span>';opButtons[id]=b;});
+ const opButtons={};nav.forEach(([ic,label,id])=>{const b=document.createElement("button");b.className="admin-nav-item";b.dataset.opView=id;b.innerHTML='<span class="nav-icon"><i data-lucide="'+ic+'"></i></span><span>'+label+'</span>';opButtons[id]=b;});
  const normalizeNavButton=(button)=>{if(!button)return;const textNodes=[...button.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());if(textNodes.length){const label=document.createElement("span");label.className="nav-label";label.textContent=textNodes.map(n=>n.textContent.trim()).join(" ");textNodes.forEach(n=>n.remove());const arrow=button.querySelector(".nav-chevron");button.insertBefore(label,arrow||null);}button.classList.add("admin-nav-item");};
  [existing.dashboard,existing.sellflow,existing.customers,existing.cities,existing.reports,existing.disabled,existing.settings].forEach(normalizeNavButton);
  existing.orders?.querySelectorAll("button").forEach(normalizeNavButton);
