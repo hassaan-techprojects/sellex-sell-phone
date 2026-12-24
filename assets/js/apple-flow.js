@@ -859,6 +859,7 @@ function priceFor(upto, report) {
         error.hidden=true;
         const panel=complete.querySelector(".evaluation-submit-panel");
         if(!button.dataset.step){button.dataset.step="ask";panel.classList.add("step-ask");button.textContent="Yes, proceed";saveDraft();return;}
+        if(!signedIn){pendingAction="submit";showAccount();return;}
         if(button.dataset.confirmed!=="yes"){
           try{const r=await fetch(`/api/admin/public-price?brand=${encodeURIComponent(selectedBrand)}&model=${encodeURIComponent(model.name)}&storage=${encodeURIComponent(storage)}`,{credentials:"include",cache:"no-store"});
           const found=await r.json().catch(()=>({}));
