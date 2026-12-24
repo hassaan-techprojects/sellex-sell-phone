@@ -762,7 +762,7 @@
     if(!next||!grid||!summary||!complete||!wrap||!progress){console.error("SellEx evaluation page is missing required elements.");return;}
     grid.id="evaluation-options-grid"; grid.classList.add("evaluation-options-grid");
     const stateKey="sellex-evaluation-progress", returnKey="sellex-evaluation-return-url";
-    let stage="overall", overallIndex=0, overallAnswers=[], physicalAnswers={}, functionalSelected=[], warrantyAge=null, customAge="", signedIn=false, authChecked=false, pendingAction="", selectedPhotos={front:null,back:null};
+    let stage="overall", overallIndex=0, overallAnswers=[], physicalAnswers={}, functionalSelected=[], warrantyAge=null, customAge="", signedIn=false, authChecked=false, pendingAction="", selectedPhotos={front:null,back:null}, confirmedQuote=null;
 
     const accountPanel=document.createElement("section"); accountPanel.id="evaluation-account-panel"; accountPanel.hidden=true;
     accountPanel.innerHTML=`<div class="evaluation-account-content"><p class="evaluating-label">ACCOUNT REQUIRED</p><h2 id="evaluation-account-title">Create your SellEx account</h2><p id="evaluation-account-description">Create an account to continue your phone evaluation.</p><form id="evaluation-register-form" novalidate><div class="evaluation-account-field"><label for="evaluation-full-name">Full name</label><input id="evaluation-full-name" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name" required></div><div class="evaluation-account-field"><label for="evaluation-mobile">Mobile number</label><div class="evaluation-mobile-input"><span class="evaluation-country-code">+91</span><input id="evaluation-mobile" name="mobileNumber" type="tel" placeholder="Enter your 10-digit mobile number" autocomplete="tel-national" maxlength="10" inputmode="numeric" required></div></div><div class="evaluation-account-field"><label for="evaluation-email">Gmail address</label><input id="evaluation-email" name="email" type="email" placeholder="Enter your Gmail address" autocomplete="email" required></div><div class="evaluation-account-field"><label for="evaluation-password">Password</label><div class="evaluation-password-wrap"><input id="evaluation-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" required><button type="button" id="evaluation-password-toggle" class="evaluation-password-toggle" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div><p id="evaluation-account-error" role="alert" hidden></p><button type="submit" class="btn btn-primary evaluation-account-submit">Continue</button></form><form id="evaluation-login-form" hidden novalidate><div class="evaluation-account-field"><label for="evaluation-login-email">Gmail or phone number</label><input id="evaluation-login-email" name="identifier" type="text" autocomplete="username" placeholder="Enter your Gmail or phone number" required></div><div class="evaluation-account-field"><label for="evaluation-login-password">Password</label><input id="evaluation-login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div><p id="evaluation-login-error" role="alert" hidden></p><button type="submit" class="btn btn-primary evaluation-account-submit">Sign in and continue</button></form><p class="evaluation-account-login"><button type="button" id="evaluation-switch-auth">Already have an account? Sign in</button></p><button type="button" id="evaluation-account-back" class="evaluation-account-back">Back to evaluation</button></div>`;
@@ -859,7 +859,6 @@ function priceFor(upto, report) {
         error.hidden=true;
         const panel=complete.querySelector(".evaluation-submit-panel");
         if(!button.dataset.step){button.dataset.step="ask";panel.classList.add("step-ask");button.textContent="Yes, proceed";saveDraft();return;}
-        if(!signedIn){pendingAction="submit";showAccount();return;}
         if(button.dataset.confirmed!=="yes"){
           try{const r=await fetch(`/api/admin/public-price?brand=${encodeURIComponent(selectedBrand)}&model=${encodeURIComponent(model.name)}&storage=${encodeURIComponent(storage)}`,{credentials:"include",cache:"no-store"});
           const found=await r.json().catch(()=>({}));
@@ -867,13 +866,16 @@ function priceFor(upto, report) {
           const d=priceFor(found.price,report());
           document.getElementById("best-price").innerHTML=`<small>Get upto ₹${d.upto.toLocaleString("en-IN")}</small><div>Your best price: ₹${d.price.toLocaleString("en-IN")}</div><small>${d.percent?d.applied.map(x=>x.label+(x.answer==="Yes"?"":": "+x.answer)+" (−"+x.percent+"%)").join("<br>"):"No deductions"}<br>The final amount is confirmed after inspection.</small>`;
           panel.classList.add("step-price");
-          button.dataset.confirmed="yes";button.textContent="Submit sell request";error.hidden=true;}catch(e){error.textContent="The price could not be loaded. "+e.message;error.hidden=false;}
+          confirmedQuote=d.price;
+          button.dataset.confirmed="yes";button.dataset.priceAccepted="";button.textContent="Yes, proceed";error.hidden=true;}catch(e){error.textContent="The price could not be loaded. "+e.message;error.hidden=false;}
           return;}
-        
+        if(button.dataset.priceAccepted!=="yes"){button.dataset.priceAccepted="yes";button.textContent="Submit sell request";return;}
+        if(!signedIn){pendingAction="submit";showAccount();return;}
         if(!selectedPhotos.front||!selectedPhotos.back){error.textContent="Please upload both the front and back photos before submitting your sell request.";error.hidden=false;return;}
         button.disabled=true;button.textContent="Submitting…";
         const form=new FormData();
         if(selectedPhotos.front)form.append("frontPhoto",selectedPhotos.front);if(selectedPhotos.back)form.append("backPhoto",selectedPhotos.back);
+        form.append("quotedPrice",String(confirmedQuote));
         form.append("deviceDetails",JSON.stringify({brand:selectedBrand,model:model.name,storage,area,pincode:pin,city:params.get("city")||"Bengaluru"}));
         form.append("evaluationSummary",JSON.stringify({
           overallQuestions:overallQuestions.map((q,index)=>({question:q[0],help:q[1],answer:overallAnswers.find(a=>a.index===index)?.answer||null})),
