@@ -3232,3 +3232,51 @@ a.sellex-brand-card{cursor:pointer}
 .step-ask>h2,.step-ask>.evaluation-photo-field,.step-ask>#skip-photos,.step-ask>p:not(#best-price):not(#evaluation-submit-error){display:none!important}
 #best-price small{display:block;font-size:13px;font-weight:500;line-height:1.8}
 .request-response{margin-top:12px}.request-response summary{cursor:pointer;font-weight:700;color:#70283d}
+
+
+/* MOBILE HEADER: keep the signed-in customer name visible beside search. */
+@media (max-width: 768px) {
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .site-header > .header-actions {
+    display: contents;
+  }
+
+  .header-actions > .header-search {
+    order: 4;
+    flex: 1 1 150px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    height: 44px;
+  }
+
+  .header-actions > .account-button {
+    order: 5;
+    display: inline-flex;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: min(42vw, 180px);
+    height: 40px;
+    margin: 0;
+    padding: 0 11px;
+    justify-content: flex-start;
+    gap: 8px;
+    border-radius: 22px;
+  }
+
+  .header-actions > .account-button span {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+}
