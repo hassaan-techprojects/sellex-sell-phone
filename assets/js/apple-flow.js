@@ -865,7 +865,7 @@ function priceFor(upto, report) {
           const found=await r.json().catch(()=>({}));
           if(!found.available)throw new Error(r.ok?"No get upto price is set for this model and storage.":"Server error "+r.status+".");
           const d=priceFor(found.price,report());
-          document.getElementById("best-price").innerHTML=`<small>Get upto ₹${d.upto.toLocaleString("en-IN")}</small><div>Your best price: ₹${d.price.toLocaleString("en-IN")}</div><small>${d.percent?d.applied.map(x=>x.label+(x.answer==="Yes"?"":": "+x.answer)+" (−"+x.percent+"%)").join("<br>"):"No deductions"}<br>The final amount is confirmed after inspection.</small>`;
+          document.getElementById("best-price").innerHTML=`<small>Get upto ₹${d.upto.toLocaleString("en-IN")}</small><div>Your best price: ₹${d.price.toLocaleString("en-IN")}</div><small>The final amount is confirmed after inspection.</small>`;
           panel.classList.add("step-price");
           confirmedQuote=d.price;
           button.dataset.confirmed="yes";button.dataset.priceAccepted="";button.textContent="Yes, proceed";error.hidden=true;}catch(e){error.textContent="The price could not be loaded. "+e.message;error.hidden=false;}
