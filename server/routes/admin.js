@@ -88,8 +88,9 @@ router.post("/requests", requireCustomer, (req, res, next) => {
 }, async (req, res) => {
   const front = req.files?.frontPhoto?.[0];
   const back = req.files?.backPhoto?.[0];
-  if ((front && !validFile(front)) || (back && !validFile(back))) return res.status(400).json({ success: false, message: "Each upload must be a valid image or PDF file." });
-  if ((front || back) && !storageConfigured()) return res.status(503).json({ success: false, message: "Phone photo storage is not configured for this deployment yet." });
+  if (!front || !back) return res.status(400).json({ success: false, message: "Please upload both the front and back phone photos." });
+  if (!validFile(front) || !validFile(back)) return res.status(400).json({ success: false, message: "Each upload must be a valid image or PDF file." });
+  if (!storageConfigured()) return res.status(503).json({ success: false, message: "Phone photo storage is not configured for this deployment yet." });
   let frontKey, backKey;
   const requestId = "SX" + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString("hex").toUpperCase();
   const prefix = "sell-requests/" + req.session.customerId + "/" + requestId;
@@ -114,7 +115,7 @@ router.post("/requests", requireCustomer, (req, res, next) => {
     if (!validReport(evaluation.report)) return res.status(400).json({ success: false, message: "Please refresh the page and complete the evaluation again." });
     evaluation.pricing = priceFor(eligibleVariant.rows[0].get_upto, evaluation.report);
     const quoted = evaluation.pricing.price;
-    for (const [name, file] of [["front", front], ["back", back]].filter(x => x[1])) {
+    for (const [name, file] of [["front", front], ["back", back]]) {
       const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + fileExtension(file);
       await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: file.buffer, ContentType: file.mimetype, Metadata: { requestid: requestId, side: name } }));
       if (name === "front") frontKey = key; else backKey = key;
