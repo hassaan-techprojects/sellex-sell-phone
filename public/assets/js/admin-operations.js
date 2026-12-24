@@ -24,6 +24,9 @@ function install(){
   settings:navEl.querySelector('[data-view="settings"]')
  };
  const opButtons={};nav.forEach(([ic,label,id])=>{const b=document.createElement("button");b.dataset.opView=id;b.innerHTML='<span class="nav-icon"><i data-lucide="'+ic+'"></i></span><span>'+label+'</span>';opButtons[id]=b;});
+ const normalizeNavButton=(button)=>{if(!button)return;const textNodes=[...button.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());if(textNodes.length){const label=document.createElement("span");label.className="nav-label";label.textContent=textNodes.map(n=>n.textContent.trim()).join(" ");textNodes.forEach(n=>n.remove());const arrow=button.querySelector(".nav-chevron");button.insertBefore(label,arrow||null);}button.classList.add("admin-nav-item");};
+ [existing.dashboard,existing.sellflow,existing.customers,existing.cities,existing.reports,existing.disabled,existing.settings].forEach(normalizeNavButton);
+ existing.orders?.querySelectorAll("button").forEach(normalizeNavButton);
  navEl.replaceChildren();
  const section=(label,nodes)=>{const wrap=document.createElement("section");wrap.className="admin-nav-section";const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-nav-section-toggle";toggle.innerHTML='<span>'+label+'</span><i data-lucide="chevron-down"></i>';const items=document.createElement("div");items.className="admin-nav-section-items";nodes.filter(Boolean).forEach(n=>items.appendChild(n));toggle.addEventListener("click",()=>{const collapsed=items.classList.toggle("is-collapsed");toggle.setAttribute("aria-expanded",String(!collapsed));});wrap.append(toggle,items);navEl.appendChild(wrap);};
  navEl.appendChild(existing.dashboard);
@@ -34,6 +37,7 @@ function install(){
  section("OPERATIONS",[opButtons.purchases,opButtons.inventory,opButtons.finance,opButtons.partners]);
  section("INSIGHTS",[existing.reports,opButtons.audit]);
  section("ADMINISTRATION",[existing.disabled,existing.settings,opButtons.permissions]);
+ if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.8}});
 
  const main=$(".admin-main");
  const sections=[
