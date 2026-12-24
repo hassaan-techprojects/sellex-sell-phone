@@ -20,7 +20,15 @@ const upload = multer({
   }
 });
 
-const s3 = new S3Client({ forcePathStyle: true, requestChecksumCalculation: "WHEN_REQUIRED" });
+const s3 = new S3Client({
+  endpoint: process.env.AWS_ENDPOINT_URL_S3,
+  region: process.env.AWS_REGION,
+  credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
+    ? { accessKeyId: process.env.AWS_ACCESS_KEY_ID, secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY }
+    : undefined,
+  forcePathStyle: true,
+  requestChecksumCalculation: "WHEN_REQUIRED"
+});
 function storageConfigured() {
   return Boolean(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY && process.env.AWS_ENDPOINT_URL_S3 && process.env.AWS_REGION);
 }
@@ -92,6 +100,7 @@ router.post("/requests", requireCustomer, (req, res, next) => {
   if (!validFile(front) || !validFile(back)) return res.status(400).json({ success: false, message: "Each upload must be a valid image or PDF file." });
   if (!storageConfigured()) return res.status(503).json({ success: false, message: "Phone photo storage is not configured for this deployment yet." });
   let frontKey, backKey;
+  let failureStage = "validation";
   const requestId = "SX" + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString("hex").toUpperCase();
   const prefix = "sell-requests/" + req.session.customerId + "/" + requestId;
   try {
@@ -115,11 +124,17 @@ router.post("/requests", requireCustomer, (req, res, next) => {
     if (!validReport(evaluation.report)) return res.status(400).json({ success: false, message: "Please refresh the page and complete the evaluation again." });
     evaluation.pricing = priceFor(eligibleVariant.rows[0].get_upto, evaluation.report);
     const quoted = evaluation.pricing.price;
+    const submittedQuote = Number(req.body.quotedPrice);
+    if (!Number.isFinite(submittedQuote) || Math.round(submittedQuote) !== Math.round(Number(quoted))) {
+      return res.status(409).json({ success: false, message: "The displayed price has changed. Please refresh the price and confirm your request again." });
+    }
+    failureStage = "photo_storage";
     for (const [name, file] of [["front", front], ["back", back]]) {
       const key = prefix + "/" + name + "-" + crypto.randomUUID() + "." + fileExtension(file);
       await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: file.buffer, ContentType: file.mimetype, Metadata: { requestid: requestId, side: name } }));
       if (name === "front") frontKey = key; else backKey = key;
     }
+    failureStage = "database_save";
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -143,8 +158,13 @@ router.post("/requests", requireCustomer, (req, res, next) => {
     for (const key of [frontKey, backKey].filter(Boolean)) {
       try { await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })); } catch {}
     }
-    console.error("Sell request submission:", error.name, error.message);
-    return res.status(500).json({ success: false, message: "Could not submit your request. Please try again." });
+    console.error("Sell request submission failed:", { stage: failureStage, name: error.name, code: error.code, message: error.message });
+    const message = failureStage === "photo_storage"
+      ? "We couldn't upload your phone photos to secure storage. Please try again."
+      : failureStage === "database_save"
+        ? "Your photos uploaded, but we couldn't save your application. Please try again."
+        : "Could not submit your request. Please try again.";
+    return res.status(500).json({ success: false, message });
   }
 });
 
