@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/*
+ * SellEx design tokens. Brand colours and fonts come from the current site
+ * (wine #7A1C37, Manrope for display, DM Sans for body). Every component
+ * reads from these tokens; avoid hard-coded colours in components.
+ */
+@theme {
+  /* Brand */
+  --color-wine-50: #fbf3f6;
+  --color-wine-100: #f8edf1;
+  --color-wine-200: #efd2dc;
+  --color-wine-300: #dca4b7;
+  --color-wine-500: #a33b5e;
+  --color-wine-600: #7a1c37;
+  --color-wine-700: #6a1830;
+  --color-wine-800: #59172e;
+  --color-wine-900: #3a0f1e;
+  --color-wine-950: #2a0815;
+
+  /* Price tag yellow: used only for prices and the price tag */
+  --color-tag: #ffd23f;
+  --color-tag-deep: #f2b705;
+  --color-blush: #fdf0f3;
+
+  /* Neutrals */
+  --color-ink: #171316;
+  /* Always dark, in both themes (header, footer, dark cards). */
+  --color-night: #171316;
+  --color-text: #292429;
+  --color-muted: #6b646c;
+  --color-line: #e8e1e4;
+  --color-surface: #ffffff;
+  --color-canvas: #faf8f9;
+
+  /* Status */
+  --color-success: #17834b;
+  --color-success-soft: #e8f6ee;
+  --color-warning: #a15c00;
+  --color-warning-soft: #fff4e0;
+  --color-danger: #b3203a;
+  --color-danger-soft: #fff0f2;
+  --color-info: #1f5fbf;
+  --color-info-soft: #eaf2ff;
+
+  /* Type */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape and depth */
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(23 19 22 / 0.04), 0 4px 16px rgb(23 19 22 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(23 19 22 / 0.06), 0 12px 32px rgb(122 28 55 / 0.12);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 0.7s var(--ease-out-soft) both;
+  --animate-fade: fade 0.5s ease-out both;
+  --animate-swing-in: swing-in 0.7s var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes swing-in {
+    0% { opacity: 0; transform: rotate(-9deg) translateY(-12px); }
+    60% { opacity: 1; transform: rotate(2deg); }
+    100% { opacity: 1; transform: rotate(-2deg); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-wine-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-wine-200);
+  }
+}
+
+/* Respect reduced-motion: keep content, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* On laptop and desktop screens, each home page section fills exactly one
+   screen below the 4rem header, with its content centred. Spacing shrinks on
+   short screens. Phones keep the normal scrolling layout. */
+@utility screen-fit {
+  @media (width >= 64rem) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - 4rem);
+    padding-block: clamp(1.25rem, 4svh, 3rem);
+  }
+}
+
+/* Dark theme for the whole site: the same tokens, swapped for dark surfaces. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #1f1a1e;
+  --color-canvas: #141114;
+  --color-ink: #f4eff2;
+  --color-text: #e6dfe3;
+  --color-muted: #a99fa6;
+  --color-line: #3a3238;
+  --color-wine-50: #35161f;
+  --color-wine-100: #4a1d2b;
+  --color-wine-200: #5c2537;
+  --color-wine-300: #8a3a55;
+  --color-wine-600: #b23d60;
+  --color-wine-700: #c24a6d;
+  --color-blush: #2a1a20;
+  --color-success: #4cc283;
+  --color-success-soft: #173826;
+  --color-warning: #e6a54a;
+  --color-warning-soft: #3a2a12;
+  --color-danger: #f0677f;
+  --color-danger-soft: #3d1820;
+  --color-info: #7aa7ee;
+  --color-info-soft: #172a45;
+}
+
+/* Yellow price tags keep dark text in the dark theme. */
+[data-theme="dark"] .bg-tag {
+  --color-ink: #171316;
+  --color-text: #292429;
+  --color-muted: #5b545c;
+}
