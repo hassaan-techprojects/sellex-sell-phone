@@ -14,21 +14,6 @@ const setup = () => ready || (ready = pool.query(`
     is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 `).catch(e => { ready = null; throw e; }));
 
-// Give every catalogue variant without a price a starting "get upto" of 21,800 to 33,600. Saved prices are never changed.
-let filled = 0;
-router.use(["/public-catalogue", "/catalogue", "/public-price"], async (req, res, next) => {
-  if (Date.now() - filled > 60000) {
-    filled = Date.now();
-    await pool.query(`INSERT INTO device_model_prices(brand,model,storage,get_upto,created_by,updated_by)
-      SELECT b.name,m.name,s.storage_label,21800+100*floor(random()*119),a.id,a.id
-      FROM device_catalog_brands b JOIN device_catalog_models m ON m.brand_id=b.id JOIN device_catalog_storages s ON s.model_id=m.id
-      CROSS JOIN (SELECT id FROM admin_users WHERE role='ADMIN' ORDER BY id LIMIT 1) a
-      WHERE NOT EXISTS(SELECT 1 FROM device_model_prices p WHERE p.brand=b.name AND p.model=m.name AND p.storage=s.storage_label)`)
-      .catch(e => console.error("Starting prices:", e.message));
-  }
-  next();
-});
-
 // Photos are optional, so older databases must allow them to be empty.
 let optional;
 router.use("/requests", async (req, res, next) => {
