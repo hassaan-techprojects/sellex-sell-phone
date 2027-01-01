@@ -47,7 +47,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 bg-black text-white">
       <Container className="flex h-16 items-center gap-6">
         <Link href="/" className="shrink-0" aria-label="SellEx home">
-          <Image src="/images/logo.jpg" alt="SellEx" width={120} height={30} priority className="h-7 w-auto" />
+          <Image src="/assets/images/logo.png" alt="SellEx" width={120} height={30} priority className="h-7 w-auto" />
         </Link>
 
         <nav aria-label="Main" className="hidden flex-1 md:block">
