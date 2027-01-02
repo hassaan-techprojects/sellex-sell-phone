@@ -333,7 +333,7 @@ function staffFields(body, { passwordRequired }) {
  if(name.length<2 || name.length>150) return { error:"Enter the full name." };
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return { error:"Enter a valid email address." };
  if(!/^[6-9]\d{9}$/.test(digits)) return { error:"Enter a valid 10-digit Indian mobile number." };
- if(passwordRequired || password) { if(typeof password!=="string" || password.length<12 || password.length>72) return { error:"Use a temporary password of 12 to 72 characters." }; }
+ if(passwordRequired || password) { if(typeof password!=="string" || password.length<8 || password.length>72) return { error:"Use a password of 8 to 72 characters." }; }
  // Photos arrive as small JPEG data URLs from the browser; null clears the photo.
  if(photo!==undefined && photo!==null && (typeof photo!=="string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo) || photo.length>200000)) return { error:"Choose a JPG, PNG or WebP photo under 150 KB." };
  return { name, email, mobile:"+91"+digits, password, photo };
