@@ -360,3 +360,42 @@
   }), { threshold: 0.15 });
   document.querySelectorAll(".hero-copy, .hero-visual, .section-heading, .process-card, .sellex-brand-card, .why-visual, .why-copy, .why-market-card, .about-inner, .faq-item, .contact-inner").forEach(el => observer.observe(el));
 })();
+
+
+// SELLEX FEATURE TIMELINE: scroll-driven active steps and reversible progress.
+(() => {
+  const timeline = document.getElementById("sellex-feature-timeline");
+  if (!timeline) return;
+  const steps = [...timeline.querySelectorAll("[data-timeline-step]")];
+  const progress = timeline.querySelector(".feature-timeline-progress");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let activeIndex = 0;
+  const setActive = (index) => {
+    activeIndex = Math.max(0, Math.min(steps.length - 1, index));
+    steps.forEach((step, i) => step.classList.toggle("is-active", i <= activeIndex));
+    timeline.style.setProperty("--timeline-progress", String(activeIndex / (steps.length - 1)));
+  };
+  if (!("IntersectionObserver" in window)) {
+    steps.forEach(step => step.classList.add("is-inview"));
+    setActive(steps.length - 1);
+    return;
+  }
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => entry.target.classList.toggle("is-inview", entry.isIntersecting));
+  }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+  steps.forEach(step => revealObserver.observe(step));
+  const activeObserver = new IntersectionObserver(() => {
+    const targetY = window.innerHeight * (window.matchMedia("(max-width: 767px)").matches ? 0.48 : 0.55);
+    let nearest = 0;
+    let distance = Infinity;
+    steps.forEach((step, i) => {
+      const rect = step.getBoundingClientRect();
+      const center = window.matchMedia("(max-width: 767px)").matches ? rect.top + Math.min(rect.height, 68) / 2 : rect.top + rect.height / 2;
+      const d = Math.abs(center - targetY);
+      if (d < distance) { distance = d; nearest = i; }
+    });
+    setActive(nearest);
+  }, { threshold: [0, .1, .25, .5, .75, 1], rootMargin: "-25% 0px -25% 0px" });
+  steps.forEach(step => activeObserver.observe(step));
+  if (reduced) steps.forEach(step => step.classList.add("is-inview"));
+})();
