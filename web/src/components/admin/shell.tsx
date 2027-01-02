@@ -261,6 +261,7 @@ function Nav({ pathname, isAdmin, collapsed }: { pathname: string; isAdmin: bool
           const link = (
             <Link
               href={item.href}
+              onClick={(event) => { if (isActive) { event.preventDefault(); window.location.reload(); } }}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex min-h-10 flex-1 items-center rounded-control text-sm font-medium transition-colors",
