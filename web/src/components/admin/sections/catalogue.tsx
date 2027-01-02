@@ -220,11 +220,11 @@ function ModelCard({
     if (!pendingPhoto || !m.model_id || savingPhoto) return;
     setSavingPhoto(true);
     try {
-      await post("/model-photo", { modelId: m.model_id, data: await whitePhoto(pendingPhoto) });
-      setPendingPhoto(null);
-      setImgOk(true);
-      notify("Model photo saved.");
-      run(async () => Promise.resolve(), "Catalogue refreshed.");
+      await run(async () => {
+        await post("/model-photo", { modelId: m.model_id, data: await whitePhoto(pendingPhoto) });
+        setPendingPhoto(null);
+        setImgOk(true);
+      }, "Model photo saved.");
     } catch (x) {
       notify((x as Error).message, true);
     } finally {
