@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useAdmin } from "../shell";
-import { dateTime, money, patch, post, useAdminData } from "../lib";
+import { dateTime, money, patch, post, useAdminData, useStatuses } from "../lib";
 import { ContactButtons, MoveDialog, needsDetails, STAGE_REASONS, STAGES, useStaffList, waitingFor, WaitingBadge, type MoveInput } from "../sales";
 import { Btn, Empty, ErrorNote, Input, Loading, Select, StatusPill, Textarea } from "../ui";
 import type { Device } from "./orders";
@@ -78,6 +78,7 @@ export function OrderDetail({ id }: { id: string }) {
   const router = useRouter();
   const { isAdmin, notify } = useAdmin();
   const staffList = useStaffList();
+  const { all: statuses } = useStatuses();
   const { data, error, loading, reload } = useAdminData<{ application: FullApplication }>(`/applications/${id}`, []);
   const a = data?.application;
   const [moveTo, setMoveTo] = useState<string | null>(null);
@@ -166,14 +167,19 @@ export function OrderDetail({ id }: { id: string }) {
       <section className="rounded-card border border-line bg-surface p-5 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-base font-bold text-ink">Stage</h2>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setMoveTo("Closed")}
-            className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", closed ? "bg-night text-white" : "border border-line text-muted hover:border-danger hover:text-danger")}
-          >
-            {closed ? "Closed" : "Close order"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={a.request_status} disabled={busy} onChange={(e) => moveToStage(e.target.value)} aria-label="Change application status" className="min-w-44">
+              {statuses.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+            </Select>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setMoveTo("Closed")}
+              className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", closed ? "bg-night text-white" : "border border-line text-muted hover:border-danger hover:text-danger")}
+            >
+              {closed ? "Closed" : "Close order"}
+            </button>
+          </div>
         </div>
         <ol className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {PATH.map((st, i) => {
@@ -232,28 +238,42 @@ export function OrderDetail({ id }: { id: string }) {
                 </div>
               ))}
             </div>
-            {ev.pricing && (
-              <div className="mt-4">
-                <p className="mb-2 text-sm font-semibold text-ink">
-                  Deductions: {Number(ev.pricing.percent || 0)}% off {money(ev.pricing.upto)}
-                </p>
-                {ev.pricing.applied?.length ? (
-                  <ul className="grid gap-1.5 text-sm">
-                    {ev.pricing.applied.map((x, i) => (
-                      <li key={i} className="flex justify-between gap-3 rounded-control border border-line px-3 py-2">
-                        <span>
-                          {x.label} <span className="text-muted">({x.answer})</span>
-                        </span>
-                        <span className="font-semibold text-danger">−{x.percent}%</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted">No deductions.</p>
-                )}
-              </div>
-            )}
+
           </Card>
+
+          {ev.pricing && (
+            <Card title="Deduction breakdown">
+              <div className="mb-4 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-control bg-canvas p-3">
+                  <p className="text-xs text-muted">Total deduction</p>
+                  <p className="mt-1 text-xl font-bold text-danger">{Number(ev.pricing.percent || 0)}%</p>
+                </div>
+                <div className="rounded-control bg-canvas p-3">
+                  <p className="text-xs text-muted">Base value</p>
+                  <p className="mt-1 text-xl font-bold text-ink">{money(ev.pricing.upto)}</p>
+                </div>
+                <div className="rounded-control bg-canvas p-3">
+                  <p className="text-xs text-muted">Final offer</p>
+                  <p className="mt-1 text-xl font-bold text-ink">{money(ev.pricing.price)}</p>
+                </div>
+              </div>
+              {ev.pricing.applied?.length ? (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {ev.pricing.applied.map((item, index) => (
+                    <li key={index} className="grid gap-2 rounded-control border border-line bg-surface p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="min-w-0 text-sm font-semibold leading-6 text-ink">{item.label}</span>
+                        <span className="shrink-0 rounded-full bg-danger-soft px-2.5 py-1 text-sm font-bold text-danger">−{item.percent}%</span>
+                      </div>
+                      <p className="text-sm leading-6 text-muted">Customer answer: {item.answer}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">No deductions were applied to this offer.</p>
+              )}
+            </Card>
+          )}
 
           <Card title="Phone photos">
             <div className="grid gap-3 sm:grid-cols-2">
