@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -20,6 +21,7 @@ type Lead = {
   views: number | null;
   converted_request_id?: number | null;
   converted_request?: string | null;
+  record_type?: "lead" | "application";
 };
 
 function inDateRange(created: string, mode: string, from: string, to: string) {
@@ -204,22 +206,22 @@ export function Crm() {
               <tr
                 key={r.id}
                 tabIndex={0}
-                onClick={() => router.push(`/admin/crm/${r.id}`)}
-                onKeyDown={(e) => e.key === "Enter" && router.push(`/admin/crm/${r.id}`)}
+                onClick={() => router.push(r.record_type === "application" ? "/admin/orders/" + r.id : "/admin/crm/" + r.id)}
+                onKeyDown={(e) => e.key === "Enter" && router.push(r.record_type === "application" ? "/admin/orders/" + r.id : "/admin/crm/" + r.id)}
                 className="cursor-pointer hover:bg-wine-50 focus-visible:bg-wine-50 focus-visible:outline-none"
-                aria-label={`Open lead: ${r.customer}, ${r.product}`}
+                aria-label={`Open ${r.record_type === "application" ? "application" : "visitor"}: ${r.customer}, ${r.product}`}
               >
                 <td>{dateOnly(r.created_at)}</td>
                 <td>
                   <strong className="block text-ink">{r.customer || "—"}</strong>
                   <small className="text-xs text-muted">{r.email}</small>
                 </td>
-                <td>{r.product || "—"}</td>
+                <td>{r.product || "—"}<small className="block text-xs text-muted">{r.record_type === "application" ? "Submitted application" : "Price viewed"}</small></td>
                 <td className="font-semibold">{r.amount === null || r.amount === undefined ? "—" : money(r.amount)}</td>
                 <td>
                   <StatusPill>{r.status}</StatusPill>
                 </td>
-                <td className="text-right text-sm font-semibold text-wine-600">Open →</td>
+                <td className="text-right text-sm font-semibold text-wine-600">{r.record_type === "application" ? "View application →" : "View visitor →"}</td>
               </tr>
             ))}
           </DataTable>
