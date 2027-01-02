@@ -117,7 +117,7 @@ export function Catalogue() {
                   {b.image ? (
                     // Brand logo paths come from the database.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={b.image} alt="" className="size-8 object-contain" />
+                    <img src={b.image} alt="" loading="lazy" decoding="async" className="size-8 object-contain" />
                   ) : (
                     <span className="size-8" />
                   )}
@@ -237,7 +237,7 @@ function ModelCard({
       <div className="flex flex-wrap items-center gap-3 p-3">
         {imgOk ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={m.model_image || `/api/admin/model-photo/${m.model_id}`} alt={m.model} className="size-14 rounded-control bg-canvas object-contain" onError={() => setImgOk(false)} />
+          <img src={m.model_image || `/api/admin/model-photo/${m.model_id}`} alt={m.model} loading="lazy" decoding="async" className="size-14 rounded-control bg-canvas object-contain" onError={() => setImgOk(false)} />
         ) : (
           <span className="grid size-14 place-items-center rounded-control bg-canvas text-xs text-muted">No photo</span>
         )}
