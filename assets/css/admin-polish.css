@@ -457,3 +457,7 @@ body.admin-body{background:#fff!important;color:#171417!important;font-family:"I
  .admin-shell.sidebar-collapsed .admin-nav button span:not(.nav-icon){display:none!important}
  .admin-shell.sidebar-collapsed .admin-sidebar-bottom button span,.admin-shell.sidebar-collapsed .admin-sidebar-bottom a span{display:none!important}
 }
+
+/* Sellex admin navigation uses a true black sidebar with wine active states. */
+.admin-sidebar{background:#000!important;color:#fff!important}
+.admin-nav button.active,.admin-nav button.active:hover{background:#3a202b!important;color:#fff!important}
