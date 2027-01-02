@@ -18,7 +18,6 @@ type Overview = {
 export function Dashboard() {
   const { refreshKey, staff } = useAdmin();
   const [period, setPeriod] = useState("30d");
-  const { active } = useStatuses([refreshKey]);
   const { data, error, loading, reload } = useAdminData<Overview>(`/overview?period=${period}`, [refreshKey]);
   const t = data?.totals ?? {};
 
@@ -35,7 +34,8 @@ export function Dashboard() {
     ["Average purchase price", money(t.average_purchase_price), "Per recorded purchase", "/admin/finance"],
     ["Conversion rate", Number(t.conversion_rate || 0).toFixed(1) + "%", "Purchased / active applications", "/admin/reports"],
   ];
-  // The status API includes disabled legacy statuses too, so historical orders remain discoverable.\n  const tiles = data?.statuses ?? [];
+  // The status API includes disabled legacy statuses too, so historical orders remain discoverable.
+  const tiles = data?.statuses ?? [];
 
   if (error) return <ErrorNote message={error} onRetry={reload} />;
 
