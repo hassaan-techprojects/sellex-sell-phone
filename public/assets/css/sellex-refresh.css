@@ -147,3 +147,10 @@ html body.admin-body .admin-sidebar .admin-nav button:hover:not(.active){backgro
  html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom button::before{font-size:18px;content:"⇥"}
  html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom a::before{font-size:18px;content:"↗"}
 }
+
+/* Keep Dashboard navigation icon below the sidebar expand/collapse control */
+@media(min-width:721px){
+ html body.admin-body .admin-shell.sidebar-collapsed #admin-sidebar .admin-nav{
+   padding-top:54px!important;
+ }
+}
