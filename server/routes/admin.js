@@ -8,6 +8,7 @@ const pool = require("../db");
 
 const { priceFor, validReport } = require("../price");
 const router = express.Router();
+const ORDER_STATUSES = ["New","Contacted","Interested","Not Interested","Pickup booked","Converted","Inspected","Expired","Purchased","Closed","RNR","Busy","Switch-Off","Reschedule","Price-Issue","Rejected","Connected","Device Issue"];
 const BUCKET = process.env.S3_BUCKET || "uploads";
 const MAX_FILE = 1024 * 1024;
 const upload = multer({
@@ -190,7 +191,7 @@ router.get("/overview", requireStaff, async (req, res) => {
       (SELECT COALESCE(SUM(purchase_price),0) FROM sell_purchases) purchase_spend,
       (SELECT COALESCE(AVG(purchase_price),0) FROM sell_purchases) average_purchase_price,
       (SELECT CASE WHEN COUNT(*)=0 THEN 0 ELSE ROUND(100.0*COUNT(*) FILTER (WHERE request_status='Purchased')/COUNT(*),1) END FROM sell_requests WHERE archived_at IS NULL) conversion_rate`),
-    pool.query("SELECT s.name,COUNT(r.id)::int count FROM sell_request_statuses s LEFT JOIN sell_requests r ON r.request_status=s.name AND r.archived_at IS NULL "+periodSql+" GROUP BY s.id ORDER BY s.sort_order,s.name"),
+    pool.query("WITH canonical AS (SELECT name,sort_order FROM unnest($1::text[]) WITH ORDINALITY AS x(name,sort_order)) SELECT canonical.name,COUNT(r.id)::int count FROM canonical LEFT JOIN sell_requests r ON r.request_status=canonical.name AND r.archived_at IS NULL "+periodSql+" GROUP BY canonical.name,canonical.sort_order ORDER BY canonical.sort_order",[ORDER_STATUSES]),
     pool.query(`SELECT r.id,r.request_id,r.request_status,r.created_at,r.quoted_price,r.evaluation_summary->'pricing'->>'upto' AS get_upto,r.device_details,c.full_name,c.mobile_number,c.email FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL ${periodSql} ORDER BY r.created_at DESC LIMIT 8`),
     pool.query("SELECT COUNT(*)::int total,COUNT(*) FILTER (WHERE created_at >= now()-interval '30 days')::int recent FROM customers")
   ]);
@@ -239,8 +240,8 @@ router.get("/applications/:id", requireStaff, async (req, res) => {
 router.patch("/applications/:id/status", requireStaff, async (req, res) => {
   const status = String(req.body.status || "").trim();
   const reason = String(req.body.reason || "").trim().slice(0,2000);
-  const allowed = await pool.query("SELECT name FROM sell_request_statuses WHERE name=$1 AND is_active=true",[status]);
-  if (!allowed.rows[0]) return res.status(400).json({ success: false, message: "Select an active status." });
+  const allowed = ORDER_STATUSES.includes(status) || (await pool.query("SELECT name FROM sell_request_statuses WHERE name=$1 AND is_active=true",[status])).rows[0];
+  if (!allowed) return res.status(400).json({ success: false, message: "Select an available status." });
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -264,7 +265,10 @@ router.post("/applications/:id/notes", requireStaff, async (req, res) => {
 
 router.get("/statuses", requireStaff, async (req,res) => {
  const r=await pool.query("SELECT * FROM sell_request_statuses ORDER BY sort_order,name");
- res.json({success:true,statuses:r.rows});
+ const byName=new Map(r.rows.map(row=>[row.name,row]));
+ const canonical=ORDER_STATUSES.map((name,index)=>({...(byName.get(name)||{}),id:byName.get(name)?.id??-(index+1),name,is_active:true,is_system:true,sort_order:index+1}));
+ const custom=r.rows.filter(row=>row.is_active&&!ORDER_STATUSES.includes(row.name));
+ res.json({success:true,statuses:[...canonical,...custom]});
 });
 router.post("/statuses", requireAdmin, async (req,res) => {
  const name=String(req.body.name||"").trim().slice(0,60);
