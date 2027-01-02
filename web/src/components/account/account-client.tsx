@@ -15,6 +15,7 @@ type SellRequest = {
   request_id: string;
   device_details?: { brand?: string; model?: string; storage?: string; area?: string; pincode?: string };
   quoted_price?: string | number | null;
+  evaluation_summary?: { pricing?: { upto?: number | string | null } } | null;
   final_price?: string | number | null;
   request_status: string;
   pickup_at?: string | null;
@@ -176,7 +177,8 @@ function Requests({ requests, error, onRetry }: { requests: SellRequest[] | null
           {requests.map((r) => {
             const s = STATUS[r.request_status] ?? { label: r.request_status, note: "", tone: "neutral" as const };
             const d = r.device_details ?? {};
-            const price = r.final_price ?? r.quoted_price;
+            const bestPrice = r.final_price ?? r.quoted_price;
+            const uptoPrice = r.evaluation_summary?.pricing?.upto;
             return (
               <li key={r.request_id} className="rounded-control border border-line p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -204,12 +206,10 @@ function Requests({ requests, error, onRetry }: { requests: SellRequest[] | null
                       s.note
                     )}
                   </p>
-                  {price !== null && price !== undefined && (
-                    <p className="text-right">
-                      <span className="block text-xs text-muted">{r.final_price ? "Final price" : "Your offer"}</span>
-                      <strong className="font-display text-lg text-ink">{formatINR(Number(price))}</strong>
-                    </p>
-                  )}
+                  <div className="flex flex-wrap gap-5 text-right">
+                    {uptoPrice !== null && uptoPrice !== undefined && <p><span className="block text-xs text-muted">Get up to</span><strong className="font-display text-lg text-ink">{formatINR(Number(uptoPrice))}</strong></p>}
+                    {bestPrice !== null && bestPrice !== undefined && <p><span className="block text-xs text-muted">Your best price</span><strong className="font-display text-lg text-ink">{formatINR(Number(bestPrice))}</strong></p>}
+                  </div>
                 </div>
               </li>
             );
