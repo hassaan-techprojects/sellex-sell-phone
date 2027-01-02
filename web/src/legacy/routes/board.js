@@ -102,10 +102,14 @@ router.get("/sell-visitors", requireStaff, canSeeVisitors, async (req, res) => {
 });
 
 router.patch("/applications/:id/status", (req, res, next) => /^L\d+$/.test(req.params.id) ? next() : next("route"), requireStaff, canSeeVisitors, async (req, res) => {
-  const status = String(req.body.status || "");
-  if (!LEAD_STATUSES.includes(status) || status === "Converted") return res.status(400).json({ success: false, message: "Choose a lead status." });
-  await pool.query("UPDATE sell_leads SET status=$1 WHERE id=$2 AND converted_request_id IS NULL", [status, req.params.id.slice(1)]);
-  res.json({ success: true });
+  const status = String(req.body.status || "").trim();
+  const configured = await pool.query("SELECT name FROM sell_request_statuses WHERE name=$1", [status]);
+  if ((!LEAD_STATUSES.includes(status) && !configured.rows[0]) || status === "Converted") {
+    return res.status(400).json({ success: false, message: "Choose an available status. Use Convert to order to mark a lead as converted." });
+  }
+  const updated = await pool.query("UPDATE sell_leads SET status=$1 WHERE id=$2 AND converted_request_id IS NULL RETURNING id", [status, req.params.id.slice(1)]);
+  if (!updated.rows[0]) return res.status(404).json({ success: false, message: "Visitor lead not found or already converted." });
+  res.json({ success: true, status });
 });
 
 router.get("/leads/:id", requireStaff, canSeeVisitors, async (req, res) => {
@@ -115,7 +119,9 @@ router.get("/leads/:id", requireStaff, canSeeVisitors, async (req, res) => {
       c.id customer_pk,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,c.created_at customer_since
     FROM sell_leads l JOIN customers c ON c.id=l.customer_id LEFT JOIN sell_requests cr ON cr.id=l.converted_request_id WHERE l.id=$1`, [id]);
   if (!r.rows[0]) return res.status(404).json({ success: false, message: "Lead not found." });
-  res.json({ success: true, lead: r.rows[0], statuses: LEAD_STATUSES });
+  const configured = await pool.query("SELECT name FROM sell_request_statuses ORDER BY sort_order,name");
+  const statuses = [...new Set([...LEAD_STATUSES, ...configured.rows.map(x => x.name)])];
+  res.json({ success: true, lead: r.rows[0], statuses });
 });
 
 // Turn a lead into a sell request (an order) so it enters the sales stages.
