@@ -83,6 +83,7 @@ async function Models({ brandName, brandSlug }: { brandName: string; brandSlug: 
         image: modelImage(m.image_url, brandName, m.name),
         series: m.series,
         storageCount: m.storages.length,
+        getUpto: m.get_upto,
       }))}
     />
   );
