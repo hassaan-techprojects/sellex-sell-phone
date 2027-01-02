@@ -50,7 +50,7 @@ export function Followups() {
   const [busy, setBusy] = useState(false);
   const [when, setWhen] = useState("all");
   useEffect(() => {
-    if (searchParams.get("filter") === "overdue") {
+    if (searchParams?.get("filter") === "overdue") {
       setFilter("PENDING");
       setWhen("overdue");
     }
