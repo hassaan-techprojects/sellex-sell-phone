@@ -8,7 +8,7 @@ import { Btn, DataTable, Empty, Input, Label, Panel, Select } from "../ui";
 const COLUMNS: [string, string][] = [
   ["request_id", "Request ID"], ["request_status", "Status"], ["created_at", "Submitted"], ["quoted_price", "Quoted price"],
   ["final_price", "Final price"], ["customer_id", "Customer ID"], ["full_name", "Customer name"], ["mobile_number", "Mobile"],
-  ["email", "Email"], ["city", "City"], ["brand", "Brand"], ["model", "Model"], ["storage", "Storage"], ["area", "Area"],
+  ["email", "Email"], ["city", "City"], ["customer_created_at", "Customer since"], ["phone_verified", "Phone verified"], ["brand", "Brand"], ["model", "Model"], ["storage", "Storage"], ["area", "Area"],
   ["pincode", "PIN code"], ["overall_answers", "Overall answers"], ["physical_answers", "Physical answers"],
   ["functional_issues", "Functional issues"], ["warranty", "Warranty"], ["has_fault", "Fault reported"],
 ];
