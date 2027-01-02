@@ -126,7 +126,7 @@ export function buildReport(a: Answers): [string, string, string][] {
       ([q], i) => ["Overall condition", q, a.overall.find((x) => x.index === i)?.answer || "Not answered"] as [string, string, string]
     ),
     ...PHYSICAL_GROUPS.map((g) => ["Physical condition", g.title, a.physical[g.key] || "Not answered"] as [string, string, string]),
-    ...FUNCTIONAL_OPTIONS.map(([key, label]) => ["Functional issue", label, yes(a.functional.includes(key) || (key === "battery" && /^\\d+$/.test(a.batteryHealth) && Number(a.batteryHealth) <= 83))] as [string, string, string]),
+    ...FUNCTIONAL_OPTIONS.map(([key, label]) => ["Functional issue", label, yes(a.functional.includes(key) || (key === "battery" && /^\d+$/.test(a.batteryHealth) && Number(a.batteryHealth) <= 83))] as [string, string, string]),
     ["Warranty", "Age of the mobile", age],
     ...ACCESSORIES.map(([key, label]) => ["Accessories", label, yes(a.accessories.includes(key))] as [string, string, string]),
   ];
