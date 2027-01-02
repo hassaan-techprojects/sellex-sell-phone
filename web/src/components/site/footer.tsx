@@ -38,7 +38,8 @@ export function SiteFooter() {
       </Container>
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-2 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <p>© SellEx. All rights reserved.</p>
+          <p>© 2027 Sellex. All rights reserved.</p>
+          <p>Designed &amp; Developed By <a href="https://www.zelrus.in/" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">Zelrus Technologies</a></p>
           <p>Doorstep pickup available in Bengaluru Urban.</p>
         </Container>
       </div>
