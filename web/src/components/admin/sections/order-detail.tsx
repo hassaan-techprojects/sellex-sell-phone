@@ -243,7 +243,7 @@ export function OrderDetail({ id }: { id: string }) {
 
           {ev.pricing && (
             <Card title="Deduction breakdown">
-              <div className="mb-4 grid gap-3 sm:grid-cols-3">
+              <div className="mb-5 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-control bg-canvas p-3">
                   <p className="text-xs text-muted">Total deduction</p>
                   <p className="mt-1 text-xl font-bold text-danger">{Number(ev.pricing.percent || 0)}%</p>
@@ -258,14 +258,14 @@ export function OrderDetail({ id }: { id: string }) {
                 </div>
               </div>
               {ev.pricing.applied?.length ? (
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="grid gap-3">
                   {ev.pricing.applied.map((item, index) => (
-                    <li key={index} className="grid gap-2 rounded-control border border-line bg-surface p-4">
+                    <li key={index} className="grid gap-3 rounded-control border border-line bg-surface p-5">
                       <div className="flex items-start justify-between gap-3">
-                        <span className="min-w-0 text-sm font-semibold leading-6 text-ink">{item.label}</span>
-                        <span className="shrink-0 rounded-full bg-danger-soft px-2.5 py-1 text-sm font-bold text-danger">−{item.percent}%</span>
+                        <span className="min-w-0 text-base font-semibold leading-7 text-ink">{item.label}</span>
+                        <span className="shrink-0 rounded-full bg-danger-soft px-3 py-1.5 text-base font-bold text-danger">−{item.percent}%</span>
                       </div>
-                      <p className="text-sm leading-6 text-muted">Customer answer: {item.answer}</p>
+                      <p className="text-base leading-7 text-muted">Customer answer: {item.answer}</p>
                     </li>
                   ))}
                 </ul>
