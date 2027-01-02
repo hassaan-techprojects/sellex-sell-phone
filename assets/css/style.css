@@ -3333,3 +3333,149 @@ a.sellex-brand-card{cursor:pointer}
     line-height: 1.35;
   }
 }
+
+
+/* SELLEX MOBILE LAYOUT FIXES — 2027-01 */
+@media (max-width: 768px) {
+  /* Keep the footer brand links balanced in two columns. */
+  .site-footer .quick-links-grid,
+  .quick-links-column .quick-links-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
+    column-gap: 18px;
+    row-gap: 14px;
+    width: 100%;
+  }
+  .quick-links-grid > a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+
+  /* The signed-in account shares the compact search row. */
+  body .site-header .header-actions > .header-search {
+    order: 4;
+    flex: 1 1 0%;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: 42px;
+  }
+  body .site-header .header-actions > .account-button.signed-in {
+    order: 5;
+    display: inline-flex !important;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 56%;
+    min-width: 0;
+    height: 42px;
+    min-height: 42px;
+    margin: 0;
+    padding: 7px 10px;
+    justify-content: flex-start;
+    gap: 7px;
+    white-space: nowrap;
+    border-radius: 10px;
+  }
+  body .site-header .header-actions > .account-button.signed-in svg {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+  }
+  body .site-header .header-actions > .account-button.signed-in span {
+    display: block !important;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  /* Reduce the gap before FAQs and keep each question aligned. */
+  .faq-section {
+    gap: 16px !important;
+  }
+  .faq-list,
+  .faq-item,
+  .faq-question {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .faq-item { margin-inline: 0 !important; }
+
+  /* Keep the contact action inside its maroon panel. */
+  .contact-section { overflow: hidden; }
+  .contact-inner {
+    width: calc(100% - 32px);
+    max-width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .contact-inner > div { width: 100%; min-width: 0; }
+  .contact-inner > .light-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  /* Equal card widths and complete, consistently aligned feature images. */
+  .process-grid,
+  .why-market-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+    gap: 16px;
+  }
+  .process-card,
+  .why-market-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0 !important;
+    align-self: stretch;
+  }
+  .process-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .process-card .card-top { width: 100%; }
+  .why-market-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .why-card-copy { width: 100%; }
+  .why-human-image {
+    width: 100%;
+    flex: 0 0 auto;
+    height: clamp(220px, 66vw, 310px);
+    min-height: 0;
+    background-size: contain !important;
+    background-position: center bottom !important;
+    background-repeat: no-repeat !important;
+    background-color: #fff;
+  }
+}
+@media (max-width: 380px) {
+  body .site-header .header-actions > .account-button.signed-in {
+    max-width: 52%;
+    padding-inline: 7px;
+  }
+  .quick-links-grid { column-gap: 12px; }
+}
