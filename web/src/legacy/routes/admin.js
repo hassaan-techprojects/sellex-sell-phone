@@ -419,7 +419,7 @@ router.get("/export", requireStaff, async (req,res) => {
  const allowed={
   request_id:"Request ID",request_status:"Status",created_at:"Submitted",
   quoted_price:"Quoted price",final_price:"Final price",customer_id:"Customer ID",
-  full_name:"Customer name",mobile_number:"Mobile",email:"Email",city:"City",
+  full_name:"Customer name",mobile_number:"Mobile",email:"Email",city:"City",customer_created_at:"Customer since",phone_verified:"Phone verified",
   brand:"Brand",model:"Model",storage:"Storage",area:"Area",pincode:"PIN code",
   overall_answers:"Overall answers",physical_answers:"Physical answers",
   functional_issues:"Functional issues",warranty:"Warranty",has_fault:"Fault reported"
@@ -432,8 +432,8 @@ router.get("/export", requireStaff, async (req,res) => {
  if(req.query.request_id){values.push(String(req.query.request_id).slice(0,80));where+=` AND r.request_id=$${values.length}`;}
  if(req.query.from && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from))){values.push(req.query.from);where+=` AND r.created_at >= $${values.length}::date`;}
  if(req.query.to && /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.to))){values.push(req.query.to);where+=` AND r.created_at < ($${values.length}::date + interval '1 day')`;}
- const result=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,r.device_details,r.evaluation_summary FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 10000`,values);
- const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city??null,brand:d.brand??null,model:d.model??null,storage:d.storage??null,area:d.area??null,pincode:d.pincode??null,overall_answers:e.overallAnswers??e.overallQuestions??null,physical_answers:e.physicalAnswers??e.physicalGroups??null,functional_issues:e.functionalIssues??null,warranty:e.warranty??null,has_fault:e.hasFault===undefined?null:Boolean(e.hasFault)};});
+ const result=await pool.query(`SELECT r.request_id,r.request_status,r.created_at,r.quoted_price,r.final_price,c.customer_id,c.full_name,c.mobile_number,c.email,c.city,c.created_at AS customer_created_at,c.phone_verified,r.device_details,r.evaluation_summary FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE ${where} ORDER BY r.created_at DESC LIMIT 10000`,values);
+ const rows=result.rows.map(x=>{const d=x.device_details||{},e=x.evaluation_summary||{};return {request_id:x.request_id,request_status:x.request_status,created_at:x.created_at,quoted_price:x.quoted_price,final_price:x.final_price,customer_id:x.customer_id,full_name:x.full_name,mobile_number:x.mobile_number,email:x.email,city:x.city??null,customer_created_at:x.customer_created_at,phone_verified:x.phone_verified,brand:d.brand??null,model:d.model??null,storage:d.storage??null,area:d.area??null,pincode:d.pincode??null,overall_answers:e.overallAnswers??e.overallQuestions??null,physical_answers:e.physicalAnswers??e.physicalGroups??null,functional_issues:e.functionalIssues??null,warranty:e.warranty??null,has_fault:e.hasFault===undefined?null:Boolean(e.hasFault)};});
  if(format==="json") return res.json({success:true,columns,rows:rows.map(row=>Object.fromEntries(columns.map(k=>[k,row[k]])))});
  if(format==="csv"){
   const cell=v=>'"'+String(typeof v==="object"&&v!==null?JSON.stringify(v):v??"").replace(/"/g,'""')+'"';
