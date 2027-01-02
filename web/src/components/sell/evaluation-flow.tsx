@@ -27,6 +27,7 @@ type Stage = "overall" | "physical" | "battery" | "functional" | "warranty" | "a
 const STAGES: { key: Stage; label: string }[] = [
   { key: "overall", label: "Overall" },
   { key: "physical", label: "Physical" },
+  { key: "battery", label: "Battery" },
   { key: "functional", label: "Functional" },
   { key: "warranty", label: "Warranty" },
 ];
@@ -96,7 +97,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
           <div className="mb-8">
             <div className="flex items-center justify-between text-sm">
               <span className="font-semibold text-wine-700">
-                Step {stageIndex + 1} of 4 · {STAGES[stageIndex].label} condition
+                Step {stageIndex + 1} of {STAGES.length} · {STAGES[stageIndex].label} condition
               </span>
               <span className="text-muted">{Math.round(progress)}%</span>
             </div>
