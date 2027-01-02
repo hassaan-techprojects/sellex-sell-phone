@@ -114,8 +114,8 @@ export function Orders() {
       {view === "list" && (
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <StatusTile label="All" count={everything.data?.applications.length ?? "…"} color="#171316" active={!status} onClick={() => setParam("status", "")} />
-          {STAGES.map((s, i) => (
-            <StatusTile key={s} label={s} count={counts[s] || 0} color={statusColor(i)} active={status === s} onClick={() => setParam("status", s)} />
+          {statuses.map((s, i) => (
+            <StatusTile key={s.id} label={s.name} count={counts[s.name] || 0} color={statusColor(i)} active={status === s.name} onClick={() => setParam("status", s.name)} />
           ))}
         </div>
       )}
@@ -152,8 +152,8 @@ export function Orders() {
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search request ID, customer ID, name, phone, Gmail or model" aria-label="Search orders" />
           <Select value={view === "board" ? "" : status} disabled={view === "board"} onChange={(e) => setParam("status", e.target.value)} aria-label="Stage">
             <option value="">All stages</option>
-            {STAGES.map((s) => (
-              <option key={s}>{s}</option>
+            {statuses.map((s) => (
+              <option key={s.id} value={s.name}>{s.name}</option>
             ))}
           </Select>
           <Select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label="Owner">
