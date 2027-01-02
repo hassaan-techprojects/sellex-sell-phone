@@ -49,3 +49,101 @@ table td { border-color: #edf1f6; }
   .admin-form-grid { grid-template-columns: 1fr !important; }
   .report-filters { grid-template-columns: 1fr !important; }
 }
+
+/* FINAL SIDEBAR OVERRIDES — black rail, scrollable navigation, consistent icon alignment */
+html body.admin-body #admin-sidebar,
+html body.admin-body .admin-sidebar,
+html body.admin-body .admin-shell > aside.admin-sidebar{
+  background:#000!important;
+  background-image:none!important;
+  color:#fff!important;
+  border-right:1px solid #242124!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#6f6a6d #000;
+}
+html body.admin-body .admin-sidebar::-webkit-scrollbar{width:6px}
+html body.admin-body .admin-sidebar::-webkit-scrollbar-track{background:#000}
+html body.admin-body .admin-sidebar::-webkit-scrollbar-thumb{background:#5a5558;border-radius:8px}
+html body.admin-body .admin-sidebar .admin-nav{display:grid!important;align-content:start!important;gap:5px!important;min-height:max-content}
+html body.admin-body .admin-sidebar .admin-nav>button,
+html body.admin-body .admin-sidebar .admin-nav .nav-parent,
+html body.admin-body .admin-sidebar .admin-nav-section-items>button{
+  display:flex!important;
+  align-items:center!important;
+  min-height:44px!important;
+  box-sizing:border-box!important;
+}
+html body.admin-body .admin-sidebar .nav-icon{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  min-width:24px!important;
+  height:24px!important;
+  line-height:1!important;
+  margin:0!important;
+}
+html body.admin-body .admin-sidebar .nav-icon svg{width:19px!important;height:19px!important;display:block}
+html body.admin-body .admin-sidebar .admin-nav button.active,
+html body.admin-body .admin-sidebar .admin-nav button.active:hover{background:#3a202b!important;color:#fff!important}
+html body.admin-body .admin-sidebar .admin-nav button:hover:not(.active){background:#211d20!important;color:#fff!important}
+
+/* Collapsed desktop rail: no Sellex logo, evenly aligned icons. */
+@media(min-width:721px){
+ html body.admin-body .admin-shell.sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)!important}
+ html body.admin-body .admin-shell.sidebar-collapsed #admin-sidebar{
+   width:76px!important;min-width:76px!important;max-width:76px!important;
+   padding:18px 8px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-brand{display:none!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-profile{
+   justify-content:center!important;padding:10px 0 14px!important;gap:0!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-profile>div:not(.admin-avatar){display:none!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav-section-toggle{display:none!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav-section{margin:4px 0!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav button,
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom button,
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom a{
+   justify-content:center!important;gap:0!important;padding:10px 0!important;
+   min-height:44px!important;width:100%!important;font-size:0!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav button .nav-icon{
+   flex:0 0 24px!important;width:24px!important;min-width:24px!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav button span:not(.nav-icon){display:none!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-parent{
+   position:relative!important;justify-content:center!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-parent .nav-chevron{
+   display:block!important;position:absolute!important;right:1px!important;top:50%!important;
+   transform:translateY(-50%)!important;margin:0!important;font-size:12px!important;
+   line-height:1!important;color:#fff!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu{
+   display:none!important;padding:5px 0 8px!important;gap:4px!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu:not(.is-collapsed){
+   display:grid!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu button{
+   justify-content:center!important;min-height:36px!important;font-size:0!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu button .nav-icon{display:none!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu button::after{
+   content:attr(aria-label);font-size:0!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu button,
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-nav .nav-submenu #status-nav button{
+   overflow:hidden!important;white-space:nowrap!important;
+ }
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom{margin-top:18px!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom button,
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom a{font-size:0!important}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom button::before{font-size:18px;content:"⇥"}
+ html body.admin-body .admin-shell.sidebar-collapsed .admin-sidebar-bottom a::before{font-size:18px;content:"↗"}
+}
