@@ -200,6 +200,8 @@ function ModelCard({
 }) {
   const [open, setOpen] = useState(false);
   const [imgOk, setImgOk] = useState(true);
+  const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
+  const [savingPhoto, setSavingPhoto] = useState(false);
   const keys = variants.map(variantKey);
   const allOn = keys.length > 0 && keys.every((k) => selected.has(k));
   const priced = variants.filter((v) => v.get_upto !== null).length;
@@ -214,9 +216,20 @@ function ModelCard({
     }, "Storage added.");
   };
 
-  const uploadPhoto = async (file?: File) => {
-    if (!file || !m.model_id) return;
-    run(async () => post("/model-photo", { modelId: m.model_id, data: await whitePhoto(file) }), "Model photo saved.");
+  const savePhoto = async () => {
+    if (!pendingPhoto || !m.model_id || savingPhoto) return;
+    setSavingPhoto(true);
+    try {
+      await post("/model-photo", { modelId: m.model_id, data: await whitePhoto(pendingPhoto) });
+      setPendingPhoto(null);
+      setImgOk(true);
+      notify("Model photo saved.");
+      run(async () => Promise.resolve(), "Catalogue refreshed.");
+    } catch (x) {
+      notify((x as Error).message, true);
+    } finally {
+      setSavingPhoto(false);
+    }
   };
 
   return (
@@ -258,10 +271,21 @@ function ModelCard({
             </Btn>
             <Btn onClick={() => onToggle("model", m.model_id, m.model_active)}>{m.model_active ? "Disable model" : "Enable model"}</Btn>
             {isAdmin && (
-              <label className="inline-flex min-h-9 cursor-pointer items-center rounded-control border border-line px-3.5 text-sm font-semibold hover:bg-wine-50">
-                Add photo
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => uploadPhoto(e.target.files?.[0])} />
-              </label>
+              <>
+                <label className="inline-flex min-h-9 cursor-pointer items-center rounded-control border border-line px-3.5 text-sm font-semibold hover:bg-wine-50">
+                  {pendingPhoto ? "Change selected photo" : "Add photo"}
+                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPendingPhoto(e.target.files?.[0] ?? null)} />
+                </label>
+                {pendingPhoto && (
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                    <span className="max-w-40 truncate">{pendingPhoto.name}</span>
+                    <Btn tone="primary" disabled={savingPhoto} onClick={savePhoto}>
+                      {savingPhoto ? "Saving…" : "Save image"}
+                    </Btn>
+                    <Btn disabled={savingPhoto} onClick={() => setPendingPhoto(null)}>Cancel</Btn>
+                  </span>
+                )}
+              </>
             )}
           </div>
 
