@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Columns3, List } from "lucide-react";
 import { useAdmin } from "../shell";
-import { adminApi, dateTime, downloadCsv, statusColor, text, useAdminData, useDebounced } from "../lib";
+import { adminApi, dateTime, downloadCsv, statusColor, text, useAdminData, useDebounced, useStatuses } from "../lib";
 import { PipelineBoard } from "../pipeline-board";
 import { ContactButtons, STAGES, waitingFor, WaitingBadge } from "../sales";
 import { Btn, BtnLink, DataTable, Empty, ErrorNote, Input, Loading, Panel, Select, StatusPill, StatusTile } from "../ui";
@@ -35,6 +35,7 @@ const deviceName = (d?: Device) => [d?.brand, d?.model, d?.storage].filter(Boole
 
 export function Orders() {
   const { refreshKey } = useAdmin();
+  const { all: statuses } = useStatuses([refreshKey]);
   const router = useRouter();
   const pathname = usePathname() ?? "/admin/orders";
   const params = useSearchParams();
@@ -111,7 +112,7 @@ export function Orders() {
   return (
     <>
       {view === "list" && (
-        <div className="grid gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <StatusTile label="All" count={everything.data?.applications.length ?? "…"} color="#171316" active={!status} onClick={() => setParam("status", "")} />
           {STAGES.map((s, i) => (
             <StatusTile key={s} label={s} count={counts[s] || 0} color={statusColor(i)} active={status === s} onClick={() => setParam("status", s)} />
@@ -227,7 +228,7 @@ export function Orders() {
                   <ContactButtons compact mobile={x.mobile_number} name={x.full_name} requestId={x.request_id} device={deviceName(x.device_details)} />
                 </td>
                 <td>
-                  <Btn onClick={() => router.push(`/admin/orders/${x.id}`)}>View details</Btn>
+                  <Btn onClick={() => router.push(`/admin/orders/${x.id}`)}>View application</Btn>
                 </td>
               </tr>
             ))}
