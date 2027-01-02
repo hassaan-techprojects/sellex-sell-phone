@@ -22,8 +22,10 @@ Use the Neon CLI `neon env pull` after linking/checking out the intended branch 
 Apply the migration to the intended Neon branch before enabling the dashboard:
 ```sh
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f server/migrations/001_admin_crm.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f server/migrations/011_sales_stages.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f server/migrations/012_restore_full_order_statuses.sql
 ```
-The migration is additive and repeatable. It has already been applied and verified on the isolated Neon development branch `sellex-admin-crm-development`. The production branch has not been changed.
+The migrations are additive and repeatable. Migration 012 restores the full 18-status workflow and normalizes current legacy statuses. Apply it to the exact Neon branch used by the Sellex dashboard before expecting the complete status list to appear. Do not run it against a different branch by mistake.
 
 ## First Admin account
 There is no public Admin registration route. After the migration is applied and the private database URL is configured, set these environment values locally:
