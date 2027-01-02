@@ -63,7 +63,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
   useEffect(() => {
     if (!restored) return;
     sessionStorage.setItem(storageKey, JSON.stringify({ stage, answers } satisfies Saved));
-  }, [restored, stage, overallIndex, answers, storageKey]);
+  }, [restored, stage, answers, storageKey]);
 
   // Move focus to the new question so screen readers announce it.
   const go = useCallback((next: Stage) => {
