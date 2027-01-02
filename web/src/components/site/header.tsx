@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -45,7 +46,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-black text-white">
-      <Container className="flex h-16 items-center gap-6">
+      <Container className="flex h-16 items-center gap-2 md:gap-6">
         <Link href="/" className="shrink-0" aria-label="SellEx home">
           <Image src="/assets/images/logo.png" alt="SellEx" width={120} height={30} priority className="h-7 w-auto" />
         </Link>
@@ -72,7 +73,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           {account === undefined ? (
             <span className="hidden h-9 w-24 sm:block" aria-hidden />
           ) : account ? (
@@ -84,10 +85,18 @@ export function SiteHeader() {
               Login / Sign up
             </Link>
           )}
+          {account && (
+            <Link href="/account" className="flex h-10 max-w-28 items-center gap-1.5 rounded-full border border-white/20 px-2.5 text-sm font-semibold sm:hidden">
+              <UserRound className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{firstName}</span>
+            </Link>
+          )}
           <ThemeToggle className="rounded-full text-white/85 hover:bg-white/10 hover:text-white" />
-          <Link href="/sell" className={buttonClass("primary", "md", "hidden min-h-10 sm:inline-flex")}>
-            Sell Phone
-          </Link>
+          <span className="hidden sm:inline-flex">
+            <Link href="/sell" className={buttonClass("primary", "md", "min-h-10 whitespace-nowrap")}>
+              Sell Phone
+            </Link>
+          </span>
           <button
             type="button"
             className="grid size-10 place-items-center rounded-full hover:bg-white/10 md:hidden"

@@ -1,5 +1,6 @@
 "use client";
 
+import { CommandSearch } from "./command-search";
 import {
   CalendarClock, ChartColumn, ClipboardList, Handshake, History, LayoutDashboard, LogOut, Menu,
   Package, PanelLeftClose, PanelLeftOpen, UserCog, ShieldCheck, ShoppingBag, Smartphone, ToggleLeft,
@@ -220,6 +221,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <ThemeToggle className="rounded-control text-ink hover:bg-wine-50" />
               <ProfileMenu staff={value.staff} onSignOut={signOut} />
             </div>
+            <CommandSearch />
           </header>
           {toast && (
             <div

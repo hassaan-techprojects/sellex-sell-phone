@@ -1,0 +1,51 @@
+/* SellEx visual refresh foundation — replaces the wine palette with a calm navy/blue system. */
+:root {
+  --sx-ink: #172033;
+  --sx-muted: #64748b;
+  --sx-border: #e2e8f0;
+  --sx-surface: #ffffff;
+  --sx-canvas: #f5f7fb;
+  --sx-navy: #111c31;
+  --sx-blue: #2563eb;
+  --sx-blue-hover: #1d4ed8;
+  --sx-success: #15803d;
+  --sx-warning: #b45309;
+  --sx-danger: #b91c1c;
+  --sx-radius: 14px;
+  --sx-shadow: 0 8px 28px rgba(15, 23, 42, .06);
+}
+html { scroll-behavior: smooth; }
+body { color: var(--sx-ink); }
+.admin-shell, .admin-layout { background: var(--sx-canvas); }
+#admin-sidebar, .admin-sidebar { background: var(--sx-navy) !important; color: #f8fafc; }
+.admin-profile { border-color: rgba(255,255,255,.12) !important; }
+.admin-profile strong { color: #fff !important; }
+.admin-profile small { color: #b8c5d8 !important; }
+.admin-nav button.active, .admin-nav button[aria-current="page"] { background: rgba(59,130,246,.2) !important; color: #fff !important; border-color: rgba(96,165,250,.35) !important; }
+.admin-nav button:hover { background: rgba(148,163,184,.14) !important; }
+.admin-panel, .admin-card, .permission-card { background: var(--sx-surface); border: 1px solid var(--sx-border); border-radius: var(--sx-radius); box-shadow: var(--sx-shadow); }
+.admin-panel { padding: clamp(16px, 2.4vw, 26px); }
+.admin-panel h2, .panel-heading h2 { color: var(--sx-ink); letter-spacing: -.025em; }
+.panel-heading > div > span { color: var(--sx-blue) !important; font-weight: 700; letter-spacing: .09em; }
+.admin-form-grid input, .admin-form-grid select, .admin-form-grid textarea, .report-filters input, .report-filters select { border: 1px solid #cbd5e1; border-radius: 10px; min-height: 42px; background: #fff; color: var(--sx-ink); }
+.admin-form-grid input:focus, .admin-form-grid select:focus, .admin-form-grid textarea:focus, .report-filters input:focus, .report-filters select:focus { outline: 3px solid rgba(37,99,235,.14); border-color: var(--sx-blue); }
+button, .button { transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.admin-panel button[type="submit"], .report-actions button, .admin-form-grid > button { background: var(--sx-blue); color: #fff; border: 1px solid var(--sx-blue); border-radius: 10px; }
+.admin-panel button[type="submit"]:hover, .report-actions button:hover, .admin-form-grid > button:hover { background: var(--sx-blue-hover); transform: translateY(-1px); }
+.table-wrap { border: 1px solid var(--sx-border); border-radius: 12px; overflow: auto; }
+table thead { background: #f1f5f9; }
+table th { color: #475569; }
+table td { border-color: #edf1f6; }
+.permission-card { padding: 18px; margin: 12px 0; }
+.permission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.permission-grid label { display: flex; align-items: center; gap: 9px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--sx-border); border-radius: 9px; }
+.password-field { display: flex; align-items: stretch; gap: 8px; }
+.password-field input { flex: 1; min-width: 0; }
+.password-field button { min-width: 64px; border: 1px solid var(--sx-border); border-radius: 9px; background: #f8fafc; color: var(--sx-ink); }
+.empty-state { color: var(--sx-muted); background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 22px; }
+@media (max-width: 720px) {
+  .admin-main { padding: 12px !important; }
+  .admin-panel { padding: 15px; }
+  .admin-form-grid { grid-template-columns: 1fr !important; }
+  .report-filters { grid-template-columns: 1fr !important; }
+}

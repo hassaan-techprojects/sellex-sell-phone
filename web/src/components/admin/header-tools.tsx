@@ -150,8 +150,12 @@ export function ProfileMenu({ staff, onSignOut }: { staff: Staff; onSignOut: () 
   const { open, setOpen, root } = usePopover();
   return (
     <div ref={root} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Your profile" className="rounded-full focus-visible:ring-4 focus-visible:ring-wine-100">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Your profile" className="flex items-center gap-2 rounded-full focus-visible:ring-4 focus-visible:ring-wine-100 sm:border sm:border-line sm:py-0.5 sm:pl-0.5 sm:pr-3">
         <StaffAvatar staff={staff} className="size-10 text-sm" />
+        <span className="hidden text-left leading-tight sm:block">
+          <strong className="block max-w-36 truncate text-sm text-ink">{staff.full_name}</strong>
+          <small className="text-xs text-muted">{staff.role === "ADMIN" ? "Admin" : "Analyst"}</small>
+        </span>
       </button>
       {open && (
         <div className={cn(panel, "w-72 p-5 text-center")}>

@@ -155,3 +155,13 @@
   --color-text: #292429;
   --color-muted: #5b545c;
 }
+
+/* Alignment on phones and PCs */
+html, body { overflow-x: clip; }
+img, video { max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; }
+:where(a, button, select, input, textarea):focus-visible { outline: 2px solid var(--color-wine-600, #70283d); outline-offset: 2px; }
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px; }
+  table { white-space: nowrap; }
+}

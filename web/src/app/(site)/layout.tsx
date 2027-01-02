@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { MobileBar } from "@/components/site/mobile-bar";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader, SiteHeaderFallback } from "@/components/site/header";
 
@@ -20,6 +21,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </div>
       <SiteFooter />
+      <Suspense>
+        <MobileBar />
+      </Suspense>
     </>
   );
 }

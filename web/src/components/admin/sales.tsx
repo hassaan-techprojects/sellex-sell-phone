@@ -32,6 +32,15 @@ export function ContactButtons({ mobile, name, requestId, device, compact }: { m
   const digits = phoneDigits(mobile);
   if (!digits) return null;
   const message = `Hi ${name?.split(" ")[0] || "there"}, this is SellEx${device ? ` about your ${device}` : ""}${requestId ? ` (request ${requestId})` : ""}.`;
+  const device_ = device || "phone";
+  const hi = `Hi ${name?.split(" ")[0] || "there"},`;
+  // Ready messages, adapted from the HoverUp WhatsApp templates.
+  const templates: [string, string][] = [
+    ["Arrange pickup", `${hi} when can we pick up your ${device_}? Please share a convenient time and address.`],
+    ["Follow up", `${hi} are you still looking to sell your ${device_}? SellEx is ready to help.`],
+    ["Keep ready", `${hi} please keep the charger, box and bill for your ${device_} ready, if you have them.`],
+    ["Thank you", `${hi} thank you for selling your ${device_} to SellEx.`],
+  ];
   const cls = compact
     ? "grid size-7 place-items-center rounded-full border border-line text-muted hover:border-wine-300 hover:text-wine-600"
     : "inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line px-3 text-sm font-semibold text-ink hover:border-wine-300 hover:bg-wine-50";
@@ -52,6 +61,19 @@ export function ContactButtons({ mobile, name, requestId, device, compact }: { m
         <MessageCircle className={compact ? "size-3.5" : "size-4"} aria-hidden />
         {!compact && "WhatsApp"}
       </a>
+      {!compact && (
+        <select
+          aria-label="Send a ready message on WhatsApp"
+          className="min-h-9 rounded-control border border-line bg-surface px-2 text-sm"
+          value=""
+          onChange={(e) => window.open(`https://wa.me/${digits}?text=${encodeURIComponent(e.target.value)}`, "_blank", "noopener")}
+        >
+          <option value="" disabled>Ready message…</option>
+          {templates.map(([label, body]) => (
+            <option key={label} value={body}>{label}</option>
+          ))}
+        </select>
+      )}
     </span>
   );
 }
