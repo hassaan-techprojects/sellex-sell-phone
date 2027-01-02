@@ -43,8 +43,8 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Sales",
     items: [
-      { href: "/admin/orders", label: "Orders", icon: ClipboardList },
-      { href: "/admin/crm", label: "Leads", icon: UserSearch },
+      { href: "/admin/orders", label: "Sell Orders", icon: ClipboardList },
+      { href: "/admin/crm", label: "Sell Visitors", icon: UserSearch },
       { href: "/admin/follow-ups", label: "Calls & tasks", icon: CalendarClock },
       { href: "/admin/users", label: "Customers", icon: Users },
     ],
@@ -79,7 +79,7 @@ const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 const TITLES: Record<string, string> = Object.fromEntries(NAV.map((n) => [n.href, n.label]));
 TITLES["/admin/orders"] = "Orders Management";
 TITLES["/admin/profile"] = "My profile";
-TITLES["/admin/crm"] = "Leads";
+TITLES["/admin/crm"] = "Sell Visitors";
 TITLES["/admin/follow-ups"] = "Calls & tasks";
 
 function useClock() {
