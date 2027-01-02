@@ -111,9 +111,9 @@ variants AS (
   SELECT items.name,kv.key AS storage,kv.value::numeric AS price
   FROM items CROSS JOIN LATERAL jsonb_each_text(items.storages) kv
 )
-INSERT INTO device_model_prices(brand,model,storage,get_upto,is_active,source_name)
+INSERT INTO device_model_prices(brand,model,storage,get_upto,is_active,change_note)
 SELECT 'Apple',name,storage,price,true,'Customer supplied iPhone Get up to price guide' FROM variants
-ON CONFLICT(brand,model,storage) DO UPDATE SET get_upto=EXCLUDED.get_upto,is_active=true,source_name=EXCLUDED.source_name,updated_at=now();
+ON CONFLICT(brand,model,storage) DO UPDATE SET get_upto=EXCLUDED.get_upto,is_active=true,change_note=EXCLUDED.change_note,updated_at=now();
 
 UPDATE device_catalog_models m
 SET is_active=true,is_published=true,updated_at=now()
