@@ -96,6 +96,9 @@ export function Crm() {
 
   return (
     <>
+      <Panel eyebrow="CUSTOMER RELATIONSHIP MANAGEMENT" title="CRM · Sell Visitors" description="Manage price-check visitors and submitted sell applications, track their status and open complete records." actions={<><Link href="/admin/orders" className="inline-flex min-h-9 items-center rounded-control border border-line px-3.5 text-sm font-semibold text-ink hover:bg-wine-50">Sell Orders</Link><Btn onClick={() => { reload(); visitorAnalytics.reload(); }}>↻ Refresh</Btn></>}>
+        <p className="text-sm text-muted">Choose a status below to filter the visitor and application list.</p>
+      </Panel>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {["all", ...(data?.statusCounts ?? []).map((x) => x.status)].map((key, i) => (
           <StatusTile
