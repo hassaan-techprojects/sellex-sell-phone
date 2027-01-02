@@ -150,14 +150,14 @@ export function OrderDetail({ id }: { id: string }) {
                 tone="danger"
                 disabled={busy}
                 onClick={() => {
-                  if (!confirm("Archive this order? It will be hidden from active orders but kept in the database.")) return;
+                  if (!confirm("Delete this application from active records? It will be archived and retained for audit history.")) return;
                   act(async () => {
                     await post(`/applications/${a.id}/archive`);
                     router.push("/admin/orders");
                   }, "Order archived.");
                 }}
               >
-                Archive
+                Delete application
               </Btn>
             )}
           </div>
