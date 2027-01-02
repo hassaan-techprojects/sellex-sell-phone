@@ -750,6 +750,15 @@ router.post("/expenses", requireFeaturePermission("finance_manage"), async (req,
   await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'EXPENSE_RECORDED','sell_expense',$2,$3)",[req.session.adminUserId,String(r.rows[0].id),JSON.stringify({category,amount,purchaseId})]);
   res.status(201).json({success:true,expense:r.rows[0]});
 });
+router.delete("/expenses/:id", requireFeaturePermission("finance_manage"), async (req,res) => {
+  const id=Number(req.params.id);
+  if(!Number.isInteger(id)||id<=0)return res.status(400).json({success:false,message:"Invalid expense ID."});
+  const r=await pool.query("DELETE FROM sell_expenses WHERE id=$1 RETURNING id,category,amount",[id]);
+  if(!r.rows[0])return res.status(404).json({success:false,message:"Expense not found."});
+  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'EXPENSE_DELETED','sell_expense',$2,$3)",[req.session.adminUserId,String(id),JSON.stringify({category:r.rows[0].category,amount:r.rows[0].amount})]);
+  res.json({success:true});
+});
+
 router.get("/finance", requireFeaturePermission("finance_view"), async (req,res) => {
   const r=await pool.query(`SELECT
     COALESCE((SELECT SUM(purchase_price) FROM sell_purchases),0) purchase_spend,
