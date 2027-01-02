@@ -22,8 +22,6 @@ type Lead = {
   converted_request?: string | null;
 };
 
-const LEAD_STATUSES = ["New", "Contacting", "Interested", "Not interested", "Converted"];
-
 function inDateRange(created: string, mode: string, from: string, to: string) {
   if (mode === "all") return true;
   const dt = new Date(created);
@@ -49,7 +47,8 @@ function inDateRange(created: string, mode: string, from: string, to: string) {
 export function Crm() {
   const { refreshKey } = useAdmin();
   const router = useRouter();
-  const { data, error, loading, reload } = useAdminData<{ visitors: Lead[] }>("/sell-visitors", [refreshKey]);
+  const { data, error, loading, reload } = useAdminData<{ visitors: Lead[]; statusCounts?: { status: string; count: number }[] }>("/sell-visitors", [refreshKey]);
+  const visitorAnalytics = useAdminData<{ summary: { events: number; sessions: number; today_events: number; today_sessions: number }; pages: { page_path: string; views: number }[] }>("/visitors", [refreshKey]);
   const [mode, setMode] = useState("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -96,7 +95,7 @@ export function Crm() {
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {["all", ...LEAD_STATUSES].map((key, i) => (
+        {["all", ...(data?.statusCounts ?? []).map((x) => x.status)].map((key, i) => (
           <StatusTile
             key={key}
             label={key === "all" ? "All" : key}
@@ -107,6 +106,45 @@ export function Crm() {
           />
         ))}
       </div>
+
+      <Panel eyebrow="Website traffic" title="Visitor activity" description="Anonymous website activity only. These counts are not matched to named customers.">
+        {visitorAnalytics.error ? (
+          <ErrorNote message={visitorAnalytics.error} onRetry={visitorAnalytics.reload} />
+        ) : visitorAnalytics.loading && !visitorAnalytics.data ? (
+          <Loading />
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                ["Total events", visitorAnalytics.data?.summary.events ?? 0],
+                ["Unique sessions", visitorAnalytics.data?.summary.sessions ?? 0],
+                ["Events today", visitorAnalytics.data?.summary.today_events ?? 0],
+                ["Sessions today", visitorAnalytics.data?.summary.today_sessions ?? 0],
+              ].map(([label, value]) => (
+                <div key={String(label)} className="rounded-control border border-line bg-surface px-4 py-3">
+                  <p className="text-xs text-muted">{label}</p>
+                  <p className="mt-1 text-xl font-semibold text-ink">{Number(value).toLocaleString("en-IN")}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold text-ink">Most viewed pages</p>
+              {visitorAnalytics.data?.pages.length ? (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {visitorAnalytics.data.pages.slice(0, 8).map((page) => (
+                    <div key={page.page_path || "unknown"} className="flex items-center justify-between gap-3 rounded-control border border-line px-3 py-2 text-sm">
+                      <span className="min-w-0 truncate text-muted">{page.page_path || "Unknown page"}</span>
+                      <span className="shrink-0 font-semibold text-ink">{Number(page.views).toLocaleString("en-IN")}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted">No visitor events have been recorded yet.</p>
+              )}
+            </div>
+          </>
+        )}
+      </Panel>
 
       <Panel
         title="Leads"
@@ -135,8 +173,8 @@ export function Crm() {
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone, Gmail or model" aria-label="Search leads" />
           <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter">
             <option value="all">All statuses</option>
-            {LEAD_STATUSES.map((st) => (
-              <option key={st}>{st}</option>
+            {(data?.statusCounts ?? []).map((st) => (
+              <option key={st.status} value={st.status}>{st.status}</option>
             ))}
           </Select>
           <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Brand filter">
