@@ -88,7 +88,7 @@ router.get("/sell-visitors", requireStaff, canSeeVisitors, async (req, res) => {
   res.json({ success: true, visitors, statuses, statusCounts, viewsTracked: true });
 });
 
-router.patch("/applications/:id/status", (req, res, next) => /^L\\d+$/.test(req.params.id) ? next() : next("route"), requireStaff, canSeeVisitors, async (req, res) => {
+router.patch("/applications/:id/status", (req, res, next) => /^L[0-9]+$/.test(req.params.id) ? next() : next("route"), requireStaff, canSeeVisitors, async (req, res) => {
   const status = String(req.body.status || "").trim();
   if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ success: false, message: "Choose an available status." });
   const updated = await pool.query("UPDATE sell_leads SET status=$1 WHERE id=$2 AND converted_request_id IS NULL RETURNING id", [status, req.params.id.slice(1)]);
