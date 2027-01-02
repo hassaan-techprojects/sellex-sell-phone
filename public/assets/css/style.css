@@ -3555,3 +3555,92 @@ a.sellex-brand-card{cursor:pointer}
 @media (max-width: 768px) {
   .whatsapp-float { right: 14px; bottom: 82px; width: 54px; height: 54px; }
 }
+
+/* MOBILE HEADER: account replaces Sell Phone; search sits below on white */
+@media (max-width: 768px) {
+  body .site-header {
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 48px;
+    overflow: visible;
+  }
+  body .site-header > .header-actions { display: contents; }
+  body .site-header .header-actions > .header-sell-button { display: none !important; }
+  body .site-header .header-actions > .account-button {
+    order: 2;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: min(42vw, 190px);
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    margin: 0 0 0 auto;
+    padding: 7px 10px;
+    border-radius: 24px;
+    white-space: nowrap;
+    gap: 7px;
+  }
+  body .site-header .header-actions > .account-button span {
+    display: block !important;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  body .site-header .header-actions > .menu-toggle {
+    order: 3;
+    flex: 0 0 34px;
+    width: 34px;
+    margin: 0;
+  }
+  body .site-header .header-actions > .header-search {
+    position: absolute;
+    top: calc(100% + 2px);
+    right: 16px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 0;
+    box-shadow: none;
+  }
+  body .site-header .header-actions > .header-search .header-search-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    color: #111;
+    background: #fff;
+    border: 0;
+  }
+  body .site-header .header-actions > .header-search .header-search-toggle svg {
+    stroke: currentColor;
+  }
+  body .site-header .header-actions > .header-search.is-open {
+    width: min(220px, 62vw);
+    min-width: min(220px, 62vw);
+    max-width: min(220px, 62vw);
+    background: #fff;
+  }
+}
+@media (max-width: 380px) {
+  body .site-header .header-actions > .account-button { max-width: 40vw; }
+  body .site-header .header-actions > .account-button span { font-size: 11px; }
+}
