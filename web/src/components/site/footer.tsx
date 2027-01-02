@@ -41,7 +41,7 @@ export function SiteFooter() {
           <p>© 2027 Sellex. All rights reserved.</p>
           <p>Designed &amp; Developed By <a href="https://www.zelrus.in/" target="_blank" rel="noopener noreferrer" className="text-white hover:underline">Zelrus Technologies</a></p>
           <p>Doorstep pickup available in Bengaluru Urban.</p>
-          <a href="#main" aria-label="Back to top" className="font-semibold text-white hover:underline">Back to top ↑</a>
+          <Link href="#main" className="font-semibold text-white hover:underline">Back to top ↑</Link>
         </Container>
       </div>
     </footer>
