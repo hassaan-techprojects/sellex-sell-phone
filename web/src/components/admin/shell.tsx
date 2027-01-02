@@ -263,7 +263,8 @@ function Nav({ pathname, isAdmin, collapsed }: { pathname: string; isAdmin: bool
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-h-10 flex-1 items-center rounded-control text-sm font-medium transition-colors",\n                collapsed ? "justify-center px-0" : "gap-3 px-3",
+                "flex min-h-10 flex-1 items-center rounded-control text-sm font-medium transition-colors",
+                collapsed ? "justify-center px-0" : "gap-3 px-3",
                 isActive ? "bg-wine-600 text-white" : "text-white/75 hover:bg-white/5 hover:text-white",
               )}
             >
