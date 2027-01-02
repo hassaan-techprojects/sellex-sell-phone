@@ -68,8 +68,8 @@ const canSeeVisitors = async (req, res, next) => {
 const ORDER_STATUSES = ["New","Contacted","Interested","Not Interested","Pickup booked","Converted","Inspected","Expired","Purchased","Closed","RNR","Busy","Switch-Off","Reschedule","Price-Issue","Rejected","Connected","Device Issue"];
 const canonicalStatus = value => {
   const raw = String(value || "").trim();
-  const normalized = raw.toLowerCase().replace(/[\\s-]/g,"");
-  return ORDER_STATUSES.find(name => name.toLowerCase().replace(/[\\s-]/g,"") === normalized) || (raw === "Contacting" ? "Contacted" : raw);
+  const normalized = raw.toLowerCase().replaceAll(" ","").replaceAll("-","");
+  return ORDER_STATUSES.find(name => name.toLowerCase().replaceAll(" ","").replaceAll("-","") === normalized) || (raw === "Contacting" ? "Contacted" : raw);
 };
 router.get("/sell-visitors", requireStaff, canSeeVisitors, async (req, res) => {
   const [leads, statusRows] = await Promise.all([
