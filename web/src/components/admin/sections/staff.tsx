@@ -52,8 +52,8 @@ export function Settings() {
         <DataTable headers={["Name", "Email", "Phone", "Role", "Status", "Action"]} empty="No admin users yet. Add the first one.">
           {(data?.analysts ?? []).map((u) => {
             const isSelf = u.id === staff.id;
-            // The server only lets analysts other than yourself be disabled or removed.
-            const canManage = u.role === "ANALYST" && !isSelf;
+            // Any other staff account can be managed; never allow self-removal.
+            const canManage = !isSelf;
             return (
               <tr key={u.id}>
                 <td>
