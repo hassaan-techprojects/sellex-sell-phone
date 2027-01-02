@@ -23,7 +23,7 @@
           [...button.childNodes].forEach(node => { if (node.nodeType === Node.TEXT_NODE) node.remove(); });
           label = button.appendChild(document.createElement("span"));
         }
-        label.textContent = name;
+        label.textContent = name + " · Account";
       });
     } catch (error) {
       console.warn("Unable to check customer session.", error.message);
