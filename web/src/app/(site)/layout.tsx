@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { MobileBar } from "@/components/site/mobile-bar";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader, SiteHeaderFallback } from "@/components/site/header";
+import { WhatsAppFloat } from "@/components/site/whatsapp-float";
 
 // Public website: header and footer around every customer page.
 // The staff admin (src/app/admin) has its own layout.
@@ -21,6 +22,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </div>
       <SiteFooter />
+      <WhatsAppFloat />
       <Suspense>
         <MobileBar />
       </Suspense>
