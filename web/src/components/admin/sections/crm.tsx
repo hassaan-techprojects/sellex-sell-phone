@@ -204,7 +204,7 @@ export function Crm() {
         ) : loading && !data ? (
           <Loading />
         ) : (
-          <DataTable headers={["Date", "Customer", "Phone model", "Price shown", "Status", ""]} empty="No leads match these filters.">
+          <DataTable headers={["Date", "Customer", "Phone model", "Price shown", "Views", "Status", ""]} empty="No leads match these filters.">
             {shown.map((r) => (
               <tr
                 key={r.id}
@@ -217,10 +217,11 @@ export function Crm() {
                 <td>{dateOnly(r.created_at)}</td>
                 <td>
                   <strong className="block text-ink">{r.customer || "—"}</strong>
-                  <small className="text-xs text-muted">{r.email}</small>
+                  <small className="block text-xs text-muted">{r.email}</small><small className="block text-xs text-muted">{r.phone}</small>
                 </td>
                 <td>{r.product || "—"}<small className="block text-xs text-muted">{r.record_type === "application" ? "Submitted application" : "Price viewed"}</small></td>
                 <td className="font-semibold">{r.amount === null || r.amount === undefined ? "—" : money(r.amount)}</td>
+                <td>{r.views ?? "—"}</td>
                 <td>
                   <StatusPill>{r.status}</StatusPill>
                 </td>
