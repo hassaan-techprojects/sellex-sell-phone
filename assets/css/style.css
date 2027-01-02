@@ -3818,3 +3818,23 @@ a.sellex-brand-card{cursor:pointer}
     background: #fff !important;
   }
 }
+
+
+/* =========================================
+   SELLEX FEATURE TIMELINE
+========================================= */
+.feature-timeline-section{padding:76px 0 84px;background:#111;color:#fff;overflow:hidden}
+.feature-timeline{--timeline-progress:0;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;isolation:isolate}
+.feature-timeline-track{position:absolute;z-index:0;left:12.5%;right:12.5%;top:34px;height:3px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.feature-timeline-progress{display:block;width:100%;height:100%;background:#7A1C37;transform:scaleX(var(--timeline-progress));transform-origin:left center;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.feature-timeline-step{position:relative;z-index:1;min-width:0;text-align:center;opacity:.48;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.feature-timeline-step.is-inview{opacity:1;transform:translateY(0)}
+.feature-timeline-icon{width:68px;height:68px;margin:0 auto 20px;display:grid;place-items:center;border:3px solid #111;border-radius:50%;background:#292929;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.15);transition:background .35s ease,box-shadow .35s ease,transform .35s ease}
+.feature-timeline-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.feature-timeline-step.is-active{opacity:1}
+.feature-timeline-step.is-active .feature-timeline-icon{background:#7A1C37;box-shadow:0 0 0 1px #7A1C37;transform:scale(1.04)}
+.feature-timeline-copy h3{color:#fff;font-family:var(--display);font-size:clamp(16px,1.45vw,20px);font-weight:800;line-height:1.35;margin:0 0 7px}
+.feature-timeline-subtitle{color:rgba(255,255,255,.78);font-size:14px;line-height:1.55;margin:0 0 8px}
+.feature-timeline-extra{color:rgba(255,255,255,.58);font-size:12px;line-height:1.6;margin:0 auto 4px;max-width:230px}
+@media(max-width:767px){.feature-timeline-section{padding:54px 0 60px}.feature-timeline{grid-template-columns:minmax(0,1fr);gap:0;padding-left:0}.feature-timeline-track{left:32px;right:auto;top:34px;bottom:34px;width:3px;height:auto}.feature-timeline-progress{width:100%;height:100%;transform:scaleY(var(--timeline-progress));transform-origin:top center}.feature-timeline-step{display:grid;grid-template-columns:68px minmax(0,1fr);column-gap:18px;text-align:left;min-height:142px;padding-bottom:25px;opacity:.48;transform:translateY(18px)}.feature-timeline-step:last-child{min-height:68px;padding-bottom:0}.feature-timeline-icon{grid-column:1;grid-row:1;width:68px;height:68px;margin:0}.feature-timeline-copy{grid-column:2;grid-row:1;padding-top:3px}.feature-timeline-copy h3{font-size:18px}.feature-timeline-extra{margin-left:0;max-width:none}}
+@media(prefers-reduced-motion:reduce){.feature-timeline-step,.feature-timeline-icon,.feature-timeline-progress{transition:none!important}.feature-timeline-step{transform:none!important}}
