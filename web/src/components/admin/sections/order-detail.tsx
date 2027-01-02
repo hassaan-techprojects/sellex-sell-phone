@@ -154,7 +154,7 @@ export function OrderDetail({ id }: { id: string }) {
                   act(async () => {
                     await post(`/applications/${a.id}/archive`);
                     router.push("/admin/orders");
-                  }, "Order archived.");
+                  }, "Application removed from active records.");
                 }}
               >
                 Delete application
