@@ -6,8 +6,8 @@ const pool = require("../db");
   const fullName = String(process.env.SELLEX_ADMIN_NAME || "").trim();
   const email = String(process.env.SELLEX_ADMIN_EMAIL || "").trim().toLowerCase();
   const password = process.env.SELLEX_ADMIN_PASSWORD;
-  if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== "string" || password.length < 12 || password.length > 72) {
-    console.error("Set SELLEX_ADMIN_NAME, SELLEX_ADMIN_EMAIL and SELLEX_ADMIN_PASSWORD (12–72 characters) in your private environment.");
+  if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== "string" || password.length < 8 || password.length > 72) {
+    console.error("Set SELLEX_ADMIN_NAME, SELLEX_ADMIN_EMAIL and SELLEX_ADMIN_PASSWORD (8–72 characters) in your private environment.");
     process.exitCode = 1;
     return;
   }

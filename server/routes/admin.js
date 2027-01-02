@@ -297,9 +297,10 @@ router.patch("/statuses/:id", requireAdmin, async (req,res) => {
 
 router.post("/analysts", requireAdmin, async (req,res) => {
  const name=String(req.body.fullName||"").trim(), email=String(req.body.email||"").trim().toLowerCase(), password=req.body.password;
- if(name.length<2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password!=="string" || password.length<12 || password.length>72) return res.status(400).json({success:false,message:"Enter a name, valid email and a password of at least 12 characters."});
+ const role=String(req.body.role||"ANALYST").toUpperCase();
+ if(name.length<2 || name.length>150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !["ADMIN","ANALYST"].includes(role) || typeof password!=="string" || password.length<8 || password.length>72) return res.status(400).json({success:false,message:"Enter a valid name, email, role and password (8–72 characters)."});
  const hash=await bcrypt.hash(password,12);
- try { const r=await pool.query("INSERT INTO admin_users(full_name,email,password_hash,role,created_by) VALUES($1,$2,$3,'ANALYST',$4) RETURNING id,full_name,email,role,is_active,created_at",[name,email,hash,req.session.adminUserId]); await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'ANALYST_CREATED','admin_user',$2,'{}')",[req.session.adminUserId,String(r.rows[0].id)]); res.status(201).json({success:true,analyst:r.rows[0]}); } catch(e) { if(e.code==="23505") return res.status(409).json({success:false,message:"That staff email already exists."}); throw e; }
+ try { const r=await pool.query("INSERT INTO admin_users(full_name,email,password_hash,role,created_by) VALUES($1,$2,$3,$4,$5) RETURNING id,full_name,email,role,is_active,created_at",[name,email,hash,role,req.session.adminUserId]); await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,$2,'admin_user',$3,$4)",[req.session.adminUserId,role+"_CREATED",String(r.rows[0].id),JSON.stringify({role})]); res.status(201).json({success:true,analyst:r.rows[0],staff:r.rows[0]}); } catch(e) { if(e.code==="23505") return res.status(409).json({success:false,message:"That staff email already exists."}); throw e; }
 });
 router.get("/analysts", requireAdmin, async (req,res) => { const r=await pool.query("SELECT id,full_name,email,role,is_active,created_at FROM admin_users ORDER BY created_at DESC"); res.json({success:true,analysts:r.rows}); });
 router.patch("/analysts/:id", requireAdmin, async (req,res) => {
@@ -737,6 +738,13 @@ router.post("/visitor-event", async (req,res) => {
   await pool.query("INSERT INTO sell_visitor_events(event_name,page_path,brand,device_type,session_key) VALUES($1,$2,$3,$4,$5)",[event,page||null,brand||null,device||null,session||null]);
   res.status(202).json({success:true});
 });
+router.get("/my-permissions", requireStaff, async (req,res) => {
+  const staff=await pool.query("SELECT role FROM admin_users WHERE id=$1 AND is_active=true",[req.session.adminUserId]);
+  if(!staff.rows[0]) return res.status(401).json({success:false,message:"Staff account inactive."});
+  if(staff.rows[0].role==="ADMIN") return res.json({success:true,role:"ADMIN",permissions:["*"]});
+  const r=await pool.query("SELECT permission_key FROM admin_user_permissions WHERE admin_user_id=$1 AND is_allowed=true",[req.session.adminUserId]);
+  res.json({success:true,role:"ANALYST",permissions:r.rows.map(x=>x.permission_key)});
+});
 router.get("/permissions", requireAdmin, async (req,res) => {
   const users=await pool.query("SELECT id,full_name,email,role,is_active FROM admin_users ORDER BY full_name");
   const permissions=await pool.query("SELECT * FROM admin_user_permissions ORDER BY admin_user_id,permission_key");
@@ -747,7 +755,15 @@ router.put("/permissions/:userId", requireAdmin, async (req,res) => {
   if(!Number.isInteger(userId)||!permissions.length||permissions.length>40)return res.status(400).json({success:false,message:"Select permission settings."});
   const allowedKeys=new Set(["catalogue_view","catalogue_manage","catalogue_pricing","followups_view","followups_manage","purchases_view","purchases_manage","inventory_view","inventory_manage","finance_view","finance_manage","partners_view","partners_manage","visitors_view","reports_view","audit_view"]);
   const client=await pool.connect();
-  try{await client.query("BEGIN");for(const p of permissions){const key=String(p.key||""),allowed=Boolean(p.allowed);if(!allowedKeys.has(key))throw new Error("Unknown permission key.");await client.query("INSERT INTO admin_user_permissions(admin_user_id,permission_key,is_allowed,updated_by) VALUES($1,$2,$3,$4) ON CONFLICT(admin_user_id,permission_key) DO UPDATE SET is_allowed=EXCLUDED.is_allowed,updated_by=EXCLUDED.updated_by,updated_at=now()",[userId,key,allowed,req.session.adminUserId]);}await audit(client,req.session.adminUserId,"PERMISSIONS_UPDATED","admin_user",userId,{permissions});await client.query("COMMIT");res.json({success:true});}catch(e){await client.query("ROLLBACK");res.status(400).json({success:false,message:e.message});}finally{client.release();}
+  try{await client.query("BEGIN");
+    const target=await client.query("SELECT role FROM admin_users WHERE id=$1 FOR UPDATE",[userId]);
+    if(!target.rows[0]||target.rows[0].role!=="ANALYST") throw new Error("Permissions can only be assigned to an Analyst account.");
+    const seen=new Set();
+    for(const p of permissions){const key=String(p.key||"");if(!allowedKeys.has(key)||seen.has(key))throw new Error("Unknown or duplicate permission key.");seen.add(key);}
+    await client.query("DELETE FROM admin_user_permissions WHERE admin_user_id=$1",[userId]);
+    for(const key of allowedKeys){await client.query("INSERT INTO admin_user_permissions(admin_user_id,permission_key,is_allowed,updated_by) VALUES($1,$2,$3,$4)",[userId,key,permissions.find(p=>p.key===key)?.allowed===true,req.session.adminUserId]);}
+    await audit(client,req.session.adminUserId,"PERMISSIONS_UPDATED","admin_user",userId,{permissions});await client.query("COMMIT");res.json({success:true});
+  }catch(e){await client.query("ROLLBACK");res.status(400).json({success:false,message:e.message});}finally{client.release();}
 });
 router.get("/audit-log", requireFeaturePermission("audit_view"), async (req,res) => {
   const r=await pool.query("SELECT l.*,a.full_name actor_name FROM admin_audit_logs l LEFT JOIN admin_users a ON a.id=l.actor_id ORDER BY l.created_at DESC LIMIT 1000");
