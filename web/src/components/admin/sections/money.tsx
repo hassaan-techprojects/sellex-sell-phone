@@ -152,12 +152,14 @@ export function Inventory() {
         <ErrorNote message={error} onRetry={reload} />
       ) : loading && !data ? (
         <Loading />
-      ) : (
-        <DataTable headers={["Device / Customer", "Purchase", "Days in stock", "Status", "Repair ₹", "Other ₹", "Resale ₹", "Identifier", "Accessories", "Notes", ""]} empty="No phones in stock yet. Recording a purchase adds one.">
-          {(data?.inventory ?? []).map((i) => (
-            <InventoryRow key={i.id} item={i} onSaved={reload} />
+      ) : (data?.inventory ?? []).length ? (
+        <div className="grid gap-3">
+          {(data?.inventory ?? []).map((item) => (
+            <InventoryRow key={item.id} item={item} onSaved={reload} />
           ))}
-        </DataTable>
+        </div>
+      ) : (
+        <p className="rounded-control border border-dashed border-line p-6 text-center text-sm text-muted">No phones in stock yet. Recording a purchase adds one.</p>
       )}
     </Panel>
   );
@@ -188,42 +190,46 @@ function InventoryRow({ item, onSaved }: { item: InventoryItem; onSaved: () => v
   };
   const label = `${item.brand} ${item.model} ${item.storage}`;
   return (
-    <tr>
-      <td>
-        {label}
-        <small className="block text-xs text-muted">
-          {item.full_name ?? ""} · {item.request_id_snapshot ?? ""}
-        </small>
-      </td>
-      <td>{money(item.purchase_price)}</td>
-      <td>{item.days_in_stock}</td>
-      <td>
-        <Select value={v.status} onChange={set("status")} className="w-36" aria-label={`Status of ${label}`}>
-          {INVENTORY_STATUSES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </Select>
-      </td>
-      <td>
-        <Input type="number" min="0" value={v.repairCost} onChange={set("repairCost")} className="w-24" aria-label="Repair cost" />
-      </td>
-      <td>
-        <Input type="number" min="0" value={v.otherCost} onChange={set("otherCost")} className="w-24" aria-label="Other cost" />
-      </td>
-      <td>
-        <Input type="number" min="0" value={v.resalePrice} onChange={set("resalePrice")} className="w-28" aria-label="Resale price" />
-      </td>
-      <td>{text(item.device_identifier_last4)}</td>
-      <td>{text(item.accessories_received)}</td>
-      <td>
-        <Input value={v.notes} onChange={set("notes")} className="w-44" aria-label="Notes" />
-      </td>
-      <td>
-        <Btn tone="primary" disabled={busy} onClick={save}>
-          Save
-        </Btn>
-      </td>
-    </tr>
+    <section className="rounded-card border border-line bg-surface p-4 shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-semibold text-ink">{label}</h3>
+          <p className="mt-1 text-sm text-muted">{item.full_name || "Customer not available"} · {item.request_id_snapshot || "No request ID"}</p>
+        </div>
+        <div className="flex flex-wrap gap-3 text-sm text-muted">
+          <span>Purchase: <strong className="text-ink">{money(item.purchase_price)}</strong></span>
+          <span>In stock: <strong className="text-ink">{item.days_in_stock} days</strong></span>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Label label="Inventory status">
+          <Select value={v.status} onChange={set("status")} aria-label={`Status of ${label}`}>
+            {INVENTORY_STATUSES.map((status) => <option key={status}>{status}</option>)}
+          </Select>
+        </Label>
+        <Label label="Repair cost (₹)">
+          <Input type="number" min="0" value={v.repairCost} onChange={set("repairCost")} aria-label="Repair cost" />
+        </Label>
+        <Label label="Other cost (₹)">
+          <Input type="number" min="0" value={v.otherCost} onChange={set("otherCost")} aria-label="Other cost" />
+        </Label>
+        <Label label="Resale price (₹)">
+          <Input type="number" min="0" value={v.resalePrice} onChange={set("resalePrice")} aria-label="Resale price" />
+        </Label>
+        <Label label="IMEI / serial (last 4)">
+          <Input value={item.device_identifier_last4 || "—"} disabled aria-label="Identifier last 4" />
+        </Label>
+        <Label label="Accessories received">
+          <Input value={item.accessories_received || "—"} disabled aria-label="Accessories received" />
+        </Label>
+        <Label label="Condition notes" className="sm:col-span-2 lg:col-span-3">
+          <Input value={v.notes} onChange={set("notes")} aria-label="Condition notes" />
+        </Label>
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Btn tone="primary" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save changes"}</Btn>
+      </div>
+    </section>
   );
 }
 
