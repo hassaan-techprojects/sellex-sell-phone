@@ -225,8 +225,6 @@ function ModelCard({
         setPendingPhoto(null);
         setImgOk(true);
       }, "Model photo saved.");
-    } catch (x) {
-      notify((x as Error).message, true);
     } finally {
       setSavingPhoto(false);
     }
