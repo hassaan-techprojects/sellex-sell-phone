@@ -439,3 +439,21 @@ body.admin-body{background:#fff!important;color:#171417!important;font-family:"I
 .admin-body{background:#fff!important}
 .admin-main{background:#fff!important}
 .admin-view{background:transparent!important}
+
+/* DESKTOP SIDEBAR COLLAPSE: keep a slim icon rail instead of hiding it */
+@media (min-width:721px){
+ .admin-shell.sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)!important}
+ .admin-shell.sidebar-collapsed .admin-sidebar{width:76px!important;min-width:76px!important;padding:18px 8px!important;overflow-x:hidden!important}
+ .admin-shell.sidebar-collapsed .admin-brand{justify-content:center!important;padding:0!important}
+ .admin-shell.sidebar-collapsed .admin-brand img{width:38px!important;height:38px!important;object-fit:contain}
+ .admin-shell.sidebar-collapsed .admin-profile{justify-content:center!important;padding:14px 0!important;gap:0!important}
+ .admin-shell.sidebar-collapsed .admin-profile>div:not(.admin-avatar),.admin-shell.sidebar-collapsed .admin-profile strong,.admin-shell.sidebar-collapsed .admin-profile small{display:none!important}
+ .admin-shell.sidebar-collapsed .admin-nav-section-toggle{display:none!important}
+ .admin-shell.sidebar-collapsed .admin-nav-section{margin:4px 0!important}
+ .admin-shell.sidebar-collapsed .admin-nav-section-items{max-height:none!important;opacity:1!important}
+ .admin-shell.sidebar-collapsed .admin-nav button,.admin-shell.sidebar-collapsed .admin-sidebar-bottom button,.admin-shell.sidebar-collapsed .admin-sidebar-bottom a{justify-content:center!important;gap:0!important;padding:12px 0!important;font-size:0!important;min-height:44px!important}
+ .admin-shell.sidebar-collapsed .admin-nav button .nav-icon{font-size:18px!important;width:24px!important}
+ .admin-shell.sidebar-collapsed .admin-nav button .nav-chevron,.admin-shell.sidebar-collapsed .admin-nav .nav-submenu{display:none!important}
+ .admin-shell.sidebar-collapsed .admin-nav button span:not(.nav-icon){display:none!important}
+ .admin-shell.sidebar-collapsed .admin-sidebar-bottom button span,.admin-shell.sidebar-collapsed .admin-sidebar-bottom a span{display:none!important}
+}
