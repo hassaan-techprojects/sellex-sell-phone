@@ -461,3 +461,6 @@ body.admin-body{background:#fff!important;color:#171417!important;font-family:"I
 /* Sellex admin navigation uses a true black sidebar with wine active states. */
 .admin-sidebar{background:#000!important;color:#fff!important}
 .admin-nav button.active,.admin-nav button.active:hover{background:#3a202b!important;color:#fff!important}
+
+/* Direct status control on each All Orders row. */
+.application-status-select{min-width:150px;min-height:36px;padding:6px 30px 6px 10px;border:1px solid #ded8db;border-radius:9px;background:#fff;color:#171316;font:600 12px Inter, sans-serif;cursor:pointer}.application-status-select:focus{outline:2px solid #d9a9b8;outline-offset:1px}.application-status-select:disabled{opacity:.6;cursor:wait}
