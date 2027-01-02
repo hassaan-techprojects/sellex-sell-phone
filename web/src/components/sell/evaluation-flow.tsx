@@ -433,7 +433,6 @@ function Offer({
   useEffect(() => {
     if (submitted.current) return;
     submitted.current = true;
-    const controller = new AbortController();
     fetch("/api/admin/requests", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -441,7 +440,6 @@ function Offer({
         deviceDetails: { brand: device.brand, model: device.model, storage: device.storage, area: device.area, pincode: device.pin, city: "Bengaluru" },
         evaluationSummary: buildSummary(answers),
       }),
-      signal: controller.signal,
     })
       .then(async (response) => {
         const result = await response.json().catch(() => ({}));
@@ -456,7 +454,6 @@ function Offer({
       .catch((error) => {
         if (error.name !== "AbortError") setState({ status: "error", message: error.message });
       });
-    return () => controller.abort();
   }, [device, answers, attempt]);
 
   return (
