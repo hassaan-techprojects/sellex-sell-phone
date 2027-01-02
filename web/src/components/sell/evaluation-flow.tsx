@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthPanel } from "@/components/sell/auth-panel";
-import { Button, LinkButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { OptionCard } from "@/components/ui/option-card";
 import { inputClass } from "@/components/ui/field";
 import { Alert, Badge, Card, Skeleton } from "@/components/ui/primitives";
@@ -19,12 +19,10 @@ import {
   WARRANTY_RANGES,
   type Answers,
 } from "@/data/evaluation";
-import { fitUpload } from "@/lib/compress-image";
-import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format";
 
 type Device = { brand: string; model: string; storage: string; pin: string; area: string };
-type Stage = "overall" | "physical" | "functional" | "warranty" | "auth" | "offer" | "photos" | "done";
+type Stage = "overall" | "physical" | "battery" | "functional" | "warranty" | "auth" | "offer";
 
 const STAGES: { key: Stage; label: string }[] = [
   { key: "overall", label: "Overall" },
@@ -33,12 +31,11 @@ const STAGES: { key: Stage; label: string }[] = [
   { key: "warranty", label: "Warranty" },
 ];
 
-type Saved = { stage: Stage; overallIndex: number; answers: Answers };
+type Saved = { stage: Stage; answers: Answers };
 
 export function EvaluationFlow({ device }: { device: Device }) {
   const storageKey = `sellex-eval:${device.brand}|${device.model}|${device.storage}`;
   const [stage, setStage] = useState<Stage>("overall");
-  const [overallIndex, setOverallIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>(EMPTY_ANSWERS);
   const [restored, setRestored] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -51,9 +48,8 @@ export function EvaluationFlow({ device }: { device: Device }) {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null") as Saved | null;
       if (saved?.answers) {
         setAnswers({ ...EMPTY_ANSWERS, ...saved.answers });
-        setOverallIndex(Math.min(3, Math.max(0, saved.overallIndex || 0)));
-        // Resume at a question stage; offer and upload steps are re-checked fresh.
-        const resumable: Stage[] = ["overall", "physical", "functional", "warranty"];
+        // Resume at a question stage; the offer is re-submitted fresh after sign-in.
+        const resumable: Stage[] = ["overall", "physical", "battery", "functional", "warranty"];
         setStage(resumable.includes(saved.stage) ? saved.stage : "warranty");
       }
     } catch {
@@ -65,7 +61,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
 
   useEffect(() => {
     if (!restored || stage === "done") return;
-    sessionStorage.setItem(storageKey, JSON.stringify({ stage, overallIndex, answers } satisfies Saved));
+    sessionStorage.setItem(storageKey, JSON.stringify({ stage, answers } satisfies Saved));
   }, [restored, stage, overallIndex, answers, storageKey]);
 
   // Move focus to the new question so screen readers announce it.
@@ -80,7 +76,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
   const fault = hasFault(answers);
   const stageIndex = STAGES.findIndex((s) => s.key === stage);
   const progress =
-    stage === "overall" ? overallIndex * 6.25 : stage === "physical" ? 25 : stage === "functional" ? 50 : stage === "warranty" ? 75 : 100;
+    stage === "overall" ? 20 : stage === "physical" ? 40 : stage === "battery" ? 50 : stage === "functional" ? 65 : stage === "warranty" ? 80 : 100;
 
   const update = (patch: Partial<Answers>) => setAnswers((a) => ({ ...a, ...patch }));
 
@@ -120,33 +116,34 @@ export function EvaluationFlow({ device }: { device: Device }) {
         {stage === "overall" && (
           <Question
             headingRef={headingRef}
-            eyebrow={`Question ${overallIndex + 1} of 4`}
-            title={OVERALL_QUESTIONS[overallIndex][0]}
-            help={OVERALL_QUESTIONS[overallIndex][1]}
+            eyebrow="All 4 questions · answer each one"
+            title="Overall condition"
+            help="Read all four questions and select Yes or No for each. You can answer everything on this screen without moving through separate pages."
           >
-            <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-              {(["Yes", "No"] as const).map((a) => (
-                <OptionCard
-                  key={a}
-                  selected={answers.overall.find((x) => x.index === overallIndex)?.answer === a}
-                  onClick={() => {
-                    update({
-                      overall: [...answers.overall.filter((x) => x.index !== overallIndex), { index: overallIndex, answer: a }].sort(
-                        (x, y) => x.index - y.index
-                      ),
-                    });
-                  }}
-                  className="min-h-16 justify-center text-base"
-                >
-                  {a}
-                </OptionCard>
+            <div className="grid gap-4">
+              {OVERALL_QUESTIONS.map(([question, help], index) => (
+                <fieldset key={question} className="rounded-card border border-line bg-surface p-4 sm:p-5">
+                  <legend className="px-1 text-base font-bold text-ink">{index + 1}. {question}</legend>
+                  <p className="mt-1 text-sm text-muted">{help}</p>
+                  <div className="mt-3 grid max-w-sm grid-cols-2 gap-3">
+                    {(["Yes", "No"] as const).map((answer) => (
+                      <OptionCard
+                        key={answer}
+                        selected={answers.overall.find((item) => item.index === index)?.answer === answer}
+                        onClick={() => update({ overall: [...answers.overall.filter((item) => item.index !== index), { index, answer }].sort((a, b) => a.index - b.index) })}
+                        className="min-h-12 justify-center text-base"
+                      >
+                        {answer}
+                      </OptionCard>
+                    ))}
+                  </div>
+                </fieldset>
               ))}
             </div>
             <NavRow
-              onBack={overallIndex > 0 ? () => setOverallIndex((i) => i - 1) : undefined}
-              nextLabel={overallIndex === 3 ? "Continue to physical condition" : "Next question"}
-              disabled={!answers.overall.some((x) => x.index === overallIndex)}
-              onNext={() => (overallIndex < 3 ? setOverallIndex((i) => i + 1) : go("physical"))}
+              nextLabel="Continue to physical condition"
+              disabled={answers.overall.length !== 4}
+              onNext={() => go("physical")}
             />
           </Question>
         )}
@@ -180,18 +177,55 @@ export function EvaluationFlow({ device }: { device: Device }) {
               ))}
             </div>
             <NavRow
-              onBack={() => {
-                setOverallIndex(3);
-                go("overall");
-              }}
+              onBack={() => go("overall")}
               nextLabel={
                 PHYSICAL_GROUPS.every((g) => answers.physical[g.key])
                   ? "Continue to functional issues"
                   : "Answer every section to continue"
               }
               disabled={!PHYSICAL_GROUPS.every((g) => answers.physical[g.key])}
-              onNext={() => go("functional")}
+              onNext={() => go(device.brand.toLowerCase() === "apple" || device.model.toLowerCase().includes("iphone") ? "battery" : "functional")}
             />
+          </Question>
+        )}
+
+        {stage === "battery" && (
+          <Question
+            headingRef={headingRef}
+            eyebrow="iPhone battery condition"
+            title="What is your iPhone battery health?"
+            help="Enter the battery health percentage shown in iPhone Settings → Battery → Battery Health. If it is 83% or below, Battery Issue will be included automatically."
+          >
+            <div className="max-w-xs">
+              <label htmlFor="battery-health" className="mb-2 block text-sm font-semibold text-ink">Battery health (%)</label>
+              <div className="relative">
+                <input
+                  id="battery-health"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={100}
+                  step={1}
+                  placeholder="Example: 87"
+                  value={answers.batteryHealth}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    const valid = /^\\d{1,3}$/.test(value) && Number(value) >= 1 && Number(value) <= 100;
+                    update({
+                      batteryHealth: value,
+                      functional: valid && Number(value) <= 83
+                        ? [...new Set([...answers.functional, "battery"])]
+                        : answers.functional.filter((key) => key !== "battery"),
+                    });
+                  }}
+                  className={inputClass}
+                  aria-describedby="battery-health-note"
+                />
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted">%</span>
+              </div>
+              <p id="battery-health-note" className="mt-2 text-xs text-muted">Enter a whole number from 1 to 100.</p>
+            </div>
+            <NavRow onBack={() => go("physical")} nextLabel="Continue to functional & accessories" disabled={!/^\\d{1,3}$/.test(answers.batteryHealth) || Number(answers.batteryHealth) < 1 || Number(answers.batteryHealth) > 100} onNext={() => go("functional")} />
           </Question>
         )}
 
@@ -220,7 +254,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
               ))}
             </div>
             <NavRow
-              onBack={() => go("physical")}
+              onBack={() => go(device.brand.toLowerCase() === "apple" || device.model.toLowerCase().includes("iphone") ? "battery" : "physical")}
               nextLabel={answers.functional.length ? "Continue to warranty" : "No issues — continue"}
               onNext={() => go("warranty")}
             />
@@ -318,28 +352,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
         )}
 
         {stage === "offer" && (
-          <Offer
-            headingRef={headingRef}
-            device={device}
-            answers={answers}
-            onEdit={() => go("overall")}
-            onAccept={() => go("photos")}
-            onNeedsAuth={() => go("auth")}
-          />
-        )}
-
-        {(stage === "photos" || stage === "done") && (
-          <Submit
-            headingRef={headingRef}
-            device={device}
-            answers={answers}
-            onDone={() => {
-              sessionStorage.removeItem(storageKey);
-              setStage("done");
-            }}
-            onBack={() => go("offer")}
-            done={stage === "done"}
-          />
+          <Offer headingRef={headingRef} device={device} answers={answers} />
         )}
       </div>
 
@@ -400,305 +413,77 @@ function NavRow({
 
 type OfferState =
   | { status: "loading" }
-  | { status: "ready"; price: number; upto: number | null }
+  | { status: "ready"; price: number; upto: number | null; requestId: string }
   | { status: "error"; message: string };
 
 function Offer({
   headingRef,
   device,
   answers,
-  onEdit,
-  onAccept,
-  onNeedsAuth,
 }: {
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   device: Device;
   answers: Answers;
-  onEdit: () => void;
-  onAccept: () => void;
-  onNeedsAuth: () => void;
 }) {
   const [state, setState] = useState<OfferState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-  const needsAuth = useRef(onNeedsAuth);
-  useEffect(() => {
-    needsAuth.current = onNeedsAuth;
-  });
-  const { brand, model, storage } = device;
+  const submitted = useRef(false);
 
   useEffect(() => {
+    if (submitted.current) return;
+    submitted.current = true;
     const controller = new AbortController();
-    const q = new URLSearchParams({ brand, model, storage });
-    Promise.all([
-      fetch("/api/admin/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brand, model, storage, report: buildReport(answers) }),
-        signal: controller.signal,
+    fetch("/api/admin/requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceDetails: { brand: device.brand, model: device.model, storage: device.storage, area: device.area, pincode: device.pin, city: "Bengaluru" },
+        evaluationSummary: buildSummary(answers),
       }),
-      fetch(`/api/admin/public-price?${q}`, { signal: controller.signal }).catch(() => null),
-    ])
-      .then(async ([quoteRes, uptoRes]) => {
-        if (quoteRes.status === 401) return needsAuth.current();
-        const quote = await quoteRes.json().catch(() => ({}));
-        if (!quoteRes.ok || !quote.success) throw new Error(quote.message || "We couldn’t calculate your offer.");
-        const upto = uptoRes?.ok ? await uptoRes.json().catch(() => null) : null;
-        setState({ status: "ready", price: Number(quote.price), upto: upto?.available ? Number(upto.price) : null });
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message || "Your sell request could not be submitted.");
+        setState({
+          status: "ready",
+          price: Number(result.request.quoted_price),
+          upto: result.request.get_upto == null ? null : Number(result.request.get_upto),
+          requestId: String(result.request.request_id),
+        });
       })
-      .catch((e) => e.name !== "AbortError" && setState({ status: "error", message: e.message }));
+      .catch((error) => {
+        if (error.name !== "AbortError") setState({ status: "error", message: error.message });
+      });
     return () => controller.abort();
-  }, [brand, model, storage, answers, attempt]);
+  }, [device, answers]);
 
   return (
     <section className="animate-rise">
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-wine-600">Your offer</p>
       <h1 ref={headingRef} tabIndex={-1} className="mt-2 text-2xl font-extrabold outline-none sm:text-3xl">
-        Here’s what we can offer for your {device.model}
+        Your {device.model} sell request has been submitted
       </h1>
-
       {state.status === "loading" && <Skeleton className="mt-6 h-48" />}
-
-      {state.status === "error" && (
-        <Alert tone="danger" className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <span>{state.message}</span>
-          <Button variant="secondary" onClick={() => setAttempt((a) => a + 1)}>
-            Try again
-          </Button>
-        </Alert>
-      )}
-
+      {state.status === "error" && <Alert tone="danger" className="mt-6">{state.message}</Alert>}
       {state.status === "ready" && (
-        <>
-          <div className="mt-6 overflow-hidden rounded-card bg-night text-white">
-            <div className="p-6 sm:p-8">
-              {state.upto != null && <p className="text-sm text-white/60">Get up to {formatINR(state.upto)}</p>}
-              <p className="mt-1 text-sm font-semibold text-white/80">Your best price</p>
-              <p className="mt-1 animate-rise font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
-                {formatINR(state.price)}
-              </p>
-              <p className="mt-4 text-sm text-white/70">The final amount is confirmed after our team inspects the phone at pickup.</p>
-            </div>
-            <div className="flex items-center gap-2 border-t border-white/10 bg-white/5 px-6 py-4 text-sm text-white/80 sm:px-8">
-              <svg viewBox="0 0 20 20" className="size-5 shrink-0 text-wine-300" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-                <path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" />
-                <circle cx="10" cy="8" r="2" />
-              </svg>
-              Pickup from {device.area}, Bengaluru – {device.pin}
-            </div>
+        <div className="mt-6 overflow-hidden rounded-card bg-night text-white">
+          <div className="p-6 sm:p-8">
+            {state.upto != null && <p className="text-sm text-white/65">Get up to {formatINR(state.upto)}</p>}
+            <p className="mt-2 text-sm font-semibold text-white/80">Your best price</p>
+            <p className="mt-1 font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl">{formatINR(state.price)}</p>
+            <p className="mt-4 text-sm text-white/70">Our team will contact you to arrange your free doorstep pickup. The final amount is confirmed after inspection.</p>
+            <p className="mt-4 text-xs text-white/55">Request ID: {state.requestId}</p>
           </div>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" onClick={onAccept}>
-              Sell my phone
-            </Button>
-            <Button size="lg" variant="secondary" onClick={onEdit}>
-              Change my answers
-            </Button>
-          </div>
-          <p className="mt-4 text-sm text-muted">There’s no obligation. You can stop here if you don’t want to sell.</p>
-        </>
-      )}
-    </section>
-  );
-}
-
-type Side = "front" | "back";
-
-function Submit({
-  headingRef,
-  device,
-  answers,
-  onDone,
-  onBack,
-  done,
-}: {
-  headingRef: React.RefObject<HTMLHeadingElement | null>;
-  device: Device;
-  answers: Answers;
-  onDone: () => void;
-  onBack: () => void;
-  done: boolean;
-}) {
-  const [photos, setPhotos] = useState<Record<Side, File | null>>({ front: null, back: null });
-  const [photoErrors, setPhotoErrors] = useState<Record<Side, string | null>>({ front: null, back: null });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState<string | null>(null);
-
-  async function choose(side: Side, file: File | undefined) {
-    if (!file) return;
-    setPhotoErrors((p) => ({ ...p, [side]: null }));
-    try {
-      const fitted = await fitUpload(file);
-      setPhotos((p) => ({ ...p, [side]: fitted }));
-    } catch (e) {
-      setPhotos((p) => ({ ...p, [side]: null }));
-      setPhotoErrors((p) => ({ ...p, [side]: (e as Error).message }));
-    }
-  }
-
-  async function submit() {
-    if (busy) return;
-    if (!photos.front || !photos.back) {
-      setError("Please add both the front and back photos before submitting.");
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      // Re-check the price on the server right before submitting.
-      const quoteRes = await fetch("/api/admin/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brand: device.brand, model: device.model, storage: device.storage, report: buildReport(answers) }),
-      });
-      const quote = await quoteRes.json().catch(() => ({}));
-      if (!quoteRes.ok || !quote.success) throw new Error(quote.message || "We couldn’t confirm your price. Please try again.");
-
-      const form = new FormData();
-      form.append("frontPhoto", photos.front);
-      form.append("backPhoto", photos.back);
-      form.append("quotedPrice", String(quote.price));
-      form.append(
-        "deviceDetails",
-        JSON.stringify({ brand: device.brand, model: device.model, storage: device.storage, area: device.area, pincode: device.pin, city: "Bengaluru" })
-      );
-      form.append("evaluationSummary", JSON.stringify(buildSummary(answers)));
-      const res = await fetch("/api/admin/requests", { method: "POST", body: form });
-      const result = await res.json().catch(() => ({}));
-      if (!res.ok || !result.success) throw new Error(result.message || "Your request could not be submitted.");
-      setRequestId(result.request.request_id);
-      onDone();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (done) {
-    return (
-      <section className="animate-rise text-center">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-success-soft text-success">
-          <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-            <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-3xl font-extrabold outline-none">
-          Sell request submitted
-        </h1>
-        {requestId && (
-          <p className="mt-3 text-muted">
-            Your request ID is <strong className="font-bold text-ink">{requestId}</strong>.
-          </p>
-        )}
-        <p className="mx-auto mt-2 max-w-md text-muted">
-          Our team will review your request and contact you to arrange the pickup from {device.area}.
-        </p>
-        <div className="mt-8 flex justify-center gap-3">
-          <LinkButton href="/" variant="secondary" size="lg">
-            Back to home
-          </LinkButton>
-          <LinkButton href="/sell" size="lg">
-            Sell another phone
-          </LinkButton>
         </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="animate-rise">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-wine-600">Last step</p>
-      <h1 ref={headingRef} tabIndex={-1} className="mt-2 text-2xl font-extrabold outline-none sm:text-3xl">
-        Add photos of your phone
-      </h1>
-      <p className="mt-2 max-w-2xl text-muted">
-        One clear photo of the front and one of the back help our team prepare for pickup. Large photos are resized
-        automatically.
-      </p>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {(["front", "back"] as Side[]).map((side) => (
-          <PhotoField
-            key={side}
-            side={side}
-            file={photos[side]}
-            error={photoErrors[side]}
-            onChoose={(f) => choose(side, f)}
-          />
-        ))}
-      </div>
-
-      {error && (
-        <Alert tone="danger" className="mt-5">
-          {error}
-        </Alert>
       )}
-
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button size="lg" onClick={submit} disabled={busy}>
-          {busy ? "Submitting…" : "Submit sell request"}
-        </Button>
-        <Button size="lg" variant="secondary" onClick={onBack} disabled={busy}>
-          Back to offer
-        </Button>
-      </div>
     </section>
-  );
-}
-
-function PhotoField({
-  side,
-  file,
-  error,
-  onChoose,
-}: {
-  side: Side;
-  file: File | null;
-  error: string | null;
-  onChoose: (f: File | undefined) => void;
-}) {
-  const preview = useMemo(() => (file && file.type.startsWith("image/") ? URL.createObjectURL(file) : null), [file]);
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
-  }, [preview]);
-
-  const label = side === "front" ? "Front of the phone" : "Back of the phone";
-  return (
-    <div className={cn("rounded-card border p-4", error ? "border-danger" : file ? "border-success" : "border-line")}>
-      <p className="text-sm font-bold text-ink">{label}</p>
-      <div className="mt-3 grid aspect-[4/3] place-items-center overflow-hidden rounded-control bg-canvas">
-        {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-          <img src={preview} alt={`${label} preview`} className="h-full w-full object-contain" />
-        ) : file ? (
-          <span className="text-sm text-muted">{file.name}</span>
-        ) : (
-          <svg viewBox="0 0 48 80" className="h-2/3 text-wine-200" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-            <rect x="4" y="2" width="40" height="76" rx="8" />
-            {side === "back" && <circle cx="16" cy="14" r="5" />}
-          </svg>
-        )}
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <label className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-wine-600 px-3 text-sm font-semibold text-white focus-within:ring-4 focus-within:ring-wine-200 hover:bg-wine-700">
-          Take photo
-          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => onChoose(e.target.files?.[0])} />
-        </label>
-        <label className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-line px-3 text-sm font-semibold text-ink focus-within:ring-4 focus-within:ring-wine-200 hover:bg-wine-50">
-          Choose file
-          <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => onChoose(e.target.files?.[0])} />
-        </label>
-      </div>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-    </div>
   );
 }
 
 function Summary({ device, answers, stage }: { device: Device; answers: Answers; stage: Stage }) {
   const fault = hasFault(answers);
   const reached = (s: Stage) => {
-    const order: Stage[] = ["overall", "physical", "functional", "warranty", "auth", "offer", "photos", "done"];
+    const order: Stage[] = ["overall", "physical", "battery", "functional", "warranty", "auth", "offer"];
     return order.indexOf(stage) >= order.indexOf(s);
   };
   const issues = FUNCTIONAL_OPTIONS.filter(([k]) => answers.functional.includes(k)).map(([, l]) => l);
@@ -741,6 +526,10 @@ function Summary({ device, answers, stage }: { device: Device; answers: Answers;
             <SummaryRow
               title="Functional"
               value={!reached("warranty") && !issues.length ? "Pending" : issues.length ? issues.join(", ") : "No issues"}
+            />
+            <SummaryRow
+              title="Battery health"
+              value={answers.batteryHealth ? `${answers.batteryHealth}%` : "Not applicable"}
             />
             <SummaryRow
               title="Warranty"
