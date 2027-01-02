@@ -796,7 +796,7 @@ router.get("/sell-visitors", requireFeaturePermission("visitors_view"), async (r
   const counts=await pool.query(`SELECT s.name status,COUNT(r.id)::int count
     FROM sell_request_statuses s LEFT JOIN sell_requests r
       ON r.request_status=s.name AND r.archived_at IS NULL
-    WHERE s.is_active=true GROUP BY s.id ORDER BY s.sort_order,s.name`);
+    GROUP BY s.id ORDER BY s.sort_order,s.name`);
   res.json({success:true,visitors:r.rows,statusCounts:counts.rows,viewsTracked:false});
 });
 
