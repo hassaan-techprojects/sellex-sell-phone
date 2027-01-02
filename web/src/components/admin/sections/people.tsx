@@ -255,8 +255,13 @@ type Log = { id: number; created_at: string; actor_name?: string; action: string
 export function Activity() {
   const { refreshKey } = useAdmin();
   const { data, error, loading, reload } = useAdminData<{ logs: Log[] }>("/audit-log", [refreshKey]);
+  const traffic = useAdminData<{ summary: { sessions: number; today_sessions: number } }>("/visitors", [refreshKey]);
   return (
     <Panel eyebrow="Admin audit trail" title="Activity Logs" description="Who changed what in the admin, newest first.">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-control border border-line bg-surface px-4 py-3"><p className="text-xs text-muted">Total visitor sessions</p><p className="mt-1 text-xl font-semibold text-ink">{Number(traffic.data?.summary.sessions ?? 0).toLocaleString("en-IN")}</p></div>
+        <div className="rounded-control border border-line bg-surface px-4 py-3"><p className="text-xs text-muted">Visitor sessions today</p><p className="mt-1 text-xl font-semibold text-ink">{Number(traffic.data?.summary.today_sessions ?? 0).toLocaleString("en-IN")}</p></div>
+      </div>
       {error ? (
         <ErrorNote message={error} onRetry={reload} />
       ) : loading && !data ? (
