@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, MoreVertical, Pencil, Power, Trash2, X } from "lucide-react";
+import { Camera, Eye, EyeOff, MoreVertical, Pencil, Power, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { cn } from "@/lib/cn";
 import { useAdmin } from "../shell";
@@ -217,6 +217,7 @@ function StaffForm({ user, onClose, onSaved }: { user: StaffUser | null; onClose
   const [photo, setPhoto] = useState<string | null>(user?.photo ?? null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const editing = Boolean(user);
 
   useEffect(() => {
@@ -315,8 +316,13 @@ function StaffForm({ user, onClose, onSaved }: { user: StaffUser | null; onClose
             defaultValue={user?.mobile_number?.replace(/^\+91/, "") ?? ""}
           />
         </Label>
-        <Label label={editing ? "New temporary password (leave empty to keep)" : "Temporary password (12+ characters)"}>
-          <Input name="password" type="password" required={!editing} minLength={12} maxLength={72} autoComplete="new-password" />
+        <Label label={editing ? "New temporary password (leave empty to keep)" : "Temporary password (8+ characters)"}>
+          <div className="relative">
+            <Input name="password" type={showPassword ? "text" : "password"} required={!editing} minLength={8} maxLength={72} autoComplete="new-password" className="pr-11" />
+            <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-2 grid w-9 place-items-center rounded-control text-muted hover:bg-canvas hover:text-ink">
+              {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+            </button>
+          </div>
         </Label>
 
         {error && (
