@@ -63,49 +63,37 @@ const canSeeVisitors = async (req, res, next) => {
   next();
 };
 
-// Sell Visitors combines customers who checked a price with submitted sell applications.
-// Lead IDs use an L prefix; application IDs remain numeric so each opens its correct detail screen.
-const LEAD_STATUSES = ["New", "Contacting", "Interested", "Not interested", "Converted"];
+// Sell Visitors is a separate lead inbox: only price-check leads that have not
+// become submitted sell requests appear here. Sell Orders remains in /applications.
+const ORDER_STATUSES = ["New","Contacted","Interested","Not Interested","Pickup booked","Converted","Inspected","Expired","Purchased","Closed","RNR","Busy","Switch-Off","Reschedule","Price-Issue","Rejected","Connected","Device Issue"];
+const canonicalStatus = value => {
+  const raw = String(value || "").trim();
+  const normalized = raw.toLowerCase().replace(/[\\s-]/g,"");
+  return ORDER_STATUSES.find(name => name.toLowerCase().replace(/[\\s-]/g,"") === normalized) || (raw === "Contacting" ? "Contacted" : raw);
+};
 router.get("/sell-visitors", requireStaff, canSeeVisitors, async (req, res) => {
-  const [leads, applications, statusRows] = await Promise.all([
+  const [leads, statusRows] = await Promise.all([
     pool.query(`SELECT 'L'||l.id id,l.created_at,l.status,l.amount,l.views,l.converted_request_id,cr.request_id converted_request,
-        c.full_name customer,c.email,c.mobile_number phone,l.brand category,concat_ws(' ',l.brand,l.model,l.storage) product,
-        'lead'::text record_type
+        c.full_name customer,c.email,c.mobile_number phone,l.brand category,
+        concat_ws(' ',l.brand,l.model,l.storage) product,'lead'::text record_type
       FROM sell_leads l JOIN customers c ON c.id=l.customer_id
       LEFT JOIN sell_requests cr ON cr.id=l.converted_request_id
       WHERE l.converted_request_id IS NULL
         AND NOT EXISTS(SELECT 1 FROM sell_requests r WHERE r.customer_id=l.customer_id AND r.device_details->>'model'=l.model)
       ORDER BY l.created_at DESC LIMIT 10000`),
-    pool.query(`SELECT r.id::text id,r.created_at,r.request_status status,r.quoted_price amount,
-        NULL::int views,NULL::bigint converted_request_id,r.request_id converted_request,
-        c.full_name customer,c.email,c.mobile_number phone,
-        COALESCE(r.device_details->>'brand','') category,
-        concat_ws(' ',r.device_details->>'brand',r.device_details->>'model',r.device_details->>'storage') product,
-        'application'::text record_type
-      FROM sell_requests r JOIN customers c ON c.id=r.customer_id
-      WHERE r.archived_at IS NULL ORDER BY r.created_at DESC LIMIT 10000`),
     pool.query("SELECT name FROM sell_request_statuses ORDER BY sort_order,name")
   ]);
-  const visitors = [...leads.rows, ...applications.rows]
-    .sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(0,10000);
-  const statusNames = statusRows.rows.map(x => x.name);
-  const canonical = (value) => statusNames.find(name => name.toLowerCase().replace(/[\s-]/g,"") === String(value).toLowerCase().replace(/[\s-]/g,"")) || value;
-  for (const visitor of visitors) if (visitor.record_type === "lead") visitor.status = canonical(visitor.status === "Contacting" ? "Contacted" : visitor.status);
-  const allStatuses = [...statusNames];
-  for (const leadStatus of LEAD_STATUSES) {
-    const mapped = canonical(leadStatus === "Contacting" ? "Contacted" : leadStatus);
-    if (!allStatuses.includes(mapped)) allStatuses.push(mapped);
-  }
-  const statusCounts = allStatuses.map(status => ({ status, count: visitors.filter(v => v.status === status).length }));
-  res.json({ success: true, visitors, statuses: allStatuses, statusCounts, viewsTracked: true });
+  const visitors = leads.rows.map(visitor => ({ ...visitor, status: canonicalStatus(visitor.status) }));
+  const statuses = [...ORDER_STATUSES, ...statusRows.rows.map(row => row.name).filter(name => !ORDER_STATUSES.includes(name))];
+  const statusCounts = statuses.map(status => ({ status, count: visitors.filter(v => v.status === status).length }));
+  res.json({ success: true, visitors, statuses, statusCounts, viewsTracked: true });
 });
 
 router.patch("/applications/:id/status", (req, res, next) => /^L\d+$/.test(req.params.id) ? next() : next("route"), requireStaff, canSeeVisitors, async (req, res) => {
   const status = String(req.body.status || "").trim();
   const configured = await pool.query("SELECT name FROM sell_request_statuses WHERE name=$1", [status]);
-  if ((!LEAD_STATUSES.includes(status) && !configured.rows[0]) || status === "Converted") {
-    return res.status(400).json({ success: false, message: "Choose an available status. Use Convert to order to mark a lead as converted." });
+  if (!ORDER_STATUSES.includes(status) && !configured.rows[0]) {
+    return res.status(400).json({ success: false, message: "Choose an available status." });
   }
   const updated = await pool.query("UPDATE sell_leads SET status=$1 WHERE id=$2 AND converted_request_id IS NULL RETURNING id", [status, req.params.id.slice(1)]);
   if (!updated.rows[0]) return res.status(404).json({ success: false, message: "Visitor lead not found or already converted." });
@@ -120,7 +108,7 @@ router.get("/leads/:id", requireStaff, canSeeVisitors, async (req, res) => {
     FROM sell_leads l JOIN customers c ON c.id=l.customer_id LEFT JOIN sell_requests cr ON cr.id=l.converted_request_id WHERE l.id=$1`, [id]);
   if (!r.rows[0]) return res.status(404).json({ success: false, message: "Lead not found." });
   const configured = await pool.query("SELECT name FROM sell_request_statuses ORDER BY sort_order,name");
-  const statuses = [...new Set([...LEAD_STATUSES, ...configured.rows.map(x => x.name)])];
+  const statuses = [...new Set([...ORDER_STATUSES, ...configured.rows.map(x => x.name)])];
   res.json({ success: true, lead: r.rows[0], statuses });
 });
 
