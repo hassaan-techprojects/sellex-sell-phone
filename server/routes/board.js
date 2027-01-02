@@ -63,24 +63,37 @@ const canSeeVisitors = async (req, res, next) => {
   next();
 };
 
+const ORDER_STATUSES = ["New","Contacted","Interested","Not Interested","Pickup booked","Converted","Inspected","Expired","Purchased","Closed","RNR","Busy","Switch-Off","Reschedule","Price-Issue","Rejected","Connected","Device Issue"];
+const canonicalStatus = value => {
+  const raw = String(value || "").trim();
+  const normalized = raw.toLowerCase().replace(/[\\s-]/g,"");
+  return ORDER_STATUSES.find(name => name.toLowerCase().replace(/[\\s-]/g,"") === normalized) || (raw === "Contacting" ? "Contacted" : raw);
+};
+
 router.get("/sell-visitors", requireStaff, canSeeVisitors, async (req, res) => {
-  const r = await pool.query(`SELECT * FROM (
-    SELECT r.id::text id,r.request_id::text request_id,r.created_at,r.request_status status,r.quoted_price amount,c.full_name customer,c.email,c.mobile_number phone,
-      COALESCE(r.device_details->>'brand','') category,concat_ws(' ',r.device_details->>'brand',r.device_details->>'model',r.device_details->>'storage') product,
-      (SELECT SUM(l.views)::int FROM sell_leads l WHERE l.customer_id=r.customer_id AND l.model=r.device_details->>'model') views
-    FROM sell_requests r JOIN customers c ON c.id=r.customer_id WHERE r.archived_at IS NULL
-    UNION ALL
-    SELECT 'L'||l.id,'Viewed price only',l.created_at,l.status,l.amount,c.full_name,c.email,c.mobile_number,l.brand,concat_ws(' ',l.brand,l.model,l.storage),l.views
-    FROM sell_leads l JOIN customers c ON c.id=l.customer_id
-    WHERE NOT EXISTS(SELECT 1 FROM sell_requests r WHERE r.customer_id=l.customer_id AND r.device_details->>'model'=l.model)
-  ) x ORDER BY created_at DESC LIMIT 10000`);
-  res.json({ success: true, visitors: r.rows, viewsTracked: true });
+  const [leads, statusRows] = await Promise.all([
+    pool.query(`SELECT 'L'||l.id id,l.created_at,l.status,l.amount,l.views,l.converted_request_id,cr.request_id converted_request,
+      c.full_name customer,c.email,c.mobile_number phone,l.brand category,
+      concat_ws(' ',l.brand,l.model,l.storage) product,'lead'::text record_type
+      FROM sell_leads l JOIN customers c ON c.id=l.customer_id
+      LEFT JOIN sell_requests cr ON cr.id=l.converted_request_id
+      WHERE l.converted_request_id IS NULL
+        AND NOT EXISTS(SELECT 1 FROM sell_requests r WHERE r.customer_id=l.customer_id AND r.device_details->>'model'=l.model)
+      ORDER BY l.created_at DESC LIMIT 10000`),
+    pool.query("SELECT name FROM sell_request_statuses ORDER BY sort_order,name")
+  ]);
+  const visitors = leads.rows.map(visitor => ({ ...visitor, status: canonicalStatus(visitor.status) }));
+  const statuses = [...ORDER_STATUSES, ...statusRows.rows.map(row => row.name).filter(name => !ORDER_STATUSES.includes(name))];
+  const statusCounts = statuses.map(status => ({ status, count: visitors.filter(v => v.status === status).length }));
+  res.json({ success: true, visitors, statuses, statusCounts, viewsTracked: true });
 });
 
-router.patch("/applications/:id/status", (req, res, next) => /^L\d+$/.test(req.params.id) ? next() : next("route"), requireStaff, canSeeVisitors, async (req, res) => {
-  await pool.query("UPDATE sell_leads SET status=$1 WHERE id=$2 AND EXISTS(SELECT 1 FROM sell_request_statuses WHERE name=$1 AND is_active)",
-    [String(req.body.status || ""), req.params.id.slice(1)]);
-  res.json({ success: true });
+router.patch("/applications/:id/status", (req, res, next) => /^L\\d+$/.test(req.params.id) ? next() : next("route"), requireStaff, canSeeVisitors, async (req, res) => {
+  const status = String(req.body.status || "").trim();
+  if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ success: false, message: "Choose an available status." });
+  const updated = await pool.query("UPDATE sell_leads SET status=$1 WHERE id=$2 AND converted_request_id IS NULL RETURNING id", [status, req.params.id.slice(1)]);
+  if (!updated.rows[0]) return res.status(404).json({ success: false, message: "Visitor lead not found or already converted." });
+  res.json({ success: true, status });
 });
 
 router.post("/draft", async (req, res) => {
