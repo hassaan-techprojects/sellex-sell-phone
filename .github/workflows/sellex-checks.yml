@@ -18,3 +18,8 @@ jobs:
           cache: npm
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - run: npm install --prefix web --no-audit --no-fund
+      - run: npm run build --prefix web
+        env:
+          SESSION_SECRET: "sellex-ci-test-session-secret-32-characters-minimum"
+          DATABASE_URL: "postgresql://test:test@127.0.0.1:5432/sellex_test"
