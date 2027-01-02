@@ -160,9 +160,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         )}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-night text-white transition-transform md:sticky md:top-0 md:h-svh md:translate-x-0",
+            "fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-black text-white transition-[width,transform] duration-200 md:sticky md:top-0 md:h-svh md:translate-x-0",
             mobileOpen ? "translate-x-0" : "-translate-x-full",
-            collapsed && "md:hidden",
+            collapsed ? "md:w-20" : "md:w-64",
           )}
           aria-label="Admin navigation"
         >
@@ -170,10 +170,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Image src="/images/logo.jpg" alt="SellEx" width={128} height={30} className="h-7 w-auto" />
           </Link>
           <Suspense>
-            <Nav pathname={pathname} isAdmin={value.isAdmin} />
+            <Nav pathname={pathname} isAdmin={value.isAdmin} collapsed={collapsed} />
           </Suspense>
           {/* Signed-in staff member, with sign out beside the name. */}
-          <div className="mt-auto flex items-center gap-3 border-t border-white/10 px-4 py-3">
+          <div className={cn("mt-auto flex items-center gap-3 border-t border-white/10 py-3", collapsed ? "justify-center px-2" : "px-4")}>
             {value.staff.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={value.staff.photo} alt="" className="size-9 shrink-0 rounded-full object-cover" />
@@ -243,16 +243,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Nav({ pathname, isAdmin }: { pathname: string; isAdmin: boolean }) {
+function Nav({ pathname, isAdmin, collapsed }: { pathname: string; isAdmin: boolean; collapsed: boolean }) {
 
   return (
-    <nav className="flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+    <nav className={cn("flex-1 overflow-y-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", collapsed ? "px-2" : "px-3")} aria-label="Sections">
       {NAV_GROUPS.map((group, gi) => {
         const items = group.items.filter((n) => isAdmin || !n.adminOnly);
         if (!items.length) return null;
         return (
           <div key={gi} className={cn(gi > 0 && "mt-3")}>
-            {group.label && <p className="mb-1 px-3 py-1.5 text-xs font-semibold text-white/50">{group.label}</p>}
+            {group.label && !collapsed && <p className="mb-1 px-3 py-1.5 text-xs font-semibold text-white/50">{group.label}</p>}
             {(
       <ul className="grid gap-0.5">
         {items.map((item) => {
@@ -263,7 +263,7 @@ function Nav({ pathname, isAdmin }: { pathname: string; isAdmin: boolean }) {
               href={item.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-h-10 flex-1 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors",
+                "flex min-h-10 flex-1 items-center rounded-control text-sm font-medium transition-colors",\n                collapsed ? "justify-center px-0" : "gap-3 px-3",
                 isActive ? "bg-wine-600 text-white" : "text-white/75 hover:bg-white/5 hover:text-white",
               )}
             >
