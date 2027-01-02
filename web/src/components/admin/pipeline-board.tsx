@@ -4,7 +4,7 @@ import { CalendarClock } from "lucide-react";
 import { useMemo, useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 import { useAdmin } from "./shell";
-import { dateTime, money, patch } from "./lib";
+import { dateTime, money, patch, useStatuses } from "./lib";
 import { ContactButtons, MoveDialog, needsDetails, STAGES, waitingFor, WaitingBadge, type MoveInput } from "./sales";
 import type { Application } from "./sections/orders";
 
@@ -15,19 +15,22 @@ const deviceOf = (c: Application) => [c.device_details?.brand, c.device_details?
 // Drag a card, or use its "Move to" menu, to change the stage; the change is saved with history.
 export function PipelineBoard({ cards, onOpen, onChanged }: { cards: Application[]; onOpen: (id: number) => void; onChanged: () => void }) {
   const { notify } = useAdmin();
+  const { all: configuredStatuses } = useStatuses();
+  const statusNames = configuredStatuses.length ? configuredStatuses.map((s) => s.name) : [...STAGES];
   const [moved, setMoved] = useState<Record<number, string>>({});
   const [dragId, setDragId] = useState<number | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [pending, setPending] = useState<{ card: Application; to: string } | null>(null);
 
   const columns = useMemo(() => {
-    const by = new Map<string, Application[]>(STAGES.map((s) => [s, []]));
+    const names = [...new Set([...statusNames, ...cards.map((c) => moved[c.id] ?? c.request_status)])];
+    const by = new Map<string, Application[]>(names.map((name) => [name, []]));
     for (const c of cards) {
       const stage = moved[c.id] ?? c.request_status;
       by.get(stage)?.push({ ...c, request_status: stage });
     }
-    return STAGES.map((s) => ({ name: s, cards: by.get(s) ?? [] }));
-  }, [cards, moved]);
+    return names.map((name) => ({ name, cards: by.get(name) ?? [] }));
+  }, [cards, moved, statusNames]);
 
   const save = async (card: Application, to: string, input: MoveInput = {}) => {
     const from = card.request_status;
@@ -129,7 +132,7 @@ export function PipelineBoard({ cards, onOpen, onChanged }: { cards: Application
                           onChange={(e) => move(c, e.target.value)}
                           className="w-full rounded-control border border-line bg-surface px-2 py-1 text-xs text-muted focus:border-wine-500 focus:outline-none"
                         >
-                          {STAGES.map((s) => (
+                          {statusNames.map((s) => (
                             <option key={s} value={s}>
                               {s === c.request_status ? `Stage: ${s}` : `Move to ${s}`}
                             </option>
