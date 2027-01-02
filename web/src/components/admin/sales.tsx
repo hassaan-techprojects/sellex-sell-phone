@@ -6,11 +6,25 @@ import { cn } from "@/lib/cn";
 import { useAdminData } from "./lib";
 import { Btn, Input, Label, Select, Textarea } from "./ui";
 
-// The sales stages, in order. Detail lives in the stage reason, not in extra statuses.
-export const STAGES = ["New", "Contacting", "Interested", "Pickup booked", "Inspected", "Purchased", "Closed"] as const;
+// Main customer lifecycle path; all operational statuses are available in ORDER_STATUSES.
+export const ORDER_STATUSES = [
+  "New", "Contacted", "Interested", "Not Interested", "Pickup booked", "Converted",
+  "Inspected", "Expired", "Purchased", "Closed", "RNR", "Busy", "Switch-Off",
+  "Reschedule", "Price-Issue", "Rejected", "Connected", "Device Issue",
+] as const;
+export const STAGES = ["New", "Contacted", "Interested", "Pickup booked", "Inspected", "Purchased", "Closed"] as const;
 
 export const STAGE_REASONS: Record<string, string[]> = {
-  Contacting: ["No answer", "Line busy", "Phone switched off", "Call back later", "Spoke to customer"],
+  Contacted: ["Spoke to customer", "Call back requested"],
+  Interested: ["Customer interested", "Needs more time"],
+  "Not Interested": ["Not interested", "Changed mind"],
+  "RNR": ["No answer"],
+  Busy: ["Line busy"],
+  "Switch-Off": ["Phone switched off"],
+  Reschedule: ["Call back later", "Pickup rescheduled"],
+  "Price-Issue": ["Price too low", "Price negotiation"],
+  "Device Issue": ["Device issue found"],
+  Rejected: ["Phone rejected", "Duplicate request"],
   Inspected: ["Phone checked, price confirmed", "Price issue", "Phone issue found"],
   Closed: ["Not interested", "Price too low", "Phone rejected", "Expired", "Duplicate request"],
 };
