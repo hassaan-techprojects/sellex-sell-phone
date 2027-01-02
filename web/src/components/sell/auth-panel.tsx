@@ -176,7 +176,7 @@ export function AuthPanel({
 
         {formError && <Alert tone="danger">{formError}</Alert>}
 
-        <Button type="submit" size="md" className="mt-1 w-full" disabled={busy}>
+        <Button type="submit" size="md" className="mt-1 w-full bg-wine-700 text-white transition-colors hover:bg-wine-800" disabled={busy}>
           {busy ? (mode === "register" ? "Creating account…" : "Signing in…") : mode === "register" ? "Create account and continue" : "Sign in and continue"}
         </Button>
       </form>
