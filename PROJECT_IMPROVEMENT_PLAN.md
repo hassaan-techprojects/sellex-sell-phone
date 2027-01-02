@@ -95,3 +95,43 @@ Order follows dependencies: foundations first, visual polish after the core jour
 - **Not verified (needs a database):** model lists, prices, real sign-in, offers and sell-request submission.
 - **Changed from the old site:** the account is now asked for after the questions (just before the offer) instead of after the first question. Prices and question wording are unchanged.
 - **Owner:** brand logo images have a lot of empty space; tighter logo files would look better.
+
+
+## Client-ready dashboard expansion (2027-01-02)
+
+The existing Next.js admin dashboard remains the foundation. This work is additive:
+preserve current routes, data, permissions, workflows, and the existing Neon schema
+unless an additive migration is required and reviewed.
+
+### Scope
+
+- Executive overview: real-data KPI cards, clickable status pipeline, recent
+  applications, today's pickups, and operational follow-up indicators.
+- Orders: preserve all historical statuses and make each status filter, application
+  detail, assignment, note, timeline, and follow-up action work end-to-end.
+- Sell Visitors: clearly distinguish recorded leads / incomplete sell journeys from
+  anonymous site traffic; anonymous tracking requires an explicit privacy-safe design.
+- Follow-ups: pending, overdue, due today, upcoming, completed, and cancelled views.
+- Catalogue: reduce unnecessary requests and image work; retain exact per-storage
+  prices and publishing controls.
+- Finance, purchases, inventory, partners, customers, reports, permissions, and
+  activity logs: retain existing modules and verify every read/write path.
+- Global search, notifications, city and admin performance insights, responsive
+  polish, and accessible loading / empty / error states.
+
+### Implementation log
+
+- 2027-01-02 — Dashboard KPI overview expanded with total sell orders, new orders,
+  and overdue follow-ups. Each KPI links to its corresponding working module.
+- 2027-01-02 — Follow-ups page now reads the overdue filter from the dashboard deep
+  link and opens the overdue queue automatically.
+- Verification pending: production build, authenticated end-to-end tests, permission
+  checks, and Vercel deployment. These changes must not be described as live until
+  a successful deployment is confirmed.
+
+### Completion gate
+
+A module is complete only after its real database-backed actions are tested with
+authorized staff accounts, denied for unauthorized roles, and verified on desktop
+and mobile. Do not use placeholder analytics or claim anonymous visitor tracking
+unless the required event collection is implemented and disclosed.
