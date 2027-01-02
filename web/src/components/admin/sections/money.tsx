@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useAdmin } from "../shell";
-import { dateOnly, money, patch, post, text, useAdminData } from "../lib";
+import { dateOnly, del, money, patch, post, text, useAdminData } from "../lib";
 import { useApplicationOptions } from "./followups";
 import { Btn, DataTable, ErrorNote, FormGrid, Input, Label, Loading, Panel, Select, StatCard } from "../ui";
 
@@ -237,7 +237,8 @@ type Finance = { purchase_spend: number; repair_and_other_cost: number; recorded
 type Expense = { id: number; expense_date: string; category: string; amount: number | string; request_id_snapshot?: string; brand?: string; model?: string; description?: string };
 
 export function FinancePage() {
-  const { refreshKey } = useAdmin();
+  const { refreshKey, notify } = useAdmin();
+  const [deleting, setDeleting] = useState<number | null>(null);
   const finance = useAdminData<{ finance: Finance }>("/finance", [refreshKey]);
   const expenses = useAdminData<{ expenses: Expense[] }>("/expenses", [refreshKey]);
   const purchases = useAdminData<{ purchases: Purchase[] }>("/purchases", [refreshKey]);
@@ -299,14 +300,25 @@ export function FinancePage() {
         ) : expenses.loading && !expenses.data ? (
           <Loading />
         ) : (
-          <DataTable headers={["Date", "Category", "Amount", "Linked device", "Description"]} empty="No expenses recorded yet.">
+          <DataTable headers={["Date", "Category", "Amount", "Linked device", "Description", ""]} empty="No expenses recorded yet.">
             {(expenses.data?.expenses ?? []).map((e) => (
               <tr key={e.id}>
                 <td>{dateOnly(e.expense_date)}</td>
                 <td>{e.category}</td>
                 <td>{money(e.amount)}</td>
-                <td>{`${e.request_id_snapshot || "General"} ${e.brand ?? ""} ${e.model ?? ""}`}</td>
+                <td>{[e.request_id_snapshot || "General", e.brand, e.model].filter(Boolean).join(" ")}</td>
                 <td>{text(e.description)}</td>
+                <td>
+                  <Btn tone="danger" disabled={deleting === e.id} onClick={async () => {
+                    if (!confirm("Delete this " + e.category + " expense of " + money(e.amount) + "? This will update the finance totals.")) return;
+                    setDeleting(e.id);
+                    try { await del("/expenses/" + e.id); notify("Expense deleted."); reloadAll(); }
+                    catch (x) { notify((x as Error).message, true); }
+                    finally { setDeleting(null); }
+                  }}>
+                    {deleting === e.id ? "Deleting…" : "Delete"}
+                  </Btn>
+                </td>
               </tr>
             ))}
           </DataTable>
