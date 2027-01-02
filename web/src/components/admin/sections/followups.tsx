@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAdmin } from "../shell";
 import { patch, post, text, useAdminData } from "../lib";
 import type { Application } from "./orders";
@@ -42,11 +43,18 @@ const whenOf = (due: string) => {
 
 export function Followups() {
   const { refreshKey, notify } = useAdmin();
+  const searchParams = useSearchParams();
   const [filter, setFilter] = useState("PENDING");
   const options = useApplicationOptions([refreshKey]);
   const { data, error, loading, reload } = useAdminData<{ followups: Followup[] }>(`/followups?status=${filter}`, [refreshKey]);
   const [busy, setBusy] = useState(false);
   const [when, setWhen] = useState("all");
+  useEffect(() => {
+    if (searchParams.get("filter") === "overdue") {
+      setFilter("PENDING");
+      setWhen("overdue");
+    }
+  }, [searchParams]);
   const all = useMemo(() => data?.followups ?? [], [data]);
   const counts = useMemo(() => {
     const c: Record<string, number> = { overdue: 0, today: 0, upcoming: 0 };
