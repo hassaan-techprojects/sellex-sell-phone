@@ -51,7 +51,7 @@ export const PHYSICAL_GROUPS: PhysicalGroup[] = [
 
 // [key, label]
 export const FUNCTIONAL_OPTIONS: [string, string][] = [
-  ["battery", "Battery Health is 83% or below or battery issue"],
+  ["battery", "Battery Issue"],
   ["frontCamera", "Front Camera not working"],
   ["backCamera", "Back Camera not working"],
   ["cameraGlass", "Camera Glass Broken"],
@@ -90,6 +90,7 @@ export type Answers = {
   functional: string[];
   warranty: string | null; // "range-0".."range-3" | "custom" | null
   customAge: string;
+  batteryHealth: string;
   accessories: string[];
 };
 
@@ -99,6 +100,7 @@ export const EMPTY_ANSWERS: Answers = {
   functional: [],
   warranty: null,
   customAge: "",
+  batteryHealth: "",
   accessories: [],
 };
 
@@ -124,7 +126,7 @@ export function buildReport(a: Answers): [string, string, string][] {
       ([q], i) => ["Overall condition", q, a.overall.find((x) => x.index === i)?.answer || "Not answered"] as [string, string, string]
     ),
     ...PHYSICAL_GROUPS.map((g) => ["Physical condition", g.title, a.physical[g.key] || "Not answered"] as [string, string, string]),
-    ...FUNCTIONAL_OPTIONS.map(([key, label]) => ["Functional issue", label, yes(a.functional.includes(key))] as [string, string, string]),
+    ...FUNCTIONAL_OPTIONS.map(([key, label]) => ["Functional issue", label, yes(a.functional.includes(key) || (key === "battery" && /^\\d+$/.test(a.batteryHealth) && Number(a.batteryHealth) <= 83))] as [string, string, string]),
     ["Warranty", "Age of the mobile", age],
     ...ACCESSORIES.map(([key, label]) => ["Accessories", label, yes(a.accessories.includes(key))] as [string, string, string]),
   ];
@@ -144,6 +146,7 @@ export function buildSummary(a: Answers) {
     physicalAnswers: a.physical,
     functionalIssues: FUNCTIONAL_OPTIONS.filter(([key]) => a.functional.includes(key)).map(([key, label]) => ({ key, label })),
     functionalSelected: a.functional,
+    batteryHealthPercent: a.batteryHealth || null,
     warranty: { value: a.warranty, customAgeMonths: a.customAge || null, skipped: fault },
     hasFault: fault,
     report: buildReport(a),
