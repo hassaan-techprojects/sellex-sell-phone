@@ -376,14 +376,14 @@ router.patch("/analysts/:id", requireAdmin, async (req,res) => {
  if(String(req.params.id)===String(req.session.adminUserId)) return res.status(400).json({success:false,message:"You cannot deactivate your own Admin account."});
  const r=await pool.query(`UPDATE admin_users SET is_active=$1,updated_at=now() WHERE id=$2 AND removed_at IS NULL RETURNING ${STAFF_COLUMNS}`,[active,req.params.id]);
  if(!r.rows[0]) return res.status(404).json({success:false,message:"Staff account not found."});
- await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'ANALYST_ACCESS_CHANGED','admin_user',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({is_active:active})]);
+ await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'STAFF_ACCESS_CHANGED','admin_user',$2,$3)",[req.session.adminUserId,String(req.params.id),JSON.stringify({is_active:active})]);
  res.json({success:true,analyst:r.rows[0]});
 });
 // Remove: the account can no longer sign in and leaves the list; its past activity keeps its name.
 router.delete("/analysts/:id", requireAdmin, async (req,res) => {
  if(String(req.params.id)===String(req.session.adminUserId)) return res.status(400).json({success:false,message:"You cannot remove your own Admin account."});
  const r=await pool.query("UPDATE admin_users SET is_active=false,removed_at=now(),updated_at=now() WHERE id=$1 AND removed_at IS NULL RETURNING id,role",[req.params.id]);
- if(!r.rows[0]) return res.status(404).json({success:false,message:"Analyst not found."});
+ if(!r.rows[0]) return res.status(404).json({success:false,message:"Staff account not found."});
  await pool.query("INSERT INTO admin_audit_logs(actor_id,action,entity_type,entity_id,details) VALUES($1,'STAFF_REMOVED','admin_user',$2,'{}')",[req.session.adminUserId,String(req.params.id)]);
  res.json({success:true});
 });
