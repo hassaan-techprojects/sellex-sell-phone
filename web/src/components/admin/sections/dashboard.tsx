@@ -23,8 +23,11 @@ export function Dashboard() {
   const t = data?.totals ?? {};
 
   const stats: [string, string, string, string][] = [
-    ["Today's applications", text(t.today_applications), "New requests today", "/admin/orders"],
+    ["Total sell orders", text(t.applications), "All non-archived applications", "/admin/orders"],
+    ["New orders", text(t.new_applications), "Waiting for the first contact", "/admin/orders?status=New"],
+    ["Today's applications", text(t.today_applications), "New requests received today", "/admin/orders"],
     ["Pending follow-ups", text(t.pending_followups), "Scheduled customer calls", "/admin/follow-ups"],
+    ["Overdue follow-ups", text(t.overdue_followups), "Follow-ups that need attention", "/admin/follow-ups?filter=overdue"],
     ["Interested customers", text(t.interested), "Potential phone purchases", "/admin/orders?status=Interested"],
     ["Purchased phones", text(t.purchased), "Completed purchase requests", "/admin/purchases"],
     ["Total customers", text(t.customers), "Registered accounts", "/admin/users"],
