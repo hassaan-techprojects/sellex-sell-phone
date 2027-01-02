@@ -90,7 +90,7 @@ router.get("/sell-visitors", requireStaff, canSeeVisitors, async (req, res) => {
     .sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0,10000);
   const statusNames = statusRows.rows.map(x => x.name);
-  const canonical = (value) => statusNames.find(name => name.toLowerCase().replace(/[\\s-]/g,"") === String(value).toLowerCase().replace(/[\\s-]/g,"")) || value;
+  const canonical = (value) => statusNames.find(name => name.toLowerCase().replace(/[\s-]/g,"") === String(value).toLowerCase().replace(/[\s-]/g,"")) || value;
   for (const visitor of visitors) if (visitor.record_type === "lead") visitor.status = canonical(visitor.status === "Contacting" ? "Contacted" : visitor.status);
   const allStatuses = [...statusNames];
   for (const leadStatus of LEAD_STATUSES) {
