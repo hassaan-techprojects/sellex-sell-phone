@@ -26,7 +26,7 @@ const chart: Chart = {
 };
 
 const faults: [string, number][] = [
-  ["Battery Health is 83% or below or battery issue", 5],
+  ["Battery Issue", 5],
   ["Front Camera not working", 8],
   ["Back Camera not working", 12],
   ["Camera Glass Broken", 5],
