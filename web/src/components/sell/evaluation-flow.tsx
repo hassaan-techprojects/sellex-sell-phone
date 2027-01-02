@@ -61,7 +61,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
-    if (!restored || stage === "done") return;
+    if (!restored) return;
     sessionStorage.setItem(storageKey, JSON.stringify({ stage, answers } satisfies Saved));
   }, [restored, stage, overallIndex, answers, storageKey]);
 
@@ -331,7 +331,7 @@ export function EvaluationFlow({ device }: { device: Device }) {
             </div>
             <NavRow
               onBack={() => go("functional")}
-              nextLabel="See my offer"
+              nextLabel="Show my best price"
               disabled={!fault && answers.warranty === null}
               onNext={finishQuestions}
             />
@@ -427,6 +427,7 @@ function Offer({
   answers: Answers;
 }) {
   const [state, setState] = useState<OfferState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
   const submitted = useRef(false);
 
   useEffect(() => {
@@ -456,7 +457,7 @@ function Offer({
         if (error.name !== "AbortError") setState({ status: "error", message: error.message });
       });
     return () => controller.abort();
-  }, [device, answers]);
+  }, [device, answers, attempt]);
 
   return (
     <section className="animate-rise">
@@ -465,7 +466,7 @@ function Offer({
         Your {device.model} sell request has been submitted
       </h1>
       {state.status === "loading" && <Skeleton className="mt-6 h-48" />}
-      {state.status === "error" && <Alert tone="danger" className="mt-6">{state.message}</Alert>}
+      {state.status === "error" && <Alert tone="danger" className="mt-6 flex flex-wrap items-center justify-between gap-3"><span>{state.message}</span><Button variant="secondary" onClick={() => { submitted.current = false; setState({ status: "loading" }); setAttempt((value) => value + 1); }}>Try again</Button></Alert>}
       {state.status === "ready" && (
         <div className="mt-6 overflow-hidden rounded-card bg-night text-white">
           <div className="p-6 sm:p-8">
