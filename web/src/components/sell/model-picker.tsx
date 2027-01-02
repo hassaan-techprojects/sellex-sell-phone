@@ -6,8 +6,9 @@ import { PhoneImage } from "@/components/sell/phone-image";
 import { EmptyState } from "@/components/ui/primitives";
 import { inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import { formatINR } from "@/lib/format";
 
-type Model = { id: number; name: string; slug: string; image: string | null; series: string | null; storageCount: number };
+type Model = { id: number; name: string; slug: string; image: string | null; series: string | null; storageCount: number; getUpto: number | null };
 
 export function ModelPicker({ brandSlug, brandName, models }: { brandSlug: string; brandName: string; models: Model[] }) {
   const [query, setQuery] = useState("");
@@ -97,6 +98,7 @@ export function ModelPicker({ brandSlug, brandName, models }: { brandSlug: strin
                 <span className="mt-1 text-xs text-muted">
                   {m.storageCount} {m.storageCount === 1 ? "variant" : "variants"}
                 </span>
+                {m.getUpto !== null && <span className="mt-2 text-sm font-extrabold text-wine-700">Get up to {formatINR(m.getUpto)}</span>}
               </Link>
             </li>
           ))}
