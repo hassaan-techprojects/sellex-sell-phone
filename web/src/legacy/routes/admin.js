@@ -251,7 +251,7 @@ router.patch("/applications/:id/status", requireStaff, async (req, res) => {
   const pickupNote = String(req.body.pickupNote || "").trim().slice(0,500) || null;
   const note = String(req.body.reason || "").trim().slice(0,2000);
   const reason = [stageReason, pickupAt && Number.isFinite(pickupAt.getTime()) ? "Pickup " + pickupAt.toISOString() : null, note].filter(Boolean).join(" · ");
-  const allowed = await pool.query("SELECT name FROM sell_request_statuses WHERE name=$1 AND is_active=true",[status]);
+  const allowed = await pool.query("SELECT name FROM sell_request_statuses WHERE name=$1",[status]);
   if (!allowed.rows[0]) return res.status(400).json({ success: false, message: "Select an active status." });
   if (status === "Pickup booked" && !(pickupAt && Number.isFinite(pickupAt.getTime()))) return res.status(400).json({ success: false, message: "Choose the pickup date and time." });
   const client = await pool.connect();
